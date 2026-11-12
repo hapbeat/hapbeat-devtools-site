@@ -78,6 +78,12 @@ export interface ShowcaseDemo {
   meta: string[];
   thumbnail?: string;
   video?: string;
+  /**
+   * 第三者の作品に Hapbeat の触覚を足したデモの原作の表記。text はカードと詳細ページに、
+   * note と links (原作の公式ページ等。新しいタブで開く) は詳細ページに出す。
+   * 原作は再配布しないので、ダウンロード・ソースのリンクは入れない。
+   */
+  credit?: { text: string; note?: string; links: { label: string; href: string }[] };
   /** false にすると一覧・詳細ページとも生成しない (展示会ごとに一時的に外す等) */
   published?: boolean;
 }
@@ -347,6 +353,40 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     meta: ['VR 研修', '素手で操作', '1 人'],
     thumbnail: '/showcase/safety-mill/thumb.webp',
     video: '/showcase/safety-mill/pv.mp4',
+  },
+  {
+    id: 'morph-mixed',
+    title: '(m)ORPH Mixed',
+    categories: ['vr-hands', 'game'],
+    icon: '🔮',
+    hue: 265,
+    tagline: '音楽を、からだで感じる MR',
+    description:
+      '曲のパートが 1 つずつ光る球（Orph）になって部屋に浮かぶ MR の音楽アプリです。Orph をつまんで動かすと、音と一緒に Hapbeat の振動が変わります。展示では短いチュートリアルの後、自由に触れます。',
+    flow: [
+      { text: '曲のパートが 1 つずつ光る球（Orph）になって、部屋に浮かぶ', shot: '/showcase/morph-mixed/shot-1.webp', alt: '部屋に浮かぶいくつもの Orph と、1 つをつまむ手' },
+      { text: 'Orph をつまんで動かすと、音と一緒に振動が変わる', shot: '/showcase/morph-mixed/shot-2.webp', alt: 'Orph を手でつまんで動かす' },
+      { text: '両手で Orph を広げると、振動が強くなる', shot: '/showcase/morph-mixed/shot-3.webp', alt: '両手で Orph を広げる' },
+    ],
+    haptics: [
+      'Orph が近いほど強く、左右に動かすと振動も左右へ',
+      '両手で広げると強く、手首をひねると音がこもって振動が低くなる',
+    ],
+    specs: [
+      { label: '機材', value: 'Meta Quest 3 / 3S（ハンドトラッキング）＋ Hapbeat' },
+      { label: '人数', value: '1 人ずつ' },
+      { label: '操作', value: '素手' },
+    ],
+    meta: ['MR', '素手で操作', '1 人'],
+    thumbnail: '/showcase/morph-mixed/thumb.webp',
+    credit: {
+      text: '(m)ORPH Mixed © Speed of Dark Studios (Kasson Crooker)',
+      note: '原作に Hapbeat の触覚とデモ用のチュートリアルを足したものです。原作のアプリは Meta ストアで公開されています。',
+      links: [
+        { label: '公式サイト', href: 'https://www.speedofdarkmusic.com/morph' },
+        { label: 'Meta ストア', href: 'https://www.meta.com/experiences/morph-mixed/25267120662968770/' },
+      ],
+    },
   },
 ];
 
