@@ -360,7 +360,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     categories: ['vr-hands', 'game'],
     icon: '🔮',
     hue: 265,
-    tagline: '音楽を、からだで感じる MR',
+    tagline: '音をつかんで、体で聴く',
     description:
       '曲のパートが 1 つずつ光る球（Orph）になって部屋に浮かぶ MR の音楽アプリです。Orph をつまんで動かすと、音と一緒に Hapbeat の振動が変わります。展示では短いチュートリアルの後、自由に触れます。',
     flow: [
