@@ -117,7 +117,7 @@ Initial Wi-Fi configuration and adding SSIDs is done through the **Studio onboar
 ## Related Links
 
 - [](/en/docs/tools/studio/initial-setup/) — Wi-Fi setup and firmware flashing after receiving the device
-- [Specifications & Certifications](./specifications/) — MCU / communication / battery / radio certification
-- [Care Guide](./care/) — charging, cleaning, handling precautions
-- [Troubleshooting](./troubleshooting/) — device won't start / no vibration / known issues
+- [Specifications & Certifications](/en/docs/hardware/specifications/) — MCU / communication / battery / radio certification
+- [Care Guide](/en/docs/hardware/care/) — charging, cleaning, handling precautions
+- [Troubleshooting](/en/docs/hardware/troubleshooting/) — device won't start / no vibration / known issues
 - [](/en/docs/concepts/architecture/) — Relationship between Hapbeat, Studio, and the SDK

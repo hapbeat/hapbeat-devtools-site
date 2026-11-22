@@ -46,9 +46,9 @@ MAC 層の ACK / 再送が無く最低レートで送られるため落ちやす
 
 | API | 用途 |
 |---|---|
-| `hb.deviceCount()` | 生存している既知デバイス数（0 ならブロードキャスト送信） |
+| `hb.deviceCount()` | 生存している既知デバイス数（0 なら command はブロードキャストで送り、stream は送らない） |
 | `hb.deviceIp()` | 最初の既知デバイス IP（1 台構成向け） |
-| `hb.setDeviceIp(ip)` | IP を直接指定（検出不要・期限切れしない）。`0.0.0.0` で解除 |
+| `hb.setDeviceIp(ip)` | command の宛先に IP を直接指定（検出不要・期限切れしない）。stream の宛先にはならない（stream には PONG で得たアドレスが要る）。`0.0.0.0` で解除 |
 | `hb.poll()` | 届いた PONG を取り込む（送信時にも自動で行うため任意） |
 | `hb.setDeviceTimeout(ms)` | 生存判定の窓（既定 15000） |
 | `hb.setBroadcastOnly(true)` | command（play / stop / stopAll）を常にブロードキャストで送る。stream には効かない（stream は PONG が返った機器にだけ送る） |

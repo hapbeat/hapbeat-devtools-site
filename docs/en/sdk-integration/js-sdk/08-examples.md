@@ -80,7 +80,7 @@ Hapbeat device (demo-kit deployed)
 ```bash
 # 1. Start the helper (install on first use only)
 pip install hapbeat-helper
-hapbeat-helper                 # listens on ws://localhost:7703
+hapbeat-helper start           # listens on ws://localhost:7703
 
 # 2. Serve the demo over HTTP (from the repo root)
 npm run dev                    # builds dist/ + tsc --watch + static serving + auto-reload

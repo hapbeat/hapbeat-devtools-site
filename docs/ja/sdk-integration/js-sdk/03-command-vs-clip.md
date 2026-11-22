@@ -60,6 +60,7 @@ clip モードでは、SDK が manifest の `clip` ファイル名を `clipBase`
 |---|---|---|
 | Node | ディレクトリパス | `fs.readFile` |
 | Browser | URL プレフィックス | `fetch` |
+| React Native | URL プレフィックス（http(s)） | `fetch` |
 
 ```ts
 // Browser: 静的アセットとして配信した kit を URL で解決

@@ -68,7 +68,7 @@ Hapbeat uses a fixed built-in lithium-ion battery. The following quality assuran
 
 ## Related Links
 
-- [Hapbeat Overview](./overview/) — product lineup and button operations
-- [Care Guide](./care/) — charging, handling precautions, disposal
-- [Troubleshooting](./troubleshooting/) — known issues and improvement roadmap
+- [Hapbeat Overview](/en/docs/hardware/overview/) — product lineup and button operations
+- [Care Guide](/en/docs/hardware/care/) — charging, handling precautions, disposal
+- [Troubleshooting](/en/docs/hardware/troubleshooting/) — known issues and improvement roadmap
 - [](/en/docs/concepts/communication-model/) — design decisions behind Wi-Fi UDP / ESP-NOW

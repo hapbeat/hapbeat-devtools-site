@@ -11,7 +11,7 @@ sidebar:
 **フルの別 SDK を作らずに** Hapbeat を駆動できます。
 
 - **`HapbeatProtocol.{h,cpp}`** — フレームワーク非依存の純 C++（include は `stdint.h` /
-  `stddef.h` / `string.h` のみ・動的確保なし）。ワイヤのバイト列を生成するだけのコア。
+  `stddef.h` / `string.h` / `math.h` のみ・動的確保なし）。ワイヤのバイト列を生成するだけのコア。
 - **`Hapbeat.{h,cpp}`** — Arduino の `WiFiUDP` を使うトランスポート層。
 
 :::note
@@ -103,7 +103,6 @@ hapbeat_play("sample-kit.sine_100hz", 0.6f);   // ボタン等の契機で
 
 - **移植が要るのはトランスポート（送信）だけ**。プロトコル／ワイヤ仕様は `HapbeatProtocol`
   で共有され、デバイス側は不変。
-- 送信先は **ブロードキャスト `255.255.255.255:7700`**（全機）か、`PING`→`PONG`（`buildPing`）
-  で得たデバイス IP への **unicast**（1 台・低ロス）。
+- command（`buildPlay` など）の送信先は、**ブロードキャスト `255.255.255.255:7700`**（全機）か、`PING`→`PONG`（`buildPing`）で得たデバイス IP への **unicast**（1 台・低ロス）。stream は、PONG で得た機器（IP・ポート・アドレス）への unicast だけで送り、ブロードキャストでは送れません。
 - これらは「Arduino ライブラリの代替 SDK」ではなく、**同じプロトコルコアを共有する
   トランスポート移植**です（将来 `hapbeat/espidf` 等として配布する場合も同じ核を使います）。

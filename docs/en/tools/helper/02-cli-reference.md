@@ -256,4 +256,4 @@ pipx uninstall hapbeat-helper
 | Studio does not show "Helper connected" | Helper is not running, or port 7703 is blocked by a firewall |
 | `stop` on macOS does not stop Helper | Intended behavior due to `KeepAlive=true` (effectively a restart). For a permanent stop, use `uninstall-service` |
 
-See also [Getting Started](./getting-started.md) for more detail.
+See also [Getting Started](/en/docs/tools/helper/getting-started/) for more detail.

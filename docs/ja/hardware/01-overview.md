@@ -129,7 +129,7 @@ OLED のレイアウトと送信側 address の対応は [](/docs/concepts/group
 ## 関連リンク
 
 - [](/docs/tools/studio/initial-setup/) — 入手後の Wi-Fi 設定とファーム書き込み手順
-- [仕様と認証](./specifications/) — MCU / 通信 / バッテリー / 技適番号
-- [運用ガイド](./care/) — 充電・お手入れ・取扱注意
-- [トラブルを解決する](./troubleshooting/) — 起動しない / 振動が出ない時 / 既知問題
+- [仕様と認証](/docs/hardware/specifications/) — MCU / 通信 / バッテリー / 技適番号
+- [運用ガイド](/docs/hardware/care/) — 充電・お手入れ・取扱注意
+- [トラブルを解決する](/docs/hardware/troubleshooting/) — 起動しない / 振動が出ない時 / 既知問題
 - [](/docs/concepts/architecture/) — Hapbeat と Studio / SDK の関係

@@ -55,7 +55,7 @@ OLED 表示 (`Gr:01..99` / `P:01..99`) と整合させるため、Player / Group
 | **PC / Quest / スマホで同一の動作** | 各プラットフォームの UDP socket API だけで完結 |
 | **Bridge / 中継サーバ不要** | アプリ起動だけで触覚が出る、オフラインでも動く |
 
-このため Hapbeat は「中央サーバが存在しない / クラウド不要」設計が成立しています。配送手段そのもの（既定が unicast である理由・台数と同時性）は [通信モデル](./communication-model/) を参照。
+このため Hapbeat は「中央サーバが存在しない / クラウド不要」設計が成立しています。配送手段そのもの（既定が unicast である理由・台数と同時性）は [通信モデル](/docs/concepts/communication-model/) を参照。
 
 ## 接続シナリオでの使い分け
 
@@ -76,6 +76,6 @@ OLED 表示 (`Gr:01..99` / `P:01..99`) と整合させるため、Player / Group
 
 ## 関連リンク
 
-- [アーキテクチャ全体像](./architecture/)
-- [通信モデル](./communication-model/)
+- [アーキテクチャ全体像](/docs/concepts/architecture/)
+- [通信モデル](/docs/concepts/communication-model/)
 - [](/docs/concepts/contracts/overview/) / [device-addressing 仕様](https://github.com/Hapbeat/hapbeat-contracts/blob/master/specs/device-addressing.md)

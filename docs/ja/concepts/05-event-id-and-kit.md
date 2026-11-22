@@ -24,7 +24,7 @@ my-game/                            ← Kit フォルダ (= kit-name)
     bgm-tension.wav
 ```
 
-`install-clips/` と `stream-clips/` の使い分けは [Fire と Clip の違い](./fire-vs-clip/) を参照。「install されてデバイスに残る」「stream として都度送る」という動詞対比で覚えると直感的です。
+`install-clips/` と `stream-clips/` の使い分けは [Fire と Clip の違い](/docs/concepts/fire-vs-clip/) を参照。「install されてデバイスに残る」「stream として都度送る」という動詞対比で覚えると直感的です。
 
 > **manifest ファイル名**: host 側 (Studio / Unity SDK / Helper) では `<kit-name>-manifest.json` を正とし、デバイスの LittleFS に転送される際だけ `manifest.json` に rename されます。複数 Kit を 1 プロジェクトに置いたとき OS Explorer や SDK の picker で識別性を上げるための規約です。
 
@@ -72,7 +72,7 @@ manifest は **`events` (Fire 用) と `stream_events` (Clip 用) の 2 つの b
 | `events` | ✓ | **Fire (command)** イベントの辞書。device の event table を構成し、PLAY/STOP packet の `event_id` フィールドにこのキーが乗る |
 | `stream_events` | — | **Clip (stream)** イベントの辞書。SDK が UDP audio stream で送信。device は eventId を認識せず、SDK 内部の binding ラベルとしてのみ使う |
 | `<bucket>[<id>].clip` | ✓ | bucket に対応する WAV のファイル名 (bare filename)。`events.<id>.clip` → `install-clips/<clip>`、`stream_events.<id>.clip` → `stream-clips/<clip>` として自動解決 |
-| `<bucket>[<id>].parameters.clip_gain` | — | 素材の強さ 0.0〜1.0（省略 = 1）。送る側が呼ぶ時の倍率（`app_gain`）と掛ける ([gain の乗算構造](./gain-architecture/)) |
+| `<bucket>[<id>].parameters.clip_gain` | — | 素材の強さ 0.0〜1.0（省略 = 1）。送る側が呼ぶ時の倍率（`app_gain`）と掛ける ([gain の乗算構造](/docs/concepts/gain-architecture/)) |
 | `events[<id>].parameters.device_wiper` | — | MCP4018 wiper 値 (0..127)。authoring 時の強度を再現するための参照情報。`stream_events` 側は対象外 |
 | `<bucket>[<id>].parameters.loop` | — | ループ再生の有無 (default `false`) |
 
@@ -124,7 +124,7 @@ wire-protocol 上の `kit_id` field 自体は引き続き存在しますが、�
 
 ## 関連リンク
 
-- [Fire と Clip の違い](./fire-vs-clip/) — mode の選び方
-- [gain の乗算構造](./gain-architecture/) — `clip_gain` が乗算チェーンのどこに入るか
+- [Fire と Clip の違い](/docs/concepts/fire-vs-clip/) — mode の選び方
+- [gain の乗算構造](/docs/concepts/gain-architecture/) — `clip_gain` が乗算チェーンのどこに入るか
 - [](/docs/tools/studio/kit-design/) — Studio で Kit を作る手順 (howto)
 - [](/docs/tools/studio/modes/) — Studio UI 上での mode 切替

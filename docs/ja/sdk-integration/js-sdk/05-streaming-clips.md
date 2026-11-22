@@ -17,13 +17,10 @@ clip ストリームの WAV 要件・ペーシング・事前 decode と、即�
 ## WAV 要件
 
 clip モードの WAV は PCM16（非圧縮）のモノ／ステレオです。SDK は WAV ヘッダを
-`parseWav()` で解析して PCM16 バイト列を取り出し、16 kHz 以外は SDK が 16 kHz ステレオに
-resample してから送ります。素材を 16 kHz にそろえておくと補間の劣化がありません。
-`parseWav()` は 16 kHz 以外で次の警告を出します。
-
-```text
-[hapbeat] clip "rumble.wav" is 44100Hz; device expects 16000Hz (pitch will be off)
-```
+`parseWav()` で解析して PCM16 バイト列を取り出します。`parseWav()` はヘッダを解析するだけで、
+サンプルレートの警告は出しません。16 kHz 以外の素材は、ストリームに混ぜるときに SDK が
+線形補間で 16 kHz ステレオへ resample します（警告は出ません）。素材を 16 kHz に
+そろえておくと補間の劣化がありません。
 
 clip は Hapbeat Studio が `stream-clips/*.wav` として書き出すので、通常はこの形式に
 なっています。`clipBase` + `clipLoader` の場所指定は
@@ -40,7 +37,7 @@ wire 上の流れは次の 3 段階です。
 
 | メッセージ | 役割 |
 |---|---|
-| `STREAM_BEGIN` | 1 回。sampleRate / channels / gain / target などのメタを宣言 |
+| `STREAM_BEGIN` | session の開始。sampleRate / channels / gain / target などのメタを宣言します。Stream Gen 2 の機器へは、取りこぼしに備えて同じ BEGIN を最初の 3 回の DATA の前と、以後 500 ms ごとに再送します |
 | `STREAM_DATA` | チャンクごと。再生時刻の `streamSendAheadSec` 手前で送出 |
 | `STREAM_END` | clip が**完全に再生され切る**まで遅延してから送出 |
 

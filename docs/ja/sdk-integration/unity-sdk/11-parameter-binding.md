@@ -152,7 +152,7 @@ Showcase の対応例:
 
 ### Gain の連続変化を滑らかにする仕組み
 
-どちらの方式でも、SDK 側の mixer thread が **per-sample で gain を線形補間** するので、急な slider 操作でも 16ms (= 1 chunk) 単位の階段状にならず連続変化として device に届きます。これがないと chunk 境界で gain が急にジャンプし、ADPCM 予測器が乱れて warble / 暴れに繋がります。
+どちらの方式でも、SDK 側の mixer thread が **per-sample で gain を線形補間** するので、急な slider 操作でも 10 ms（= 1 chunk）単位の階段状にならず、連続した変化として device に届きます。これがないと chunk の境界で gain が急にジャンプし、振動に段差（ノイズ）が出ます。
 
 つまり: ParameterBinding でも script からの GainMultiplier 書込みでも、**device 側の体感はほぼ同じ滑らかさ**。選択基準は Inspector wiring 派か script 派か、で決めて良い。
 

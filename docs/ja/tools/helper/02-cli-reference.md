@@ -307,4 +307,4 @@ pipx uninstall hapbeat-helper
 | Studio 右上の「Helper」の丸が緑にならない | helper が動いていない or ポート 7703 を Firewall がブロック |
 | macOS で `stop` した後に Helper が戻らない | 自動起動の登録は残っているので、次回ログイン時に起動する。今すぐなら `install-service` |
 
-詳細は [Getting Started](./getting-started.md) も参照。
+詳細は [Getting Started](/docs/tools/helper/getting-started/) も参照。

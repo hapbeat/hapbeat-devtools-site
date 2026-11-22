@@ -42,9 +42,7 @@ hb.stop("rain.loop")    # clip は再生中のストリームを終了
 
 ## gain の扱い（素材の強さに掛ける）
 
-`gain` は kit manifest の `clip_gain`（素材の強さ）に掛ける倍率で、置き換えません。送る値は
-`clamp(clip_gain × gain, 0, 1)` で、command では PLAY の `gain` として送り、clip では SDK が
-source の PCM に掛けてから送ります（STREAM_BEGIN の `gain` は 1.0）。`gain` を省略すると 1
+`gain` は kit manifest の `clip_gain`（素材の強さ）と、触覚ファイルのイベントごとの `gain` に掛ける倍率で、置き換えません。送る値は `clamp(clip_gain × 触覚ファイルの gain × gain, 0, 1)` で（触覚ファイルが無ければ `clamp(clip_gain × gain, 0, 1)`）、command では PLAY の `gain` として送り、clip では SDK が source の PCM に掛けてから送ります（STREAM_BEGIN の `gain` は 1.0）。`gain` を省略すると 1
 （kit の `clip_gain` どおり）です。
 
 ```python

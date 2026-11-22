@@ -48,7 +48,7 @@ is required.**
 
 ```bash
 pip install hapbeat-helper   # install once
-hapbeat-helper               # and keep it running
+hapbeat-helper start         # and keep it running
 ```
 
 ### Checking for updates

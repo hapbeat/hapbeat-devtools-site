@@ -105,7 +105,7 @@ Step 3 のウィザードで **「Wi-Fi 設定タブへ進む →」** を押し
 
 | 症状 | 対処 |
 |---|---|
-| Helper の点が緑にならない | `pipx install hapbeat-helper` 実行 → ターミナルで `hapbeat-helper` を起動 |
+| Helper の点が緑にならない | `pipx install hapbeat-helper` 実行 → ターミナルで `hapbeat-helper start` を起動 |
 | Step 1 で COM ポートが出てこない | USB ケーブルが充電専用ではなくデータ通信対応か確認 / 別の USB ポートを試す |
 | `status 201` で書き込み失敗 | 別の USB ポート / 別の USB ケーブル / 別の USB ハブを試す |
 | Wi-Fi が繋がらない (`ssid not found`) | 5 GHz 専用 SSID は不可、2.4 GHz 対応の SSID を選択 |

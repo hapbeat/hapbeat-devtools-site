@@ -15,7 +15,7 @@ Showcase は、Hapbeat SDK で触覚を組み込む方法を **1 つのシーン
 
 1. Unity Editor で **Window → Package Manager → Hapbeat SDK → Samples → Showcase → Import**
 2. `Assets/Samples/Hapbeat SDK/<version>/Showcase/Showcase.unity` を開く
-3. Hapbeat デバイスを Studio または Helper でオンラインにして **Play**
+3. Hapbeat デバイスの電源を入れて PC と同じ Wi-Fi につなぎ、**Play**
 
 EventMap・Kit・AudioClip はサンプルに同梱されているため、追加の準備は不要です。サンプルを改造する場合は、再 Import で上書きされないよう、Showcase フォルダを `Assets/` 内の別の場所にコピーしてから編集してください。
 

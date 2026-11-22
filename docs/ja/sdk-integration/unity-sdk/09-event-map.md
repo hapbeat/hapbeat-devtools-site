@@ -252,7 +252,7 @@ UI に effective delay を ms 単位で readout 表示。
 | 値 | 範囲 | 効果 |
 |---|---|---|
 | `StreamGain` | `0..2` (clamped) | `playback.ApplyGainModulation(output)`。`entry.gain × manifest.clip_gain × bindingOutput` の最終段 |
-| `StreamPan` | `-1..+1` | `playback.Pan = output`。equal-power pan law。mono clip では無視 |
+| `StreamPan` | `-1..+1` | `playback.Pan = output`。線形バランス（0 で左右とも素通し、−1 で右が 0、+1 で左が 0）。mono の clip はステレオに up-mix してから適用する。モーターが 1 個の機体（`haptic_channels` = 1）へは適用しない |
 
 ---
 

@@ -189,7 +189,7 @@ the UDP broadcast.
 
 ```bash
 pip install hapbeat-helper
-hapbeat-helper            # listens on ws://localhost:7703
+hapbeat-helper start      # listens on ws://localhost:7703
 ```
 
 ### Connecting

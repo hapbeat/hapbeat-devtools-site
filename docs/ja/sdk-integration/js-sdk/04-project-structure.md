@@ -31,7 +31,7 @@ Python SDK には `haptics.json`（kit を参照して target/gain を上乗せ�
 - **呼び出し側で指定**: `hb.play("sample-kit.sine_100hz", { target: "player_1/chest" })`
 - **既定値**: `connect({ defaultTarget: "*/chest" })`（呼び出し側 `target` が優先）
 
-target を省略すると `""`（全台ブロードキャスト）になります。
+target を省略すると `""`（全台）になります。
 
 ## web レイアウト（静的配信 + fetch）
 

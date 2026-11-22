@@ -41,11 +41,13 @@ my-app/
 {
   "kit": "kits/my-kit",
   "events": {
-    "sample-kit.sine_100hz": { "target": "player_1/chest", "gain": 0.8 },
-    "rain.loop":  { "target": "*/back" }
+    "sample-kit.sine_100hz": { "target": "player_1/pos_chest", "gain": 0.8 },
+    "rain.loop":  { "target": "*/pos_abd" }
   }
 }
 ```
+
+`kit` は、触覚ファイルのあるフォルダからの相対パスで解決されます（実行するフォルダには依りません）。省くと、target / gain だけの触覚ファイルになります（clip の WAV は解決されません）。
 
 ## コードは event id を呼ぶだけ
 
@@ -53,8 +55,8 @@ my-app/
 import hapbeat
 
 hb = hapbeat.connect(app_name="MyApp", haptics="haptics.json")
-hb.play("sample-kit.sine_100hz")     # player_1/chest に clip_gain × 0.8 で（触覚ファイルが決める）
-hb.play("rain.loop")      # */back に clip ストリーム
+hb.play("sample-kit.sine_100hz")     # player_1/pos_chest に clip_gain × 0.8 で（触覚ファイルが決める）
+hb.play("rain.loop")      # */pos_abd に clip ストリーム
 ```
 
 `connect(haptics=...)` は触覚ファイルを読み、その中の `kit` から manifest（clip_gain/clip）

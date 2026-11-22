@@ -7,7 +7,7 @@ sidebar:
   label: Sine streaming
 ---
 
-MCU 上で 16 kHz mono PCM16 の sine を合成して Hapbeat に流します。保存音源は不要で、
+MCU 上で 16 kHz の sine（mono）を合成し、機器ごとに 16 kHz stereo PCM16 に混ぜて Hapbeat に流します。保存音源は不要で、
 強さ・左右を再生中に変えられます。
 
 ## 一発再生（one-shot）

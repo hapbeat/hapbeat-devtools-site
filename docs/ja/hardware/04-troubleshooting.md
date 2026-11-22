@@ -100,7 +100,7 @@ Studio の Manage タブ → 再生テストで、簡易テストの「▶ 100 H
 - またはクライアントが 10 分間接続されない状態で **自動的に STA に戻る**
 - Studio に Helper 経由で接続できなくなった場合は、USB で接続して Studio の Manage タブ → Wi-Fi の「通常モード（STA）に戻す」を押すか、USB Serial で `{"cmd":"enter_sta_mode"}` を送る（デバイスは再起動して STA に戻る）
 
-詳細は [Hapbeat 概要 - SoftAP モードの切替](./overview/#softap-モードの切替) を参照。
+詳細は [Hapbeat 概要 - SoftAP モードの切替](/docs/hardware/overview/#softap-モードの切替) を参照。
 
 ---
 
@@ -150,7 +150,7 @@ Studio の Manage タブ → 再生テストで、簡易テストの「▶ 100 H
 
 ## 関連リンク
 
-- [Hapbeat 概要](./overview/) — ボタン操作・OLED 表示・SoftAP 切替
-- [運用ガイド](./care/) — 充電・お手入れ・取扱注意
-- [仕様と認証](./specifications/) — ハードウェア仕様一覧
+- [Hapbeat 概要](/docs/hardware/overview/) — ボタン操作・OLED 表示・SoftAP 切替
+- [運用ガイド](/docs/hardware/care/) — 充電・お手入れ・取扱注意
+- [仕様と認証](/docs/hardware/specifications/) — ハードウェア仕様一覧
 - [](/docs/tools/studio/initial-setup/) — 初期セットアップ

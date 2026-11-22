@@ -34,11 +34,14 @@ sidebar:
 | `Playback playSineSource(float freqHz, float intensity, uint32_t durationMs = 0, const char* target = "", float pan = 0.0f, bool loop = false)` | 連続 sine を登録して move-only の `Playback` を返す（`durationMs` 0 = 止めるまで続く） |
 | `void tick()` | 登録した source を混ぜて送る（`loop()` から毎回呼ぶ） |
 
-`Playback` のメンバー:
+`Hapbeat::Playback`（= `HapbeatPlayback`）のメンバー:
 
 | メンバー | 説明 |
 |---|---|
-| `status()` / `deferredReason()` | 状態（`Deferred` / `Active` / `Stopped`）と、待機の理由 |
+| `valid()` | 不正な値を渡して得た無効なハンドルなら false |
+| `id()` | ハンドルの id |
+| `isActive()` / `isStopped()` | 再生中か、停止済みか |
+| `status()` / `deferredReason()` | 状態（`Deferred` / `Active` / `Stopped`）と、待機の理由。`deferredReason()` は `NoResolvedEndpoint`（ターゲットに合う機器が未検出）/ `UnknownClass`（lease の PING にまだ返事が無い）/ `LeaseUnavailable`（Gen 2 機で lease が使えない）/ `Superseded`（別のアプリに取られた。`reacquireStreamOwnership()` で取り戻す） |
 | `gain()` / `pan()` / `loop()` | 現在の値 |
 | `setGain()` / `setPan()` / `setLoop()` | 再生中に変更 |
 | `stop()` | その 1 本だけ停止 |
@@ -47,11 +50,11 @@ sidebar:
 
 | メソッド | 説明 |
 |---|---|
-| `bool discover(uint32_t timeoutMs = 1500)` | ブロードキャスト PING → 応答した全デバイスを宛先表に登録（タイムアウトまでブロック）。以降の送信は unicast |
+| `bool discover(uint32_t timeoutMs = 1500)` | ブロードキャスト PING → 応答した全デバイスを宛先表に登録（タイムアウトまでブロック）。以降の command は unicast になり、stream（sine）はここで見つけた機器にだけ送られる |
 | `void poll()` | 届いた PONG を取り込む（送信時にも自動で行うため任意） |
-| `uint8_t deviceCount()` | 生存している既知デバイス数（0 ならブロードキャスト送信） |
+| `uint8_t deviceCount()` | 生存している既知デバイス数（0 なら command はブロードキャストで送り、stream は送らない） |
 | `IPAddress deviceIp()` | 最初の既知デバイス IP |
-| `void setDeviceIp(IPAddress ip)` | IP を直接指定（期限切れしない）。`0.0.0.0` で解除 |
+| `void setDeviceIp(IPAddress ip)` | command の宛先に IP を直接指定（期限切れしない。stream の宛先にはならない）。`0.0.0.0` で解除 |
 | `void setDeviceTimeout(uint32_t ms)` | 生存判定の窓（既定 15000） |
 | `void setBroadcastOnly(bool on)` | command を常にブロードキャストで送る（stream には効かない） |
 | `deviceIps(out, max)` | 既知デバイスの IP を取得 |

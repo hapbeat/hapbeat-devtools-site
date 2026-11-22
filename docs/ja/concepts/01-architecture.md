@@ -73,6 +73,6 @@ hapbeat-contracts（仕様の起点）
 
 ## 関連
 
-- [通信モデル: Wi-Fi UDP / ESP-NOW](./communication-model/) — なぜ Wi-Fi UDP unicast が既定なのか
-- [Event ID と Kit の関係](./event-id-and-kit/) — 触覚資産の単位
-- [gain の乗算構造](./gain-architecture/) — Studio と SDK の責務分離
+- [通信モデル: Wi-Fi UDP / ESP-NOW](/docs/concepts/communication-model/) — なぜ Wi-Fi UDP unicast が既定なのか
+- [Event ID と Kit の関係](/docs/concepts/event-id-and-kit/) — 触覚資産の単位
+- [gain の乗算構造](/docs/concepts/gain-architecture/) — Studio と SDK の責務分離

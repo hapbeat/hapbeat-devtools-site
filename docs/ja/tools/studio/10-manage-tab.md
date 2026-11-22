@@ -14,7 +14,7 @@ description: Hapbeat Studio の Manage タブ（Config）の網羅リファレ�
 
 ![Hapbeat Studio の Manage タブ全体。番号は下の凡例に対応（① タブ切替 / ② デバイス選択 / ③ セクション切替 / ④ 再スキャン / ⑤ USB 追加）](@assets/studio/manage-tab-overview.png)
 
-1. **タブ切替** — Kit / UI / Manage を切り替え（現在 Manage）
+1. **タブ切替** — Editor / Scene / Kit / UI / Manage を切り替え（現在 Manage）
 2. **デバイス選択** — カードのチェック / クリックで対象を選択
 3. **セクション切替** — Wi-Fi / 設定 / Kit / 再生テスト / ファームウェア
 4. **再スキャン** — Helper に再検出を要求（Refresh）

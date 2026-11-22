@@ -145,7 +145,7 @@ hapbeat-helper uninstall-service
 
 > ⚠️ Always run `hapbeat-helper uninstall-service` **before** running `pipx uninstall hapbeat-helper`. If the entry is left behind after the binary is removed, you will get a "command not found" error on the next login.
 
-> For details on how auto-start behaves, PC impact, and security risks, see **[Security & Behavior](./security.md)**. Read it before using Helper on a public Wi-Fi network.
+> For details on how auto-start behaves, PC impact, and security risks, see **[Security & Behavior](/en/docs/tools/helper/security/)**. Read it before using Helper on a public Wi-Fi network.
 
 ### Foreground mode (development / debugging)
 
@@ -303,6 +303,6 @@ pipx uninstall hapbeat-helper
 
 ## Next steps
 
-- [CLI Reference](./cli-reference.md) — full list of subcommands (`start` / `stop` / `logs` / `status` / `service-status`, and more) with examples
+- [CLI Reference](/en/docs/tools/helper/cli-reference/) — full list of subcommands (`start` / `stop` / `logs` / `status` / `service-status`, and more) with examples
 - [](/en/docs/tools/studio/initial-setup/) — how to connect a Hapbeat device to Wi-Fi for the first time (Studio onboarding wizard)
 - [](/en/docs/tools/studio/getting-started/) — designing haptic content in Studio

@@ -14,7 +14,7 @@ description: Hapbeat Studio の Kit タブ（Vibration Clips）の網羅リフ�
 
 ![Hapbeat Studio の Kit タブ全体。番号は下の凡例に対応（① タブ切替 / ② ツールバー / ③ Library パネル / ④ Kit Editor パネル / ⑤ モード説明 / ⑥ モード選択レール / ⑦ Deploy・Save Folder）](@assets/studio/kit-tab-overview.png)
 
-1. **タブ切替** — Kit / UI / Manage を切り替え（現在 Kit）
+1. **タブ切替** — Editor / Scene / Kit / UI / Manage を切り替え（現在 Kit）
 2. **ツールバー** — 表示切替（side / stacked）・クリップ詳細（`i`）・操作説明（`?`）
 3. **Library パネル** — 素材クリップの一覧（検索・並び替え・Import・Amp プリセット）
 4. **Kit Editor パネル** — 選択中 Kit（図は `demo-kit`）に含まれる Events

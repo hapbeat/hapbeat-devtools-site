@@ -112,7 +112,7 @@ After switching to AP mode with the button combo, to return to STA:
 - Alternatively, **STA mode is automatically restored after 10 minutes** with no client connected
 - If you can no longer connect via Studio + Helper, use USB Serial: `wifi mode sta` → `reboot`
 
-For details, see [Hapbeat Overview - Switching SoftAP Mode](./overview/#switching-softap-mode).
+For details, see [Hapbeat Overview - Switching SoftAP Mode](/en/docs/hardware/overview/#switching-softap-mode).
 
 ---
 
@@ -162,7 +162,7 @@ The following are recognized defects and limitations in current hardware, along 
 
 ## Related Links
 
-- [Hapbeat Overview](./overview/) — button operations, OLED display, SoftAP switching
-- [Care Guide](./care/) — charging, cleaning, handling precautions
-- [Specifications & Certifications](./specifications/) — hardware specifications
+- [Hapbeat Overview](/en/docs/hardware/overview/) — button operations, OLED display, SoftAP switching
+- [Care Guide](/en/docs/hardware/care/) — charging, cleaning, handling precautions
+- [Specifications & Certifications](/en/docs/hardware/specifications/) — hardware specifications
 - [](/en/docs/tools/studio/initial-setup/) — initial setup

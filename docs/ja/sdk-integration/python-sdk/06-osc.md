@@ -19,7 +19,9 @@ TouchOSC (スマホ)  --/hapbeat/play "rain.loop"-->  hapbeat osc-bridge  --UDP-
 ## 起動
 
 ```bash
-pip install "hapbeat-python-sdk[osc]"
+pip install "hapbeat-python-sdk[osc]"            # venv に入れる場合
+pipx install "hapbeat-python-sdk[osc]"           # CLI だけを隔離環境に入れる場合
+pipx inject hapbeat-python-sdk python-osc        # pipx で入れ済みの CLI に足す場合
 
 # 触覚ファイルを指定する（推奨）: OSC からも command/clip が分かれ、event id だけで
 # 送信先(target)も触覚ファイルから決まる
@@ -75,8 +77,7 @@ hapbeat osc-bridge --listen 7702 --haptics haptics.json
 
 ## スマホ無しで試す
 
-キーボードから OSC を送る確認用デモが付属します（`/hapbeat/*` を送るだけなので
-TouchOSC と等価）:
+キーボードから OSC を送る確認用デモがリポジトリの `examples/` にあります（`/hapbeat/*` を送るだけなので TouchOSC と等価。リポジトリを取得して、そのフォルダで実行します。`pip install "hapbeat-python-sdk[osc]"` が済んでいる前提です）:
 
 ```bash
 hapbeat osc-bridge --haptics examples/osc_remote/haptics.json   # 端末1

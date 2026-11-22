@@ -66,6 +66,8 @@ brew install pipx && pipx ensurepath
 pipx install hapbeat-helper
 ```
 
+`pipx ensurepath` を実行したら、ターミナルを開き直してから `pipx install hapbeat-helper` を実行してください（開き直すと PATH が反映されます）。
+
 
 インストール後、以下のコマンドで Helper を起動します:
 
@@ -108,7 +110,7 @@ Hapbeat を PC と同じ Wi-Fi に接続し、ディスプレイ UI を書き込
 3. **UI タブを開き、デバイスを選択して「デバイスに書込」を押します。**
    これでディスプレイ UI が Hapbeat に書き込まれます。※USB 接続のままの書込みは、対応したファームウェアのときだけ可能です（Manage タブでそのカードの「設定」を ON にします）。対応していない場合は Wi-Fi 接続後に書き込んでください。
 
-![gs-step3](@assets/getting-started/gs-step3.png)
+![左: Manage タブの初期セットアップ。① USB Serial 欄の「＋」でデバイスを追加。右: UI タブ。② デバイスに書込](@assets/getting-started/gs-step3.png)
 
 :::note
 以後、基本的に USB ケーブルは不要になります。SDK 各種は Wi-Fi に接続されている状態での使用を前提としており、USB ケーブルは Wi-Fi 接続のために使用します。

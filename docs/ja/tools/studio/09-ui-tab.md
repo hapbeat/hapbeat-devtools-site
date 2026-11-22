@@ -18,7 +18,7 @@ OLED のページ構成と向きは **Duo / Band のモデルごとに独立** �
 
 ![Hapbeat Studio の UI タブ全体。番号は下の凡例に対応（① タブ切替 / ② OLED プレビュー / ③ ページ管理 / ④ モデル切替 / ⑤ レイアウト操作 / ⑥ デバイスに書込 / ⑦ 要素パレット）](@assets/studio/ui-tab-overview.png)
 
-1. **タブ切替** — Kit / UI / Manage を切り替え（現在 UI）
+1. **タブ切替** — Editor / Scene / Kit / UI / Manage を切り替え（現在 UI）
 2. **OLED プレビュー** — 表示レイアウトのシミュレータ。左右にボタン割当て（Press / Hold）を表示
 3. **ページ管理** — ページタブ（main / exhibit / debug など）・`＋ Page`・プリセット
 4. **モデル切替** — Duo WL ⇄ Band WL（レイアウトはモデルごとに独立）
@@ -191,13 +191,14 @@ Hold の Tmp で選べるのは「→ ページ名 (tmp)」・Display ON/OFF・�
 
 「UI 設定」から開きます。OLED 輝度と Hold タイミングを設定します。
 
-![UI 設定モーダル。① OLED 輝度 / ② 発火時間 / ③ 変化色 / ④ 変化色の明るさ / ⑤ Hold 中の OLED 表示](@assets/studio/ui-detail-modal-ui.png)
+![UI 設定モーダル。① OLED 輝度 / ② 発火時間 / ③ 変化色 / ④ 変化色の明るさ / ⑤ Hold 中の OLED 表示 / ⑥ 装着位置の切り替え](@assets/studio/ui-detail-modal-ui.png)
 
 1. **OLED 輝度** — Low / Mid / High（選択で即時反映）
 2. **発火時間** — Hold 発火までの時間（スライダー / プリセット）
 3. **変化色** — 予告色（純色）
 4. **変化色の明るさ** — 予告の輝度（0〜10）
 5. **Hold 中の OLED 表示** — `"Hold..."` 表示の ON/OFF
+6. **装着位置の切り替え** — ボタンの「Position cycle」で切り替える装着位置の順（下記）
 
 ### OLED 輝度
 

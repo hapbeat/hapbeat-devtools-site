@@ -47,7 +47,7 @@ Inspector だけで設定する項目（スクリプトからは変更できな�
 |---|---|
 | `Fire()` | エントリを再生する。FIRE（Command）なら Event ID を送信、CLIP（Stream）なら AudioClip を送信する。Loop のエントリは `Stop()` まで鳴り続ける |
 | `Stop()` | このコンポーネントが再生している触覚を止める |
-| `FireAfter(float delaySeconds)` | 指定した秒数だけ待ってから `Fire()` する |
+| `FireAfter(float delaySeconds)` | 指定した秒数（0 以上）だけ遅らせて `Fire()` する。この遅れは、端末の補正（`HapbeatAvSync.OffsetMs`）とエントリの Delay Offset の代わりに使われる（足されない）。アプリが自分の音を鳴らすとき、`HapbeatAvSync.Split` が返した触覚側の遅れを渡す用途。StreamClip のエントリはストリームの時間軸上で正確に遅れ、FIRE（Command）のエントリはコルーチンで待つ |
 | `FireWithGain(float gain)` | 呼ぶ時の倍率 `gain` を掛けて再生する（置き換えない。送る値 = `clamp(Kit の clip_gain × エントリの Gain × GainMultiplier × gain, 0, 1)`）。**FIRE（Command）のエントリ専用**。CLIP のエントリの強さを変えるときは `GainMultiplier` を設定してから `Fire()` を呼ぶ |
 
 加えて [Trigger 共通](#trigger-共通のメンバー) のメンバーを使えます。
@@ -96,7 +96,7 @@ void OnHit(float power)
 |---|---|
 | `OffsetMs` | 補正値（ms）。+ = 触覚を遅らせる、− = アプリの音を遅らせる |
 | `HapticDelaySeconds` | 触覚側の遅れ（`max(0, OffsetMs) / 1000`、秒） |
-| `Split` | 補正値を触覚側とアプリの音側に分けた結果 |
+| `Split(double soundSyncMs, double hapticSyncMs, out double soundDelaySeconds, out double hapticDelaySeconds, bool includeOffset = true)` | 音と触覚それぞれの遅らせ量（秒、どちらか一方は 0）を返す。素材の同期点（`soundSyncMs` − `hapticSyncMs`）にこの端末の補正（`OffsetMs`）を足した値が正なら触覚を、負なら音を遅らせる。`includeOffset` を false にすると補正を含めない。触覚側は `FireAfter`、音側は `AudioSource.PlayScheduled` に渡す |
 
 ## HapbeatStreamPlayback
 
@@ -104,7 +104,7 @@ CLIP（Stream）の再生 1 本ごとのハンドルです。Trigger の `Active
 
 | メンバー | 型 | 内容 |
 |---|---|---|
-| `Gain` | `float`（0〜2） | 再生中の強さ。書き換えると次に送るデータから反映される |
+| `Gain` | `float`（0〜1） | 再生中の強さ。書き込むと 0〜1 に頭打ちにされ（NaN・無限大は 0）、次に送るデータから反映される |
 | `Pan` | `float`（−1〜+1） | 左右バランス |
 | `Loop` | `bool` | ループするか。再生中に切り替えられる |
 | `ApplyGainModulation(float m)` | — | `Gain = BaselineGain × m` にする。`BaselineGain` は再生開始時の基準 gain（Trigger 経由ならエントリの Gain × Kit の `clip_gain`）。Trigger の `GainMultiplier` も内部でこれを呼ぶ |
@@ -112,7 +112,7 @@ CLIP（Stream）の再生 1 本ごとのハンドルです。Trigger の `Active
 | `IsStopped` | `bool` | 停止済み、または最後まで再生し終えたら `true` |
 | `IsActive` | `bool` | デバイスへの送信が始まっていれば `true`（接続先が見つかるまでは `false`） |
 | `Status` | `HapbeatStreamPlaybackStatus` | `Deferred`（送信先待ち）/ `Active` / `Stopped` |
-| `DeferReason` | `HapbeatStreamDeferReason` | 待機（`Deferred`）の理由。`NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded` |
+| `DeferReason` | `HapbeatStreamPlaybackDeferReason` | 待機（`Deferred`）の理由。`NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded`（待機していないときは `None`） |
 | `Id` | — | この再生の識別子 |
 | `BaselineGain` | `float` | 再生開始時の基準 gain |
 
@@ -130,7 +130,7 @@ EventMap を通さずに直接送ります。EventMap の Gain・Target・Kit �
 | `PlayScheduled(string eventId, long targetTimeUs, float gain = 1, string target = null, float pan = 0)` | `Play` の予約版。`targetTimeUs` に再生時刻を指定する |
 | `Stop(string eventId, string displayName = null, string target = null)` | 指定した Event ID の再生を止める |
 | `StopAll(string target = null)` | デバイス上の再生をすべて止める |
-| `StreamAudioClip(AudioClip clip, float gain = 1, string target = null, bool loop = false, float startDelaySeconds = 0)` | CLIP（Stream）。`startDelaySeconds` でストリームの時間軸上の開始を遅らせられる。AudioClip を送って再生し、[`HapbeatStreamPlayback`](#hapbeatstreamplayback) を返す（未接続・clip が null なら `null`） |
+| `StreamAudioClip(AudioClip clip, float gain = 1, string target = null, bool loop = false)` | CLIP（Stream）。AudioClip を送って再生し、[`HapbeatStreamPlayback`](#hapbeatstreamplayback) を返す（未接続・clip が null なら `null`）。開始を遅らせるときは、ストリームの時間軸上で正確に遅らせる多重定義 `StreamAudioClip(AudioClip clip, float baselineGain, float initialGain, string target, bool loop, double startDelaySeconds)` を使う（`gain` を `baselineGain` と `initialGain` に同じ値で渡す） |
 | `StopStream()` | 送信中の CLIP をすべて止める |
 | `ReacquireStreamOwnership()` | 他のアプリが同じ機器へ stream して保留になったとき、stream の権利を取り戻す |
 | `GetStreamEndpoints()` / `OnStreamEndpointChanged` | stream の接続先の一覧 / その変化の通知 |

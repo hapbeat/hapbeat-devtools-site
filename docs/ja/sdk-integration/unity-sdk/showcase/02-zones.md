@@ -175,7 +175,7 @@ Showcase では次の 2 つで回避しています。
 
 | 症状 | 原因 / 対処 |
 |---|---|
-| 何も再生されない | Hapbeat デバイスがオフライン。Studio / Helper で接続を確認する |
+| 何も再生されない | Hapbeat デバイスがオフライン。電源と Wi-Fi を確かめる（オンラインかどうかは Studio で確かめられます） |
 | 接続済みなのに再生されない | `[Hapbeat Event Router]` に `HapbeatManager` が無い、または Trigger の Event Map が未選択 |
 | `entry id '...' not found` の警告 | Trigger が参照しているエントリが EventMap から削除された。Inspector の Event ドロップダウンで選び直す |
 | Z3 のループが再生されない | `Z3_hook_loop` の Clip が未割当、または Loop が OFF |

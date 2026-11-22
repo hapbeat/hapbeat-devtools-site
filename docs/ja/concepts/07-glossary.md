@@ -14,13 +14,13 @@ sidebar:
 : 触覚デバイス本体。現行モデルは **Duo WL** (首掛けワイヤレス) と **Band WL** (リスト / アンクル装着) の 2 種類。ESP32 を内蔵し、Wi-Fi UDP で触覚イベントを受信して再生する。
 
 **Kit**
-: 触覚資産のフォルダ単位。`<kit-name>-manifest.json` + WAV 群で構成。Studio で作成し、Helper 経由で Hapbeat デバイスに転送する。詳細: [Event ID と Kit](./event-id-and-kit/)
+: 触覚資産のフォルダ単位。`<kit-name>-manifest.json` + WAV 群で構成。Studio で作成し、Helper 経由で Hapbeat デバイスに転送する。詳細: [Event ID と Kit](/docs/concepts/event-id-and-kit/)
 
 **Event ID**
-: 触覚イベントを識別する文字列。正準形式は `<kit-name>.<file-name>`（例: `sample-kit.sine_100hz`）— Kit 名 + 拡張子を除いた clip ファイル名を `.` 1 個で繋いだもの。Studio が自動合成する。詳細: [Event ID と Kit](./event-id-and-kit/)
+: 触覚イベントを識別する文字列。正準形式は `<kit-name>.<file-name>`（例: `sample-kit.sine_100hz`）— Kit 名 + 拡張子を除いた clip ファイル名を `.` 1 個で繋いだもの。Studio が自動合成する。詳細: [Event ID と Kit](/docs/concepts/event-id-and-kit/)
 
 **address**
-: パケットの宛先文字列。デバイスのアドレス形式は `[prefix/] player_{N} / {position} / group_{M}`。詳細: [Address の仕組み](./group-player-addressing/)
+: パケットの宛先文字列。デバイスのアドレス形式は `[prefix/] player_{N} / {position} / group_{M}`。詳細: [Address の仕組み](/docs/concepts/group-player-addressing/)
 
 **Player 番号**
 : 同じプレイヤーに属する複数デバイスをまとめる単位。1..99。
@@ -40,7 +40,7 @@ sidebar:
 : SDK の API や EventMap の項目が持つ倍率（`app_gain` の部品）。`clip_gain` を置き換えず掛ける。0 以上で 1 を超えてよく、`gain = 1.0` で「Kit 設計者が決めた素材の強さどおり」を意味する。送る値は 1 で頭打ちになる。
 
 **Fire**
-: 触覚送信方式の通称。manifest の `events` bucket に格納された Event を Event ID 指定で発火し、デバイス側にプリインストールされた波形を再生する。低遅延・安定で本番向き。詳細: [Fire と Clip](./fire-vs-clip/)
+: 触覚送信方式の通称。manifest の `events` bucket に格納された Event を Event ID 指定で発火し、デバイス側にプリインストールされた波形を再生する。低遅延・安定で本番向き。詳細: [Fire と Clip](/docs/concepts/fire-vs-clip/)
 
 **Clip**
 : 触覚送信方式の通称。manifest の `stream_events` bucket に格納された Event を SDK が PCM データに変換し、`STREAM_BEGIN`/`STREAM_DATA`/`STREAM_END` でストリーミングする。プロトタイピング・長尺・動的変調に向く。
@@ -95,6 +95,6 @@ sidebar:
 
 ## 関連リンク
 
-- [アーキテクチャ全体像](./architecture/) — 各コンポーネントの役割と境界
+- [アーキテクチャ全体像](/docs/concepts/architecture/) — 各コンポーネントの役割と境界
 - [](/docs/concepts/contracts/overview/) — 仕様の正式定義
 - [](/docs/concepts/contracts/overview/) — API / コマンドのリファレンス

@@ -42,7 +42,7 @@ Hapbeat Arduino ライブラリを使います。https://raw.githubusercontent.c
 ## まずは振動させる（kit 不要・最短）
 
 最初の動作確認は **合成 sine** が最短です。Hapbeat 側に kit を入れる必要がなく、
-電源の入った Hapbeat が同じ LAN にいれば、そのまま振動します。
+電源の入った Hapbeat が同じ LAN にいて、`discover()` で見つかっていれば、kit なしでそのまま振動します。
 
 ```cpp
 #include <WiFi.h>        // ESP8266 の場合は <ESP8266WiFi.h>
@@ -55,6 +55,7 @@ void setup() {
   while (WiFi.status() != WL_CONNECTED) delay(200);
   WiFi.setSleep(false);          // ストリーミング時は無線をスリープさせない
   hb.begin(7700, "MyDevice");    // app 名は Hapbeat の OLED に表示される
+  hb.discover(1500);             // 機器を見つける（stream は見つけた機器にだけ送られる）
 }
 
 void loop() {
@@ -64,6 +65,8 @@ void loop() {
 ```
 
 `hb.begin()` で渡した app 名が **Hapbeat の OLED に表示**されれば、接続成功の合図です。
+
+機器は最後の PONG から 15 秒で宛先表から外れます。`loop()` から数秒おきに `hb.ping()` を呼んでください（[](/docs/sdk-integration/arduino-sdk/discovery/) 参照）。
 
 ## kit のイベントを鳴らす（command モード）
 
@@ -81,6 +84,7 @@ hb.play("sample-kit.sine_100hz", 0.6f);   // イベント id は deploy 済み k
 ## 次に読む
 
 - [](/docs/sdk-integration/arduino-sdk/command-vs-sine/) — command と sine の使い分け
+- ライブラリ同梱のサンプル（Arduino IDE は *ファイル → スケッチ例 → Hapbeat*）— M5Stack_Command（A/B で kit のイベント、C で停止）、M5Stack_SineStream（kit 不要の合成 sine）、Verify_Unicast（検出と unicast の確認用）。いずれも `discover()` と `ping()` の置き方の見本になります。
 - [](/docs/sdk-integration/arduino-sdk/streaming/) — 合成 sine の連続再生・表現
 - [](/docs/sdk-integration/arduino-sdk/discovery/) — デバイス検出と宛先指定
 - [](/docs/sdk-integration/arduino-sdk/api-reference/) — API 一覧

@@ -19,7 +19,7 @@ This page covers best practices for keeping your Hapbeat in good condition over 
 
 ### Estimated Battery Life
 
-Battery life varies significantly depending on usage environment, vibration frequency, and whether the OLED display is on or off. See [Specifications & Certifications](./specifications/) for specific estimates.
+Battery life varies significantly depending on usage environment, vibration frequency, and whether the OLED display is on or off. See [Specifications & Certifications](/en/docs/hardware/specifications/) for specific estimates.
 
 ### Tips to Extend Battery Life
 
@@ -35,7 +35,7 @@ Battery life varies significantly depending on usage environment, vibration freq
 
 ### Behavior at Low Battery
 
-Distortion in sound and vibration at low battery levels has been reported on the current Duo WL board. You can avoid this by **keeping the charge above 60%** or **using the device while charging**. For details, see [Troubleshooting](./troubleshooting/#known-issues-and-improvement-roadmap).
+Distortion in sound and vibration at low battery levels has been reported on the current Duo WL board. You can avoid this by **keeping the charge above 60%** or **using the device while charging**. For details, see [Troubleshooting](/en/docs/hardware/troubleshooting/#known-issues-and-improvement-roadmap).
 
 ## Cleaning
 
@@ -54,7 +54,7 @@ Distortion in sound and vibration at low battery levels has been reported on the
 
 - Vibration elements are precision components — **strong impacts, disassembly, or modification can cause failure**
 - Do not press hard on or pull the vibration elements directly
-- If the device is dropped, verify that vibration still works normally (see [Troubleshooting](./troubleshooting/#no-vibration))
+- If the device is dropped, verify that vibration still works normally (see [Troubleshooting](/en/docs/hardware/troubleshooting/#no-vibration))
 
 ## Handling Precautions
 
@@ -104,6 +104,6 @@ Do not dispose of Hapbeat as regular household waste, as it contains a lithium-i
 
 ## Related Links
 
-- [Specifications & Certifications](./specifications/) — charging specs, battery capacity, estimated battery life
-- [Troubleshooting](./troubleshooting/) — cannot charge / device won't start / no vibration
-- [Hapbeat Overview](./overview/) — product lineup and button operations
+- [Specifications & Certifications](/en/docs/hardware/specifications/) — charging specs, battery capacity, estimated battery life
+- [Troubleshooting](/en/docs/hardware/troubleshooting/) — cannot charge / device won't start / no vibration
+- [Hapbeat Overview](/en/docs/hardware/overview/) — product lineup and button operations

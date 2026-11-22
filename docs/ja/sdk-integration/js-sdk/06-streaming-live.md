@@ -20,14 +20,14 @@ discrete な clip や `streamPcm` を毎フレーム呼ぶと、その都度
 `STREAM_BEGIN…DATA…END` のセッションが立っては畳まれます。この **per-chunk teardown** がデバイス側リングバッファの再バッファ
 を招き、チャンク境界で「ガタガタ」した途切れになります。
 
-`openStream` は `STREAM_BEGIN` を **一度だけ**送り、以降は `write()` で
+`openStream` は session の開始（`STREAM_BEGIN`）を **一度だけ**宣言し、以降は `write()` で
 STREAM_DATA を継ぎ足し、`close()` で初めて `STREAM_END` を送ります。セッションを
 畳まないので、リングバッファが連続的に満たされ続け、信号が滑らかにつながります。
 
 ```ts
 const live = hb.openStream({ channels: 2, sampleRate: 16000, gain: 1 });
 function frame(pcm /* Uint8Array: 合成した PCM16 チャンク */) {
-  live.write(pcm); // STREAM_BEGIN は最初の 1 回だけ。以降はチャンクを継ぎ足す
+  live.write(pcm); // session の開始は最初の 1 回だけ。以降はチャンクを継ぎ足す
 }
 // …終了時
 live.close();
@@ -130,7 +130,7 @@ contStream?.close();
 |---|---|---|---|
 | 用途 | kit の WAV をストリーム再生 | 一発の合成 PCM を投げる | 連続変調（毎フレーム書く） |
 | 波形 | kit の WAV（PCM16 のモノ／ステレオ） | 任意の PCM16 バッファ | 任意の PCM16 チャンク列 |
-| 送出 | `STREAM_BEGIN…DATA…END`（1 回） | `STREAM_BEGIN…DATA…END`（1 回） | `STREAM_BEGIN` 1 回 → `write()` 多数 → `close()` |
+| 送出 | `STREAM_BEGIN…DATA…END`（1 回） | `STREAM_BEGIN…DATA…END`（1 回） | session 開始 1 回 → `write()` 多数 → `close()` |
 | ペーシング | SDK が行う | SDK が行う | **呼び出し側が行う**（~リアルタイム） |
 | underrun リスク | 低い | 低い | 供給が遅いと **あり**（リング ≈256ms） |
 | stereo（方向） | `pan`（WAV がステレオならその L/R） | `channels: 2` で L/R | `channels: 2` で L/R |

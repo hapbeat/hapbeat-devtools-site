@@ -88,4 +88,4 @@ Kit 側を触らずに、ランタイムの状況に応じた強弱だけ動的�
 - [](/docs/tools/studio/kit-design/) — Studio での素材の強さ（`clip_gain`）の決め方
 - [](/docs/sdk-integration/unity-sdk/event-map/) — EventMap gain の編集
 - [](/docs/sdk-integration/unity-sdk/parameter-binding/) — 動的 gain マッピング
-- [Fire と Clip の違い](./fire-vs-clip/) — mode による gain の扱いの違い
+- [Fire と Clip の違い](/docs/concepts/fire-vs-clip/) — mode による gain の扱いの違い

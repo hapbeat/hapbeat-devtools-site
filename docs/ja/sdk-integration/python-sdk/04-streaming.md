@@ -34,7 +34,7 @@ hb.stop("rain.loop")     # ストリーム終了（STREAM_END）
 ## アドホック PCM 送出（manifest 不要）
 
 合成した PCM をそのまま流せます。方向の手がかりは `play(id, pan=…)`（-1 = 左、0 = 中央、+1 = 右）でも付けられます。`stream_pcm` で
-合成した PCM では、ステレオ（`channels=2`）の左右の振幅差でも表現できます。
+合成した PCM では、ステレオ（`channels=2`）の左右の振幅差でも表現できます。ただし、モーターが 1 個の機器（能力申告の `haptic_channels` が 1）では左右の差を出せないので、`pan` もステレオの左右差も方向の手がかりにはなりません（clip では SDK が `pan` を適用せずに混合し、ステレオは左右を平均して 1 つにして鳴らします）。
 
 ```python
 import struct
@@ -63,13 +63,11 @@ hb.preload_clips()       # clip モード全 event の WAV を先に読む
 
 ## gain は一度だけ掛ける
 
-SDK は `clamp(clip_gain × gain, 0, 1)` を **source の PCM に一度だけ**掛けてから送り、
-STREAM_BEGIN の `gain` は 1.0 を送ります。`clip_gain` は kit manifest の素材の強さ、`gain` は
-アプリの倍率（省略時 1）です。
+SDK は `clamp(clip_gain × 触覚ファイルの gain × 呼ぶ時の gain, 0, 1)` を **source の PCM に一度だけ**掛けてから送り、STREAM_BEGIN の `gain` は 1.0 を送ります。`clip_gain` は kit manifest の素材の強さ、触覚ファイルの `gain` はイベントごとの倍率（無ければ 1）、呼ぶ時の `gain` はアプリの倍率（省略時 1）です。`StreamPlayback.gain` は呼ぶ時の `gain` だけで、再生中に変えても `clip_gain` と触覚ファイルの `gain` は残ります。
 
 ## 再生ハンドル
 
-`play()` / `play_clip()` / `play_clip_file()` / `stream_pcm()` は、source ごとに `StreamPlayback` を返します。
+`play_clip()` / `play_clip_file()` / `stream_pcm()` は、source ごとに `StreamPlayback` を返します。`play()` は clip イベントのときだけ `StreamPlayback` を返し、command イベントでは送信できたかを `bool` で返します（`play_clip()` / `play_clip_file()` は、WAV を読めないときも `False` を返します）。
 
 ```python
 pb = hb.play_clip_file("assets/oneshot.wav", gain=0.6)

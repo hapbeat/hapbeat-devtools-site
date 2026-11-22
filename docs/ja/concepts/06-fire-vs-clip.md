@@ -86,7 +86,7 @@ SDK 側に置いた AudioClip 等を PCM データに変換し、`STREAM_BEGIN` 
 
 ## gain の扱いの違い
 
-[gain の乗算構造](./gain-architecture/) は両モード共通ですが、**Clip では per-chunk で pre-multiply** されます。
+[gain の乗算構造](/docs/concepts/gain-architecture/) は両モード共通ですが、**Clip では per-chunk で pre-multiply** されます。
 
 | モード | gain 適用タイミング |
 |---|---|
@@ -112,4 +112,4 @@ Clip のストリーミング自体は **SDK が直接デバイスに UDP を送
 - [](/docs/tools/studio/modes/) — Studio で Mode を切り替える手順 (howto)
 - [](/docs/sdk-integration/unity-sdk/fire-vs-clip/) — Unity 実装でのコード例
 - [](/docs/sdk-integration/unity-sdk/streaming/) — Clip モードの buffering / 遅延チューニング
-- [gain の乗算構造](./gain-architecture/) — gain がどの段で乗算されるか
+- [gain の乗算構造](/docs/concepts/gain-architecture/) — gain がどの段で乗算されるか

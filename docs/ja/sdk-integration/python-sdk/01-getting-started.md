@@ -21,6 +21,8 @@ ROS）・メディアアート・プロトタイピング向け。**起点（い
 
 ## インストール
 
+必要なもの: Python 3.10 以上（外部の依存パッケージはありません。標準ライブラリの socket だけで動きます）。
+
 ```bash
 pip install hapbeat-python-sdk          # ライブラリ + CLI
 pipx install hapbeat-python-sdk         # CLI / launchpad だけを隔離環境に
@@ -32,16 +34,18 @@ pipx install hapbeat-python-sdk         # CLI / launchpad だけを隔離環境�
 
 ## kit なしで試す
 
-kit も Studio も要らない最短手順です。同梱の WAV を PC から機器へ送ります。
+kit も Studio も要らない最短手順です。PC から機器へ WAV を送ります。
 
 ```python
+import time
 import hapbeat
 
-hb = hapbeat.connect(app_name="MyApp")
-hb.play_clip_file("hit_80hz.wav", gain=0.6)
+with hapbeat.connect(app_name="MyApp") as hb:
+    hb.play_clip_file("hit_80hz.wav", gain=0.6)   # 自分の PCM16 WAV のパス
+    time.sleep(1.0)                                # 送出が終わるまで接続を開いたままにする
 ```
 
-WAV は PC から機器へストリームされるので、機器に kit を書き込まなくても振動します（サンプルは `examples/quickstart_clip.py`）。
+`hit_80hz.wav`（80 Hz・0.25 秒のパルス）は pip のパッケージには入っていません。GitHub の `examples/` から取得するか、自分の PCM16 WAV のパスを指定してください。WAV は PC から機器へストリームされるので、機器に kit を書き込まなくても振動します（サンプルは `examples/quickstart_clip.py`）。
 
 ## 最初のイベント
 
@@ -59,8 +63,8 @@ hb.close()
   ブロードキャストになります（Wi-Fi の AP がブロードキャストを最大 1 ビーコン
   間隔＝100〜300 ms 保留するため）。
 - `play(event_id, gain)` は再生指示を送ります。`gain` はアプリの倍率（0 以上、
-  既定 1）で、後述の EventMap が持つ素材の強さ（kit の `clip_gain`）に掛かります。送る値は
-  `clamp(clip_gain × gain, 0, 1)` です。
+  既定 1）で、後述の EventMap が持つ素材の強さ（kit の `clip_gain`）に掛かります。触覚ファイルでイベントごとの `gain` を決めていれば、それにも掛かります。送る値は
+  `clamp(clip_gain × 触覚ファイルの gain × 呼ぶ時の gain, 0, 1)` です（触覚ファイルを使わないときは、`clamp(clip_gain × gain, 0, 1)`）。
 
 `"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://studio.hapbeat.com/)
 で書き込み）に含まれる event id である必要があります。SDK は*指示*を送るだけで、
@@ -92,8 +96,8 @@ with hapbeat.connect(event_map=em) as hb:
 ## ターゲットを指定する
 
 ```python
-hb.play("sample-kit.sine_100hz", target="player_1/chest")  # 1 台
-hb.play("sample-kit.sine_100hz", target="*/chest")         # chest の全台
+hb.play("sample-kit.sine_100hz", target="player_1/pos_chest")  # 1 台
+hb.play("sample-kit.sine_100hz", target="*/pos_chest")         # 胸の全台
 hb.play("sample-kit.sine_100hz")                            # 全台
 ```
 

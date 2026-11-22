@@ -153,7 +153,7 @@ hapbeat-helper uninstall-service
 
 > ⚠️ `pipx uninstall hapbeat-helper` を実行する **前に** 必ず `hapbeat-helper uninstall-service` を先に実行してください。エントリだけ残った状態で実体を消すと、次回ログイン時に「コマンドが見つからない」エラーが出ることがあります。
 
-> 自動起動の挙動・PC 作業への影響・セキュリティリスクの詳細は **[セキュリティと動作の影響](./security.md)** にまとめています。公共 Wi-Fi で使う前に必ず確認してください。
+> 自動起動の挙動・PC 作業への影響・セキュリティリスクの詳細は **[セキュリティと動作の影響](/docs/tools/helper/security/)** にまとめています。公共 Wi-Fi で使う前に必ず確認してください。
 
 ### フォアグラウンド起動（開発・デバッグ用）
 
@@ -304,13 +304,13 @@ pipx uninstall hapbeat-helper
 | ポート 7700 または 7703 が既に使われている | Helper が二重起動していないか確認。`hapbeat-helper service-status` で動作中なら `hapbeat-helper stop` してから再起動。それ以外のプロセスが占有している場合は macOS: `lsof -i :7703` / Windows: `netstat -ano \| findstr :7703` で PID を特定し、そのアプリを終了してください |
 | **Windows: ログイン後に Helper が自動起動しない** | Windows 11 24H2+ では VBScript がデフォルト無効のため、古い VBS shim はスタートアップフォルダに存在しても実行されません。`hapbeat-helper uninstall-service` → `hapbeat-helper install-service` を実行し直すと Task Scheduler 方式に切り替わります |
 | **Windows: `pipx uninstall` / `pipx upgrade` が `PermissionError` で失敗する** | 自動起動で常駐している helper プロセスが `.pyd` を握っているのが原因。アップデート前に必ず `hapbeat-helper stop` を実行してください。stop を忘れた後のリカバリは「[アップデート → stop を忘れて upgrade / uninstall した場合](#hapbeat-helper-stop-を忘れて-upgrade--uninstall-した場合)」を参照 |
-| **macOS 14 (Sonoma) 以上で Wi-Fi scan が空** | `airport -s` が deprecated 化されたため、Helper の SSID 自動取得が動かないことがあります。Studio の Wi-Fi 設定で SSID を**手入力**で追加してください（パスワードは正常に設定できます） |
+| **macOS 14 (Sonoma) 以上で Wi-Fi scan が空** | `airport -s` が廃止されたため、Helper は代わりに `system_profiler` で SSID を取得します。それでも一覧が空のときは、Studio の Wi-Fi 設定で SSID を**手入力**で追加してください（パスワードは正常に設定できます） |
 | Mac で USB Serial 書き込みが動かない | デバイス名が `/dev/cu.usbmodem*` 系で出ているか確認 (`ls /dev/cu.*`)。出ない場合はデータ通信対応の USB-C ケーブルか確認 (充電専用ケーブルは不可) |
 | macOS で `Ctrl+C` が効かない | `install-service` で登録した Helper はバックグラウンドで動いており、ターミナルにフォアグラウンドプロセスが存在しません。`hapbeat-helper stop` で停止してください |
 | macOS で `hapbeat-helper stop` してもすぐ再起動してしまった（旧バージョン） | 旧バージョンは `kickstart -k`（SIGTERM→即 respawn）を使っていました。最新版は `bootout` で正しく停止します。`pipx upgrade hapbeat-helper` でアップデートしてください |
 
 ## 次のステップ
 
-- [CLI リファレンス](./cli-reference.md) — 全サブコマンド（`start` / `stop` / `logs` / `status` / `service-status` ほか）一覧と用例
+- [CLI リファレンス](/docs/tools/helper/cli-reference/) — 全サブコマンド（`start` / `stop` / `logs` / `status` / `service-status` ほか）一覧と用例
 - [](/docs/tools/studio/initial-setup/) — Hapbeat デバイスを最初に Wi-Fi に乗せる手順（Studio のオンボーディング ウィザード）
 - [](/docs/tools/studio/getting-started/) — Studio で振動コンテンツをデザインする
