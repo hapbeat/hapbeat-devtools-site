@@ -50,8 +50,8 @@ Studio can design Kits and UIs on its own, but **writing to devices, OTA, playba
 | Display | State | On click |
 |------|------|-----------|
 | Green dot + **Helper** | Connected, version OK | [Helper Manage modal](#helper-manage-modal) (version, re-initializing device discovery, and commands to stop the Helper or remove auto-start; in the desktop app, the app's panel) |
-| Yellow dot + **Helper** | Connected, but a 0.x Helper is below `0.5.0` | Helper Manage modal (update steps such as `pipx upgrade hapbeat-helper`) |
-| Red dot + **Helper** | Disconnected | Onboarding modal (installation steps + auto-start command) |
+| Orange dot + **Helper** | Connected, but a 0.x Helper is below `0.5.0` | Helper Manage modal (update steps such as `pipx upgrade hapbeat-helper`) |
+| Gray dot + **Helper** (turns red on hover) | Disconnected | Onboarding modal (installation steps + auto-start command) |
 
 When the Helper needs an update, a **dismissible amber banner** (`Current vX / required v0.5.0+`) also appears below the header. Dismissing it lasts only for the session and is not persisted (an outdated Helper should be noticed at every launch).
 
@@ -59,7 +59,7 @@ While connected, hovering over the pill shows the hapbeat-helper version (in the
 
 ### Helper Manage Modal
 
-Opened by clicking the pill with the green or yellow dot. It shows the Helper version at the top and contains the following.
+Opened by clicking the pill with the green or orange dot. It shows the Helper version at the top and contains the following.
 
 1. Update guidance: when an update is required, it shows the steps stop → `pipx upgrade hapbeat-helper` → restart; when a newer version is merely available, it shows optional update steps. Both are shown in a copy-ready form.
 2. Re-initializing device discovery: when a device does not return to the device list (for example right after rewriting its firmware), re-initializes only the Helper's discovery.
@@ -68,7 +68,7 @@ Opened by clicking the pill with the green or yellow dot. It shows the Helper ve
 
 ### Onboarding Modal
 
-Opened by clicking the pill with the red dot. Guides you through OS-specific installation steps and the auto-start command. "Retry connection" tries to reconnect immediately.
+Opened by clicking the pill with the gray dot (disconnected). Guides you through OS-specific installation steps and the auto-start command. "Retry connection" tries to reconnect immediately.
 
 ---
 
@@ -105,11 +105,11 @@ Studio is **fully client-side**, and nothing is stored on any server. Where data
 |---|---|---|
 | Library / Kit WAVs and `manifest.json` | User-specified **local folder** (work folder / Kit folder) | The disk is the source of truth (disk-as-truth). See the [Kit tab](/en/docs/tools/studio/kit-tab/) |
 | Library / Kit metadata and encoded-WAV cache | Browser **IndexedDB** | Used to skip re-encoding materials, etc. |
-| UI settings (Display / LED / Volume / Hold) | **localStorage** + IndexedDB, and device NVS on Deploy | See the [UI tab](/en/docs/tools/studio/ui-tab/) |
+| UI settings (Display / LED / Volume / Hold) | **localStorage** + IndexedDB, Deploy writes them to the device's `ui-config.json` | See the [UI tab](/en/docs/tools/studio/ui-tab/) |
 | Device settings (Wi-Fi / name / address / AP, etc.) | The device's **NVS** (on the device) | The Studio-side cache is for display. See the [Manage tab](/en/docs/tools/studio/manage-tab/) |
 | UI state such as sort order, view mode, and input history | **localStorage** | Per machine |
 | Waveform editor and Scene check records, UI settings, and work in progress | The **edit folder** opened in the waveform editor (`.hapbeat-editor/` and so on) | See [Waveform Editor and Scene Check](/en/docs/tools/studio/editor-scene-beta/) |
-| Cue tables and material WAVs | The **game project** opened in Scene check | Same as above |
+| Cue tables, material WAVs, and Scene check UI settings (`Saved/HapticViewer/studio-scene-ui.json`) | The **game project** opened in Scene check | Same as above |
 
 For the Kit side, migrating to another machine only requires sharing the work folder / Kit folder. If you use the waveform editor or Scene check, move the edit folder and the game project as well.
 

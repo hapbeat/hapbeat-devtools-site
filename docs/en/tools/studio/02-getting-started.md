@@ -58,7 +58,7 @@ Use the Mode selector on each Kit Event row to choose a playback method.
 | **CLIP** (stream_clip) | `♪ CLIP` | Longer / dynamically modulated. Helper or SDK streams PCM over the network |
 | **BOTH** (command + stream_clip) | `>♪ BOTH` | Outputs both FIRE and CLIP entries for a single event, useful for testing during development |
 
-Starting with **FIRE** is the simplest approach. Click the **"Mode help"** button in the Kit header for detailed help. See [Switch Modes](/en/docs/tools/studio/modes/) for more information.
+Starting with **FIRE** is the simplest approach. Click the **"Mode help"** button in the Events header for detailed help. See [Switch Modes](/en/docs/tools/studio/modes/) for more information.
 
 ## 5. Adjust the Material Strength (clip_gain)
 

@@ -8,7 +8,7 @@ description: "Complete reference for the UI tab (Display etc.) in Hapbeat Studio
 
 The **UI tab** (subtitle *Display etc.*) is where you design the **appearance and controls** of the Hapbeat device. Edit the OLED display layout, button assignments, LED colors, Volume, and Hold feedback together, then use **Write to device (Deploy)** to apply them to the device.
 
-It applies to Hapbeat devices (`duo_wl` / `band_wl`). The UI settings are written to the device's `ui-config.json` (NVS).
+It applies to Hapbeat devices (`duo_wl` / `band_wl`). The UI settings are written to the device's `/config/ui-config.json` (file system).
 
 :::note
 The OLED page layout and orientation are kept **independently for each Duo / Band model** (LED, Volume, and UI settings are shared). Switch the model being edited from the control bar.
@@ -45,7 +45,7 @@ The editor treats the OLED as a **16-character × 2-line character grid** (1 cha
 |---|---|
 | **Drag** from the palette → onto the grid | Adds the element |
 | **Click** on the OLED | Choose an element that can be placed there from the popup |
-| **Drag** a placed block | Moves it (a collision or overflow shows an invalid preview) |
+| **Drag** a placed block | Moves it (at a position where it cannot be placed, it stays at the last position where it could be placed; when dragging from the palette, a red shadow appears at positions where it cannot be placed) |
 | **×** on a block | Deletes it (immediate, cannot be undone) |
 | **Double-click** `custom_text` | Edits the label text |
 
@@ -79,7 +79,7 @@ The number on each element card (`4` / `8` / `16`, etc.) is a choice of characte
 | **Address** (address) | 8 | compact=4 / wide=16 | Only the prefix part of the address |
 | **Fixed text** (custom_text) | 8 | compact=4 / wide=16 | Any static label |
 | **Connection status** (connection_status) | 4 | — | Wi-Fi + app connection `[--]` |
-| **Wi-Fi strength** (wifi_status) | 5 | — | RSSI `W:---` to `W:+++` |
+| **Wi-Fi strength** (wifi_status) | 5 | — | RSSI (dBm) when connected, `W:---` when not connected. Only what fits in 5 characters is shown (e.g. `W:-65`) |
 | **SSID** (wifi_ssid) | 8 | compact=4 / wide=16 | The leftmost N characters of the SSID |
 | **IP address** (ip_address) | 6 | compact=4 / wide=13 | The rightmost N characters (the last octet matters most) |
 | **MQTT** (mqtt_status) | 4 | — | `[OK]` / `[NG]` (only for receivers connected to a broker) |
@@ -170,6 +170,7 @@ For Hold in Tmp mode you can choose "→ page name (tmp)", Display ON/OFF, (Band
 | **Save (export)** | Downloads the current settings as `ui-config_<date and time>.json` |
 | **Load (import)** | Loads a `ui-config.json` (updates only the slot of the matching model) |
 | **Reset** | Returns the current model's page layout + buttons + LED + Volume + UI settings to the **factory values** (with confirmation; the other model's page layout is not touched) |
+| **Device pill** | Shows the device to write to (with multiple selected, the first name plus `+N`). Pressing it opens the device selection modal. When writing to a USB-only device, its name is shown |
 | **Write (Deploy)** | Writes the UI settings to the selected device (see below) |
 
 ---
@@ -206,9 +207,9 @@ A 3-level toggle. **The moment you select a level, it is applied immediately to 
 
 | Value | Label | Guide |
 |---|---|---|
-| 1 | Low | Dark / night (~6%) |
-| 2 | Mid | Normal indoor (50%) |
-| 3 | High | Bright / display (100%) |
+| 1 | Low | Dark / night (dimmest) |
+| 2 | Mid | Normal indoor |
+| 3 | High | Bright / display (brightest) |
 
 ### Wearing position cycle (Position cycle)
 
@@ -229,7 +230,7 @@ Designs the advance-notice feedback until a long press (Hold) triggers. After th
 The timeline visualizes "Short press 0–start ms", "Pending start–trigger ms (color → fade out)", and "▾ trigger". From the press until color change starts counts as a short press, and releasing after the color changes but before the trigger time is also equivalent to a short press (no action).
 
 :::caution
-The settings in this dialog are **not written to the device until you press Deploy** (except the immediate effect of the OLED brightness slider).
+The settings in this dialog are **not written to the device until you press Deploy** (except the immediate effect of the OLED brightness).
 :::
 
 ---
@@ -252,7 +253,7 @@ Set the LED colors per condition (rule) according to the state.
 | Condition | Display name | Description | Group | Factory color (RGB) | Blink | Fade | Priority |
 |---|---|---|---|---|---|---|---|
 | battery_critical | Battery critical | Battery ≤5%, will stop soon | Warnings | 128,0,0 | 0.5 s | Smooth | 1 |
-| battery_low | Battery low | Battery ≤15%, charging recommended | Warnings | 255,120,0 | 2 s | Smooth | 2 |
+| battery_low | Battery low | Battery ≤10%, charging recommended (the Studio LED settings screen shows "≤15%", but the device lights this at 10% or below) | Warnings | 255,120,0 | 2 s | Smooth | 2 |
 | wifi_disconnected | Wi-Fi not connected | Not connected to a Wi-Fi router (includes not configured, connecting, and waiting to retry; never lit in AP mode) | Warnings | 255,200,0 | 1 s | Instant | 3 |
 | volume_mute | Volume mute | Volume = 0, no vibration | Warnings | 180,0,255 | Steady | Instant | 4 |
 | app_connected | App connected | Receiving CONNECT_STATUS from an app | State | 0,42,255 | Steady | Instant | 6 |
@@ -262,7 +263,7 @@ Set the LED colors per condition (rule) according to the state.
 
 ## Volume settings dialog
 
-Configures the behavior of the Band volume knob (Var mode) and similar controls.
+Configures the number of volume steps, the direction, and the fixed value for Fix mode. This determines the number and direction of the steps changed by the Duo WL volume knob and the Band WL Volume +/- buttons (Var mode).
 
 ![Volume settings dialog. 1 Steps / 2 Direction / 3 Fixed value](@assets/studio/ui-detail-modal-volume.png)
 
@@ -280,7 +281,7 @@ Configures the behavior of the Band volume knob (Var mode) and similar controls.
 
 ## Defaults (factory / Reset button)
 
-These are the values applied in a new state and by "Reset".
+These are the values for a new state (first boot). All items except orientation are also applied by the "Reset" button. Orientation (Normal / 180°) is not changed by "Reset"; switch it with the Normal / 180° buttons.
 
 | Setting | Default |
 |---|---|
@@ -289,7 +290,7 @@ These are the values applied in a new state and by "Reset".
 | Hold: feedback color / brightness | orange `#FF8800` (255,136,0) / raw 35 (about 14%) |
 | Hold: OLED indicator | OFF |
 | Volume | 10 steps, ascending, fixed value 5 |
-| Position cycle | right wrist → left wrist |
+| Position cycle | `r_wrist` (right wrist) → `l_wrist` (left wrist) |
 | Global LED brightness | 5 (moderate; meant for use near the face) |
 | Orientation | Duo = Normal / Band = 180° (flipped) |
 
@@ -298,7 +299,7 @@ These are the values applied in a new state and by "Reset".
 ## Persistence and import / export
 
 - All settings being edited are saved automatically to `localStorage` (`hapbeat-studio-display-v2`) + sessionStorage + IndexedDB (per machine)
-- **Deploy** writes the settings of the model being edited to the device's `ui-config.json` (NVS)
+- **Deploy** writes the settings of the model being edited to the device's `ui-config.json`
 - **Save / Load** exports or imports `ui-config.json` (loading updates only the slot of the matching model)
 
 ---

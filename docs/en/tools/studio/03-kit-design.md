@@ -47,7 +47,7 @@ Each Kit Event card has the following settings:
 | **Swap** | Swap clip name ↔ Note (handy when temporarily staging a source filename before renaming) |
 | **×** | Remove from the Kit (the original Library clip is unaffected) |
 
-Use the **Change all…** select in the Kit header to switch all events in the Kit to `FIRE / CLIP / BOTH` at once.
+Use the **Change all…** select in the Events header to switch all events in the Kit to `FIRE / CLIP / BOTH` at once.
 
 ## 4. Save Folder and Deploy
 

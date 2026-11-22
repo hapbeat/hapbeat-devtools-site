@@ -100,7 +100,6 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 | Click card | Select the card |
 | `▶` button | Play / stop |
 | `+ Kit` button | Add to the active Kit |
-| Drag | Drop into the Kit panel to add |
 | `Edit` button | Open name / Note / tag edit modal |
 | `Swap` button | Swap Name ↔ Note |
 | `×` button | Move to `clips/_archive/` (the file itself is retained) |
@@ -122,7 +121,7 @@ Card order within a Kit is controlled by the **Sort select in the Kit header** (
 | Location | Action |
 |---|---|
 | Library | **Amp Preset bar**: save and load Amp presets for the entire Library |
-| Kit header | **Change all…** select: switch all Events in the Kit to FIRE / CLIP / BOTH at once |
+| Events header | **Change all…** select: switch all Events in the Kit to FIRE / CLIP / BOTH at once |
 
 ## Settings
 

@@ -28,7 +28,7 @@ hapbeat-helper                  ← this CLI
    Hapbeat device (same LAN)
 ```
 
-> If the "Helper" dot at the top right of Studio does not turn green, Helper is either not running or port 7703 is blocked. (Hover over it to see "hapbeat-helper v… (click to manage)". When the dot is red, clicking it opens the setup instructions.)
+> If the "Helper" dot at the top right of Studio does not turn green, Helper is either not running or port 7703 is blocked. (Hover over it to see "hapbeat-helper v… (click to manage)". When the dot is gray, clicking it opens the setup instructions. If Helper is outdated, the dot turns orange.)
 
 :::tip[If you would rather not install Python (Windows)]
 Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/en/docs/tools/studio/desktop-app/).
@@ -84,7 +84,7 @@ pipx install hapbeat-helper
 hapbeat-helper version
 ```
 
-> If a macOS Firewall dialog appears at startup, click **Allow** (Helper needs to listen on UDP/TCP/mDNS).
+> If a macOS Firewall dialog appears at startup, click **Allow** (Helper needs it to receive traffic from devices on UDP 7700 and mDNS).
 
 ### Windows
 
@@ -179,7 +179,7 @@ Keep this terminal open. Press `Ctrl+C` to stop when you are done with Studio.
 
 ## Verifying the connection
 
-Open <https://studio.hapbeat.com/en/> in your browser. If the "Helper" dot at the top right of Studio is **green**, the connection is working (hover over it to see "hapbeat-helper v… (click to manage)"). When the dot is red, clicking it opens the setup instructions.
+Open <https://studio.hapbeat.com/en/> in your browser. If the "Helper" dot at the top right of Studio is **green**, the connection is working (hover over it to see "hapbeat-helper v… (click to manage)"). When the dot is gray, clicking it opens the setup instructions.
 
 To verify from the command line:
 
@@ -304,7 +304,7 @@ pipx uninstall hapbeat-helper
 | Port 7700 or 7703 already in use | Check for a duplicate Helper instance. Run `hapbeat-helper service-status`; if running, stop with `hapbeat-helper stop` and restart. If another process owns the port, use `lsof -i :7703` (macOS) or `netstat -ano \| findstr :7703` (Windows) to find its PID and close that app |
 | **Windows: Helper does not auto-start after login** | On Windows 11 24H2+, VBScript is disabled by default, so old VBS shims in the Startup folder do not run. Run `hapbeat-helper uninstall-service` → `hapbeat-helper install-service` to switch to the Task Scheduler method |
 | **Windows: `pipx uninstall` / `pipx upgrade` fails with `PermissionError`** | The auto-start Helper process is locking `.pyd` files. Always run `hapbeat-helper stop` before updating. For recovery after forgetting to stop, see the "[Forgot to stop before upgrade / uninstall](#if-you-forgot-to-stop-before-upgrade--uninstall)" section above |
-| **macOS 14 (Sonoma) or later: Wi-Fi scan returns nothing** | `airport -s` has been removed, so Helper now gets the SSID with `system_profiler` instead. If the list is still empty, enter the SSID **manually** in Studio's Wi-Fi settings (the password field works normally) |
+| **macOS 14 (Sonoma) or later: Wi-Fi scan returns nothing** | `airport -s` may no longer work on macOS 14 and later, so Helper gets the SSID with `system_profiler` when that result is empty. If the list is still empty, enter the SSID **manually** in Studio's Wi-Fi settings (the password field works normally) |
 | USB Serial write does not work on Mac | Confirm the device appears as `/dev/cu.usbmodem*` (`ls /dev/cu.*`). If it does not appear, check that your USB-C cable supports data transfer (charge-only cables will not work) |
 | `Ctrl+C` has no effect on macOS | The Helper registered with `install-service` runs in the background; there is no foreground process in your terminal. Use `hapbeat-helper stop` to stop it |
 | `hapbeat-helper stop` on macOS caused an immediate restart (old version) | Old versions used `kickstart -k` (SIGTERM → immediate respawn). The current version uses `bootout` for a proper stop. Run `pipx upgrade hapbeat-helper` to update |

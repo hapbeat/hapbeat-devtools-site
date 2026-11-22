@@ -32,7 +32,8 @@ The name of a clip's strength changed from `intensity` to `clip_gain` (in the Ki
 
 You don't have to come here — each tool tells you while you use it. How often depends on the kind of notice:
 
-- **Notices you have to dismiss** (such as the banner shown when Helper needs an update) appear **once per version**. Dismiss one and it stays gone until an even newer release appears — pinning a version while you work never means closing the same thing every session.
+- **Required warnings** (such as the banner shown when Helper is too old to work) reappear every time you reopen Studio, even if you dismiss them, so that a state where things don't work is not overlooked. A dismissal lasts only while Studio stays open.
+- **"A newer version is available" notices** are toasts with no dismiss control, shown **once per version**. They do not reappear until an even newer release appears, so pinning a version while you work never means being notified every session. The Studio desktop app does not show this notice, because Helper is updated together with the app.
 - **Notices that just scroll past** (a Console or log line) cost nothing to ignore, so they appear once per run. Never seeing them again after one missed glance would be worse.
 
 | Tool | How it tells you | How often |

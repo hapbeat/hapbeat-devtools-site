@@ -48,10 +48,10 @@ Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatS
 :::
 
 1. Open Studio in your browser: <https://studio.hapbeat.com/en/>
-2. Confirm that `hapbeat-helper` is running. For first-time setup, register it for auto-start with `hapbeat-helper install-service` (recommended), or start it manually with `hapbeat-helper start`. If the dot to the left of **"Helper"** at the top of Studio is **green**, it is running (red means not connected).
-   - Clicking it while green opens the Helper management modal (the "Helper connected (v…)" display, a button to reset device discovery, and the commands to stop, remove auto-start, and uninstall).
-   - Clicking it while red opens the installation instructions modal.
-3. Click the **Manage tab**. If no devices are listed in the sidebar, the onboarding wizard will appear on the right.
+2. Confirm that `hapbeat-helper` is running. For first-time setup, register it for auto-start with `hapbeat-helper install-service` (recommended), or start it manually with `hapbeat-helper start`. If the dot to the left of **"Helper"** at the top of Studio is **green**, it is running (gray means not connected; orange means the Helper is outdated).
+   - Clicking it while green or orange opens the Helper management modal (the "Helper connected (v…)" display, a button to reset device discovery, and the commands to stop, remove auto-start, and uninstall).
+   - Clicking it while gray (not connected) opens the installation instructions modal.
+3. Click the **Manage tab**. If no device is selected, the onboarding wizard appears on the right. If another device is already visible over Wi-Fi and its details are shown on the right, uncheck that device in the left sidebar to show the wizard.
 
 ## Step 1: Select the Device
 
@@ -61,7 +61,7 @@ Connections are made from the **"USB Serial" section in the left sidebar** (ther
 2. Press the **＋ button** in the left sidebar's "USB Serial" section and select the Hapbeat port in the COM port dialog.
    - An approved COM port will be reused automatically in subsequent sessions.
    - Multiple Hapbeat devices each appear as a separate card (`#1`, `#2`, …).
-3. Check the **checkbox ☑** on the added card (this selects it as a flash target; it does not connect at this point).
+3. If you are flashing firmware, check the **checkbox ☑** on the added card (this selects it as a flash target; it does not connect at this point). If the firmware is already installed and you only want to configure the device, leave ☑ unchecked and go straight to "What Happens Next" below.
 
 ### What Happens Next
 
@@ -80,8 +80,8 @@ Connections are made from the **"USB Serial" section in the left sidebar** (ther
 ### Troubleshooting Step 2
 
 - Stuck at `status 201` (`ESP_TOO_MUCH_DATA`): Try a different USB port, cable, or hub.
-- "Web Serial API not supported": Use Chrome or Edge (Firefox and Safari are not supported).
-- Still cannot connect with the card's "⚙ Settings" after multiple flashing attempts: Hold the device's reset button for 5 or more seconds, then try connecting again.
+- "This browser does not support the Web Serial API" (also shown in the firmware flashing section): Use Chrome or Edge (Firefox and Safari are not supported).
+- Still cannot connect with the card's "⚙ Settings" after multiple flashing attempts: Turn the device power OFF then ON, use a different USB cable and USB port, and press "⚙ Settings" again.
 
 ## Step 3: Wi-Fi Setup
 
@@ -108,7 +108,7 @@ To switch to a different saved profile, click **"Connect"** on its row in the li
 | The Helper dot does not turn green | Run `pipx install hapbeat-helper`, then start `hapbeat-helper start` from a terminal |
 | No COM port listed in Step 1 | Verify that the USB cable supports data transfer (not charge-only) / try a different USB port |
 | Flash fails with `status 201` | Try a different USB port / USB cable / USB hub |
-| Wi-Fi does not connect (`ssid not found`) | 5 GHz-only SSIDs are not supported; select a 2.4 GHz SSID |
+| Wi-Fi does not connect ("Current" in the Wi-Fi tab stays "Disconnected") | Check the SSID and password. 5 GHz-only SSIDs are not supported; select a 2.4 GHz SSID |
 | Device does not appear in sidebar | Wait a few tens of seconds / restart Helper / power cycle Hapbeat |
 
 Implementation note: The wizard component is `src/components/devices/OnboardingWizard.tsx`. All serial connections within Studio go through the single master store `src/stores/serialMaster.ts` (the Web Serial API allows only one owner per port, so Studio uses a single master globally). The underlying Serial communication layer is in `src/utils/serialConfig.ts` (line-based JSON protocol) and `src/utils/serialFlasher.ts` (esptool-js wrapper).

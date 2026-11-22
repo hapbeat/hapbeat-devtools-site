@@ -18,7 +18,7 @@ This page summarizes the specifications for each Hapbeat model and the certifica
 | Communication | Wi-Fi UDP (primary, unicast by default) / ESP-NOW (optional) | Wi-Fi UDP (primary, unicast by default) / ESP-NOW (optional) |
 | Haptic Output | 2 ch (left/right independent) / vibration actuators | 1 ch / vibration actuator |
 | Display | OLED (128×32, SSD1306) + LED | OLED (128×32, SSD1306) + LED |
-| Controls | 5 physical buttons + analog volume knob | 3 physical buttons |
+| Controls | 5 physical buttons + volume wheel | 3 physical buttons |
 | Battery | Lithium-ion (built-in, fixed) | Lithium-ion (built-in, fixed) |
 | Battery Capacity | TBD mAh | TBD mAh |
 | Continuous Use Time | TBD hours | TBD hours |

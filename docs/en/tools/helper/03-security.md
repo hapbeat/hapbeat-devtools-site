@@ -17,7 +17,7 @@ Despite running in the background, Helper is a lightweight local-only process. I
 | CPU | Near zero | When idle, WebSocket / mDNS / UDP listener wait in `select()`. Even when Studio is connected, Helper only relays haptic packets |
 | Memory | 30–60 MB | One Python process. Much lighter than always-on apps like Slack or Discord |
 | Network | Device communication is LAN-only | UDP 7700 / TCP 7701 / mDNS multicast stay within the **same LAN**. The only traffic that goes out to the internet is the update check (see "Outbound traffic" below) |
-| Port usage | 7700 / 7701 / 7703 | Will conflict with other processes using the same ports. Use `hapbeat-helper service-status` to check for duplicate instances |
+| Port usage | 7700 / 7703 | Helper listens on UDP 7700 and WebSocket 7703, so it will conflict with other processes using the same ports (TCP 7701 is the device-side port; Helper does not listen on it). Use `hapbeat-helper service-status` to check for duplicate instances |
 | Firewall | One-time dialog only | macOS Firewall / Windows Defender Firewall prompts once on first run. Allowing LAN communication is recommended |
 | Power / sleep | No impact | The Python process sleeps with the system and resumes automatically on wake |
 | Admin privileges | Not required | macOS: user-scoped LaunchAgent / Windows: user-scoped Task Scheduler task |
@@ -32,14 +32,14 @@ Helper is designed as a **local devtool**. Below is a code-referenced summary of
 
 | Aspect | Assessment | Notes |
 |---|---|---|
-| WebSocket 7703 | **Binds to localhost (127.0.0.1) only** | Not reachable from other PCs. Only the browser on the same machine can connect. `HOST = "localhost"` in `server.py` |
+| WebSocket 7703 | **Binds to localhost (127.0.0.1) only** | Not reachable from other PCs. Only browsers and apps on the same machine can connect. `HOST = "localhost"` in `server.py` |
 | UDP 7700 | Listens on all interfaces | Required to receive response packets from Hapbeat. `sock.bind(("0.0.0.0", self._port))` in `udp_listener.py`. Contents are only haptic packets (PLAY / STOP / PONG) — no PC files or credentials |
 | TCP 7701 | Client-side only | Helper does not listen on TCP 7701. It connects *to* the device's TCP 7701 |
-| mDNS | LAN multicast | Broadcasts `_hapbeat._udp.local.` for device discovery. Hapbeat device names and IPs are visible on the LAN |
-| Write permissions | User home only | macOS: `~/Library/LaunchAgents/`. Windows: a per-user task registered in Task Scheduler (`HapbeatHelper`) and logs in `%LOCALAPPDATA%\hapbeat-helper\` (the Startup folder is not used). Does not write to OS-protected areas |
-| Outbound traffic | Update check only | When you run `start` or `version`, Helper fetches https://devtools.hapbeat.com/releases.json once to see whether a newer version exists (3-second timeout; nothing is shown if it fails). Only a User-Agent is sent — no PC contents. There is no auto-update. Disable it with `--no-update-check` or the environment variable `HAPBEAT_NO_UPDATE_CHECK=1`. There is no telemetry and no other traffic beyond the LAN |
-| Code signing | Not implemented | Installed from PyPI via `pipx install`. Supply chain trust depends on PyPI and GitHub Releases. If this is a concern, build from source with `pipx install -e .` |
-| Uninstall residue | None | `uninstall-service` removes the shim / plist; `pipx uninstall` removes the entire venv |
+| mDNS | LAN multicast | Queries (browses) `_hapbeat._udp.local.` for device discovery. Helper itself does not advertise any service over mDNS. Device names and IPs are published on the LAN by the devices themselves |
+| Write permissions | User home only | macOS: `~/Library/LaunchAgents/` and the log `~/Library/Logs/hapbeat-helper.log`. Windows: a per-user task registered in Task Scheduler (`HapbeatHelper`) and logs in `%LOCALAPPDATA%\hapbeat-helper\` (the Startup folder is not used). It also writes `update-check.json` (the update-check record) in the config directory (Windows: `%APPDATA%\hapbeat-helper\`, macOS: `~/.config/hapbeat-helper/`), and the materials ledger `~/HapbeatMaterials` if you import materials. Does not write to OS-protected areas |
+| Outbound traffic | Update check only | When you run `start` or `version`, Helper fetches https://devtools.hapbeat.com/releases.json to see whether a newer version exists (at most once every 24 hours; 3-second timeout; nothing is shown if it fails; the result is saved in `update-check.json` in the config directory). Only a User-Agent is sent — no PC contents. There is no auto-update. Disable it with `--no-update-check` or the environment variable `HAPBEAT_NO_UPDATE_CHECK=1`. There is no telemetry and no other traffic beyond the LAN |
+| Code signing | Not implemented | Installed from PyPI via `pipx install`. Supply chain trust depends on PyPI and the GitHub source (tags). If this is a concern, build from source with `pipx install -e .` |
+| Uninstall residue | Logs and state files only | `uninstall-service` removes the task (the plist on macOS, and the old VBS shim if one remains); `pipx uninstall` removes the entire venv. The logs (Windows: `%LOCALAPPDATA%\hapbeat-helper\`, macOS: `~/Library/Logs/hapbeat-helper.log`), the config directory (`update-check.json`, and `config.toml` if you created one; run `hapbeat-helper config show` for its location), and the materials ledger (`~/HapbeatMaterials`, if you imported materials) remain, so delete them by hand if not needed |
 
 ### 2) Hapbeat device risks (exist regardless of Helper)
 

@@ -39,7 +39,7 @@ The table above consists of **calculated values derived from how 802.11 works â€
 
 ### When strict simultaneity is required
 
-Use **`target_time` (scheduled playback)**. Send a slightly future timestamp to every device and they all fire together regardless of arrival order. The SDK sends "fire in 100 ms" rather than "fire now," and the device plays back at that moment using its own time-synchronized clock, so fire timing stays stable even with network jitter.
+Use **`target_time` (scheduled playback)**. The caller specifies a slightly future time (for example, 100 ms from now) as `target_time` (in microseconds) and sends it to every device, and they all fire at the same time regardless of arrival order. The device plays back at that time using its own time-synchronized clock, so fire timing stays stable even with network jitter. The SDK APIs are `PlayScheduled` in Unity, `play(..., target_time_us=)` in Python, and `targetTimeUs` in JS (Node); only Fire (command) can be scheduled. The browser-based JS SDK (via Helper) ignores it and plays immediately.
 
 It does require clock alignment between the sender and the devices, so **large-scale simultaneous playback needs case-by-case design work**.
 

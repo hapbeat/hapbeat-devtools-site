@@ -200,7 +200,7 @@ const DETAIL = [
   ] },
   { tab: 'Kit', file: 'kit-detail-kitmeta.png', clip: { box: { x: 694, y: 129, width: 722, height: 340 } }, anchors: [
     { n: 1, label: 'Kit作成', within: '.kit-manager-right', selector: '.library-btn.primary', hasText: 'Create' },
-    { n: 2, label: '容量ゲージ', selector: '.capacity-gauge', side: 'above' },
+    { n: 2, label: '容量ゲージ', selector: '.capacity-gauge', at: [0.75, 0.55] },
   ] },
   { tab: 'Kit', file: 'kit-detail-events.png', clip: { box: { x: 694, y: 355, width: 722, height: 285 } }, anchors: [
     { n: 1, label: 'モード説明', selector: '.kit-events-mode-help-btn', side: 'below' },

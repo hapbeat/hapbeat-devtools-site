@@ -19,7 +19,7 @@ This page collects **frequently asked questions (FAQ)** and **troubleshooting ca
 - Check that the firmware is flashed and Wi-Fi setup is complete
 - Check that your PC and the device are on the same network
 - Check that UDP and mDNS are not blocked by a firewall
-- Check that Helper is running (the "Helper" dot at the top right of Studio is green; if it is red, click it to open the setup instructions)
+- Check that Helper is running (the "Helper" dot at the top right of Studio is green; if it is gray, click it to open the setup instructions)
 - Check the Helper log: `hapbeat-helper logs` (when auto-start is used. [](/en/docs/tools/helper/getting-started/#viewing-logs))
 
 </Faq>
@@ -64,7 +64,7 @@ This happens when a network other than Wi-Fi is active on the PC. There are two 
 
 **Fix 1 (recommended)**: **Unity SDK v0.4.0 and later** send to the subnet of each network, so this problem does not occur. If you can update the SDK, that alone resolves it (no PC-side settings change is needed).
 
-**Fix 2**: If you cannot update the SDK, or you use Studio / Helper, set the **interface metric** of the Wi-Fi adapter lower than the others (i.e. give it higher priority). Communication with sensors and with WSL2 / Docker is addressed (unicast), so it keeps working after the change.
+**Fix 2**: If you cannot update the SDK, set the **interface metric** of the Wi-Fi adapter lower than the others (i.e. give it higher priority). Communication with sensors and with WSL2 / Docker is addressed (unicast), so it keeps working after the change.
 
 In PowerShell with administrator privileges:
 
@@ -86,7 +86,7 @@ Using the GUI: Adapter settings → IPv4 properties of Wi-Fi → Advanced → un
 
 > Please configure the wired network (sensor) and the Wi-Fi network (Hapbeat) as separate subnets. Disabling the virtual adapters is not recommended, because it breaks WSL2 / Docker.
 >
-> A similar fix on the Studio / Helper side is a future task.
+> For Studio / Helper, **Helper 0.5.0 and later** sends discovery to each network's subnet, so changing the metric is not needed. If you use an older Helper, update it with `pipx upgrade hapbeat-helper`.
 
 </Faq>
 
@@ -95,7 +95,7 @@ Using the GUI: Adapter settings → IPv4 properties of Wi-Fi → Advanced → un
 <Faq question="A Kit built in Studio cannot be transferred">
 
 - Check that Helper is running and that the WebSocket (`localhost:7703`) is reachable
-- Check that the "Helper" dot at the top right of Studio is green (if it is red, click it to open the setup instructions)
+- Check that the "Helper" dot at the top right of Studio is green (if it is gray, click it to open the setup instructions)
 - Check that the target device is online and visible from Studio
 
 </Faq>

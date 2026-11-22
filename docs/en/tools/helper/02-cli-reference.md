@@ -195,6 +195,8 @@ Config file location:
 | Windows | `%APPDATA%\hapbeat-helper\config.toml` |
 | macOS | `~/.config/hapbeat-helper/config.toml` |
 
+The config file is optional. You can put the following keys in `config.toml` (defaults are used if absent): `materials_dir` = where the materials ledger is stored (default `~/HapbeatMaterials`); `materials_watch_downloads = true` = automatically import audio from the Downloads folder (`~/Downloads`) into the ledger (off by default). If there is no file, `(no config file yet — defaults are in use)` is shown.
+
 ---
 
 ### `ota`

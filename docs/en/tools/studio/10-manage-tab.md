@@ -41,7 +41,7 @@ LAN devices discovered through mDNS and UDP broadcast appear as cards.
 
 - **Online**: green dot. **Offline**: red **✕**. A device that stays offline for about 10 seconds disappears from the list automatically (the ✕ also removes it manually). Right after Studio opens, devices seen offline in the past are not shown at first. It returns automatically when the device reconnects.
 - **Check boxes** select several devices (Explorer-like: click = select only that one / Ctrl = add / Shift = range). The selection is the target for Wi-Fi and OTA batch operations.
-- Cards show a **role badge** (RECEIVER / SENDER / BROKER / TRANSMITTER), a light-blue **Hapbeat** pill for a Hapbeat device, a purple **AP** pill in AP mode, and the **IP / device address / firmware version**.
+- Cards show a **role badge** (RECEIVER / SENDER / BROKER / TRANSMITTER), a purple **Hapbeat** pill for a Hapbeat device, an orange **AP** pill in AP mode, and the **IP / device address / firmware version**.
 - While OTA is running, a progress line (`⚡ OTA [phase] N%` → `✓ complete` / `✗ failed`) appears.
 
 The first time, the first device is selected automatically and its details appear in the right pane.
@@ -55,6 +55,7 @@ Devices connected directly by USB cable. Helper is not needed (Web Serial API).
 - The ⓘ in the header explains how to read the USB cards. With two or more devices, all / clear selects or clears them all (legend: "☑ = flash / bulk-settings target").
 - **⚙ Settings**: turns the configuration connection on or off (one device only; the card with it on has a green frame, and turning on another card turns this one off).
 - **↻ Identify**: gets the name and firmware with get_info.
+- **✕**: closes this card and revokes the COM-port permission. You normally do not need it (unplugging the USB cable removes the card). Use it only to remove a COM port that is not a Hapbeat and was added by mistake.
 - **☑**: selects write targets (flashing and bulk settings write only to checked devices). Select several and use **parallel flashing** in the Firmware section.
 - Each card shows the flashing / settings state (waiting / writing / complete / failed).
 
@@ -70,7 +71,7 @@ Devices connected directly by USB cable. Helper is not needed (Web Serial API).
 When no device is selected, the right pane shows a **three-step first setup** ([Initial Setup](/en/docs/tools/studio/initial-setup/)).
 
 1. **Select a USB device**: connect by USB, add the card with `＋`, and check its ☑ (it moves to Step 2 automatically). To only configure a device that already has firmware, connect with "⚙ Settings" and it goes to Step 3 (ESP-NOW-only devices skip Step 3 and go to the details).
-2. **Flash firmware**: choose the type (DuoWL / BandWL / Peripheral) and Hardware Version, pick the firmware, and press "Serial write". Completion moves to Step 3 automatically.
+2. **Flash firmware**: choose the type (DuoWL / BandWL / Peripheral) and Hardware Version, pick the firmware, and press "Write to N selected devices". Completion moves to Step 3 automatically.
 3. **Wi-Fi setup**: press "Open Wi-Fi setup →" to open the Wi-Fi tab, then register the SSID / password.
 
 ---
@@ -88,7 +89,7 @@ At the top of the selected device are its name, the **SELECTED** pill, role / AP
 - When newer firmware is available, a "vXX available" chip appears next to `fw` (clicking it opens the Firmware tab).
 - **Stored data**: the state of stored data reported by 1.x firmware (OK / format mismatch). On a mismatch it can be erased with "Reset…" (with confirmation; it cannot be undone).
 
-- **⟳ Load from device**: gets `get_info` / `get_wifi_status` / `list_wifi_profiles` (receivers also get `get_ap_status`).
+- **⟳ Load from device**: gets `get_info` / `get_wifi_status` / `list_wifi_profiles` (receivers also get `get_ap_status` / `get_oled_brightness`). For a USB-connected device, it re-reads all the settings.
 - **Restart**: `reboot` (some `set_*` changes take effect only after a restart).
 
 ## Section layout
@@ -166,7 +167,7 @@ Restart the device after changing Wi-Fi.
 
 ### UI Config
 
-Choose `ui-config.json` with "Browse…" and press "Write" (`write_ui_config`). Note: when working from the Display editor, the write button of the [UI tab](/en/docs/tools/studio/ui-tab/) is more convenient.
+Choose `ui-config.json` with "Browse…" and press "Write" (`write_ui_config`). This field appears only in the settings tab of a receiver. Note: when working from the Display editor, the write button of the [UI tab](/en/docs/tools/studio/ui-tab/) is more convenient.
 
 ### Debug info
 
@@ -210,7 +211,7 @@ Browse a local folder, choose a WAV, and stream it live to the selected devices.
 - Choose a folder with "Browse…", move with the breadcrumbs and `📁 ..`; keyboard, double-click, and drag operations are supported.
 - **▶ Play / ■ Stop / ⏸ Pause / ▶ Resume**, a seek slider, and the playback position.
 - **Gain slider** (0–100%): a live multiplier for CLIP playback (it does not affect FIRE).
-- With several LAN devices selected, they are streamed to at the same time (selecting only USB devices shows an unsupported warning).
+- With several LAN devices selected, they are streamed to at the same time.
 
 ### Command test (> FIRE)
 
@@ -245,7 +246,7 @@ Covers choosing the firmware source, OTA, USB Serial writing, choosing the versi
 
 ### Local .bin
 
-Write any `.bin` by specifying it directly (`Browse…`; the handle is kept in IndexedDB). A merged image is automatically sliced to its app section.
+Write any `.bin` by specifying it directly (`Browse…`; the handle is kept in IndexedDB). For Wi-Fi OTA, even if you choose a merged image, only its app section is automatically cut out and sent. USB Serial write needs a merged image (the whole image including the bootloader).
 
 ### Wi-Fi OTA write
 

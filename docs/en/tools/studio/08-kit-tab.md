@@ -28,8 +28,8 @@ Note: the image is a demo display (anonymous sample data).
 
 The Kit tab has two panes.
 
-- **Library panel**: the list of WAV source clips (left / top).
-- **Kit Editor panel**: the list of Events in the selected Kit (right / bottom).
+- **Library panel**: the list of WAV source clips (left / top; the heading on screen is "Clips").
+- **Kit Editor panel**: the list of Events in the selected Kit (right / bottom; the heading on screen is "Kits").
 
 The **view mode toggle** at the left end of the toolbar switches between two layouts.
 
@@ -72,7 +72,7 @@ Controls on the toolbar at the top of the pane:
 
 The list of haptic WAV source files. They are imported automatically from the work folder.
 
-### Work folder chip (📁)
+### Work folder chip (📂)
 
 Chooses the folder (work folder) that holds the WAV source clips. Studio reads and writes `clips/` and the metadata there.
 
@@ -108,7 +108,7 @@ Each source clip appears as one card.
 | **Amp slider** | The strength of the clip (`clip_gain`), 0–100% in 5% steps. Click the number to enter it directly. |
 | **+ Kit** | Adds the clip to the selected (active) Kit. Disabled when there is no active Kit. |
 | **Edit** | Opens the detail modal (edit Name / Note / Group / Tags, Swap, Archive). |
-| **× Archive** | Moves the clip to `clips/archive/` (hidden from Studio, no confirmation; moving the file back restores it). |
+| **× Archive** | Moves the clip to `clips/_archive/` (hidden from Studio, no confirmation; moving the file back restores it). |
 | **⇅ Swap** | Swaps the clip name and Note (for when you want to rename after temporarily setting the clip file name aside). Disabled when Note is empty. |
 
 While `i` (info toggle) is on, the bottom of each card shows **duration / channels (Mono/Stereo) / sample rate / file size / Note**.
@@ -124,7 +124,7 @@ The clip detail modal opened with "Edit".
 - **Group** (a label for organizing, for example `impacts`)
 - **Tags** (chip style; add with Enter, delete with `×`)
 - **⇅ Swap** (Name ↔ Note. The Name side has its extension removed and is sanitized to alphanumerics)
-- **Archive** (moves the clip to `clips/archive/` after a confirmation dialog)
+- **Archive** (moves the clip to `clips/_archive/` after a confirmation dialog)
 
 ---
 
@@ -178,6 +178,7 @@ If the Kit does not fit in the free space, the gauge warns in red and the Deploy
 4. **Mode rail** — FIRE / CLIP / BOTH (per Event).
 
 - Shows **Events (N)** and the Kit capacity (the capacity counts FIRE-mode clips only).
+- **Duplicate warning**: if two or more Events in the Kit have the same Event ID, a warning appears above Events. Pressing Save Folder / Deploy in that state shows a dialog and stops, so change an Event's Name to remove the duplicate.
 - **Sort select**: sorts by name / duration / insertion order (each ascending or descending). "Modified" can also be chosen, but Events have no date, so the order does not change. The selection is persisted in `hapbeat-studio-kit-sort`.
 - **Mode help** (`?`): opens a modal comparing the device-side behavior of each playback mode (for the exact specification, see [Switch modes](/en/docs/tools/studio/modes/)).
 - **Change all…** select: switches every Event in the Kit to `> FIRE`, `♪ CLIP`, or `>♪ BOTH` at once.
@@ -222,7 +223,7 @@ Two buttons sit at the bottom of the Kit details (for the steps, see [Build and 
 
 | Button | Action | Requires |
 | --- | --- | --- |
-| **Save Folder** | Writes `manifest.json` + WAV files to the Kit folder (does not send to a device). | Work folder / Kit folder |
+| **Save Folder** | Writes `manifest.json` + WAV files to the Kit folder (does not send to a device). | Work folder / Kit folder, at least one Event, and a valid Kit name (Deploy needs the same) |
 | **Deploy** | Does the same build, then transfers its zip to the device through Helper. | + Helper + an online playback device |
 
 - For Events whose audio has not changed since the last save, WAV re-encoding is skipped by the cache (Amp-only changes are fast).

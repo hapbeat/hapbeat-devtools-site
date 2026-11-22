@@ -76,8 +76,8 @@ Each term used throughout the documentation is defined in one to two lines. For 
 **SoftAP / STA**
 : **SoftAP** — Hapbeat acts as a Wi-Fi access point. **STA** — Hapbeat connects to an existing router as a station. In router-less environments such as VR HMD setups, Hapbeat itself becomes the SoftAP.
 
-**targetTime**
-: A future timestamp specifying "fire N ms from now." Absorbs network jitter and stabilizes fire timing.
+**target_time**
+: Specifies the time at which playback starts (in microseconds, against the devices' synchronized clock; 0 means immediately). Carried in PLAY (Fire). If you send a time slightly in the future to every device, they all play at the same moment regardless of arrival order or network jitter. The SDK-side name is `targetTimeUs` (Unity / JS) / `target_time_us` (Python).
 
 ## Kit and Manifest
 
@@ -88,7 +88,7 @@ Each term used throughout the documentation is defined in one to two lines. For 
 : Kit subdirectory containing WAV files for Clip (`stream_events` bucket). These are **streamed on demand** at runtime and are not deployed to the device.
 
 **target_device**
-: A field in `manifest.json`. Records the board the Kit targets (e.g., `duo_wl_v3` / `neck_wl_v2`) and the minimum required firmware version.
+: An optional field in `manifest.json`. Records the board the Kit targets (e.g., `duo_wl_v3` / `neck_wl_v2`) and the lower bound of the supported firmware major version (`firmware_version_min`).
 
 **device_wiper**
 : The wiper value (0..127) for the MCP4018 digital potentiometer in the Hapbeat device. Stored in the manifest as **reference information** to reproduce the volume setting used during authoring.
@@ -97,4 +97,4 @@ Each term used throughout the documentation is defined in one to two lines. For 
 
 - [Architecture Overview](/en/docs/concepts/architecture/) — Component roles and boundaries
 - [](/en/docs/concepts/contracts/overview/) — Formal specification
-- [](/en/docs/concepts/contracts/overview/) — API / command reference
+- [](/en/docs/sdk-integration/unity-sdk/script-api/) — Unity SDK script API (see each SDK's page for other SDKs)

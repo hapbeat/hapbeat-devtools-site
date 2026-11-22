@@ -96,7 +96,7 @@ Store the return value from `Play Event (Hapbeat)` for a Stream Clip entry, or f
 | --- | --- | --- |
 | `Apply Stream Gain Modulation (Hapbeat)` | `Modulator` | Multiplies authored baseline Gain. The Gain actually sent is `clamp(baseline × Modulator, 0, 1)`. `0` is silent, `1` is authored Gain. A Clip whose baseline is below 1 can be made stronger with a multiplier above `1`, but the final value is capped at `1`. |
 | `Set Stream Pan (Hapbeat)` | `New Pan` | Sets `-1` left, `0` center, or `+1` right. Mono Clips are made stereo before sending, so this can change during playback. |
-| `Set Stream Playback Rate (Hapbeat)` | `New Rate` | Sets playback speed from `0.25` to `4`. `1` keeps the authored speed; `0.8` turns a 100 Hz Clip into 80 Hz (frequency and length both change with the speed). The PC resamples it, so no device or communication-spec support is needed. Read the current value with `Get Stream Playback Rate (Hapbeat)`. |
+| `Set Stream Playback Rate (Hapbeat)` | `New Rate` | Sets playback speed from `0.25` to `4`. `1` keeps the authored speed; `0.8` turns a 100 Hz Clip into 80 Hz (frequency scales with the speed and length inversely; at 0.8 the Clip is 1.25 times as long). The PC resamples it, so no device or communication-spec support is needed. Read the current value with `Get Stream Playback Rate (Hapbeat)`. |
 | `Set Stream Loop (Hapbeat)` | `Loop` | Changes loop on the playing stream. |
 | `Get Stream Loop (Hapbeat)` | none | Returns current loop setting. |
 | `Stop Stream Playback (Hapbeat)` | none | Stops only this handle's stream. |

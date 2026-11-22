@@ -3,7 +3,7 @@ title: Fire vs. Clip
 kind: explanation
 description: The fundamental differences between the two haptic event delivery modes — Fire (command) and Clip (stream) — and guidance on which to choose for each use case.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 For each haptic Event in Hapbeat, you choose to send it as either **Fire** or **Clip**. Because multiple approaches can achieve the same haptic experience, the choice involves **tradeoffs between latency, bandwidth, and flexibility**. This page consolidates the decision criteria in one place.
@@ -29,7 +29,7 @@ Placing the same Event ID in **both buckets** expresses "playable as either Fire
 | What travels over the wire | Event ID + parameters — **a few bytes** | PCM chunks (`STREAM_BEGIN` / `STREAM_DATA` / `STREAM_END`) |
 | Latency | A few ms / stable | Tens of ms / environment-dependent |
 | Duration | A few ms to several seconds (within Kit partition capacity) | Arbitrary (tens of seconds, loopable) |
-| Dynamic control | `gain` only (fixed per fire) | `gain` / pan modulatable during playback |
+| Dynamic control | `gain` and `pan` (fixed per fire) | `gain` / `pan` modulatable during playback |
 | Stop immediacy | Immediate | Already-sent buffer plays out before stopping |
 | Wireless bandwidth usage | Minimal | Continuous consumption |
 
@@ -90,7 +90,7 @@ The [gain multiplication chain](/en/docs/concepts/gain-architecture/) is common 
 
 | Mode | When gain is applied |
 |---|---|
-| Fire | Once on the device when the command is received |
+| Fire | The sender computes `clip_gain × app_gain` (clamped to 0–1) once per fire and puts it in the PLAY `gain`; the device plays back with that value |
 | Clip | Multiplied per PCM chunk on the SDK / Helper side → streamed |
 
 This means that in Clip mode **a gain change takes effect from the next chunk** (suitable for continuous modulation). In Fire mode, you cannot dynamically change intensity mid-playback — a new fire (new command) is required.
@@ -105,7 +105,7 @@ This means that in Clip mode **a gain change takes effect from the next chunk** 
 
 ## Helper's Role (Note)
 
-Clip streaming works as long as the **SDK sends UDP directly to the device**. Helper is not required — it is an **optional tool** used for Studio playback testing and as a host-side relay during SDK development. The minimum runtime configuration is just the SDK + Hapbeat device.
+Clip streaming works as long as the **SDK sends UDP directly to the device**. Helper is an **optional tool** used for Studio playback testing and as a host-side relay during SDK development (only the browser-based JS SDK goes through Helper, because browsers cannot send UDP directly). The minimum runtime configuration is just the SDK + Hapbeat device.
 
 ## See Also
 

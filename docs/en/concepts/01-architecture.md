@@ -15,9 +15,9 @@ This page explains the **design decisions and role boundaries** across the Hapbe
 Hapbeat has **two independent flows**:
 
 - **Setup/design flow** — Design Kits and UI on a PC, then write them to the device (via Studio + Helper)
-- **Runtime flow** — A game or app fires haptic events to Hapbeat (SDK direct, no Helper required)
+- **Runtime flow** — A game or app fires haptic events to Hapbeat (SDK direct; Helper is used only by the browser-based JS SDK)
 
-**Studio and Helper are not needed at runtime.** This is the fundamental design decision behind "no cloud dependency" and "offline capable."
+**Studio is not needed at runtime, and Helper is normally not needed either** (only when using the JS SDK in a browser, because browsers cannot send UDP directly, so it goes through Helper). This is the fundamental design decision behind "no cloud dependency" and "offline capable."
 
 ## Components
 
@@ -69,7 +69,7 @@ Your game / app
            └─ Hapbeat device (pre-configured in Studio)
 ```
 
-Simply connect your PC, smartphone, or Quest to the same Wi-Fi network as the pre-configured Hapbeat device, and the SDK can send haptic events. No Helper or Studio needs to be running.
+Simply connect your PC, smartphone, or Quest to the same Wi-Fi network as the pre-configured Hapbeat device, and the SDK can send haptic events. Studio does not need to be running, and neither does Helper (except for the JS SDK in a browser).
 
 ## See Also
 

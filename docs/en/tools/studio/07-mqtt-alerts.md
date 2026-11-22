@@ -22,15 +22,15 @@ flowchart LR
     B -->|subscribe<br/>default-topic| R["📳 Receiver<br/>Hapbeat"]
 ```
 
-| Node | Hardware | Type tag in Studio | Job |
+| Node | Hardware | Column name in the MQTT flow | Job |
 |---|---|---|---|
 | <span style="white-space:nowrap">🎨 Sensor</span> | M5 ATOM Lite + color sensor | `SENDER` | Detects a color and publishes over MQTT |
 | <span style="white-space:nowrap">📡 Broker</span> | M5 AtomS3 | `BROKER` | The MQTT server itself (relays between the 3 nodes); advertises itself via mDNS |
-| <span style="white-space:nowrap">📳 Receiver</span> | Hapbeat (Band / Necklace) | `RECEIVER` | Vibrates, shows the alert text on the OLED, and stops with a button |
+| <span style="white-space:nowrap">📳 Receiver</span> | Hapbeat (Band WL / Duo WL) | `RECEIVER` | Vibrates, shows the alert text on the OLED, and stops with a button |
 
 ## What You Need
 
-- **Hapbeat receiver** (Band / Necklace) × 1 or more
+- **Hapbeat receiver** (Band WL / Duo WL) × 1 or more
 - **Broker** (M5 AtomS3) × 1
 - **Sensor** (M5 ATOM Lite + color sensor) × 1
 - **PC** (Windows / macOS, Chrome or Edge)
@@ -82,17 +82,17 @@ The Hapbeat now vibrates after Getting Started, so next you put **alert-specific
 
 The default display written in Getting Started does not include the MQTT connection status. Replace it with the MQTT alert sample JSON.
 
-1. Click <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> to download it (for Band WL; for Necklace, see [Sample Config Files](#sample-config-files))
+1. Click <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> to download it (for Band WL)
 2. Open Studio's **UI tab** (the `UI / Display etc.` tab at the top of the screen)
 3. Press the **Load** button in the control bar and select the JSON you just downloaded
-4. When **"Layout loaded."** appears at the bottom right of the preview, the import is done
+4. When **"Layout loaded."** appears for about 2 seconds right next to the control bar's **Write to device** button, the import is done (if you miss it, the import worked if the preview has changed to the JSON's layout)
 5. Confirm that the device name to the left of the control bar's **Write to device** button is this Hapbeat (if not, click it and choose)
 6. Click **Write to device**
-7. The Hapbeat's OLED shows **`MQTT [NG]`** (NG because the broker is not connected yet; it changes to `[OK]` later)
+7. The right end of the first line of the Hapbeat's OLED shows **`[NG]`** (NG because the broker is not connected yet; it changes to **`[OK]`** later). The left side shows the receive restriction state (initially **play all**).
 
 In this sample, the Hapbeat's buttons are assigned the following behavior:
 
-- **Left button**: switches the display to another page only while held (returns when released)
+- **Left button**: short press = toggle the OLED display ON/OFF / while held, the ON/OFF state is inverted (returns when released)
 - **Center button**: unassigned
 - **Right button**: short press = toggle restricted-receive mode ⇄ receive all colors / long press = LED ON/OFF
 - **While an alert is sounding**: release any button once, then **hold it for about 1 second** to stop (ack)
@@ -180,7 +180,7 @@ Once connected to Wi-Fi, the broker automatically starts as an MQTT server and b
 5. Press the **Save to device** button at the bottom → it is written to the sensor
 
 :::note[If the templates do not appear]
-If the 3-color templates do not appear, for example on a unit that previously saved a different mapping, you can restore them from the sample JSON. Download <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> and import it with the **⤒ Load JSON** button at the top of the Sensor tab.
+If the 3-color templates do not appear, for example on a unit that previously saved a different mapping, you can import a two-color setup (red and blue) from the sample JSON. It does not include yellow, so add it with **+ Add detected color** if you need it. Download <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a>, import it with the **⤒ Load JSON** button at the bottom of the Sensor tab (on the same row as **⤓ Save JSON** and **Save to device**), and then press **Save to device**.
 :::
 
 ---
@@ -192,7 +192,7 @@ If the 3-color templates do not appear, for example on a unit that previously sa
 1. Make sure all 3 nodes are connected to Wi-Fi and powered on
 2. In Studio's **Manage tab**, select any node → open the **MQTT sub-tab**
 3. In the 3 columns of the **MQTT flow** (SENDER / BROKER / RECEIVER), confirm that the devices sit in solid frames and no gray dashed frame remains (a red broker frame means it is stopped)
-4. If the Hapbeat's OLED has changed to **`MQTT [OK]`**, the receiver has connected to the broker correctly
+4. If the top right of the Hapbeat's OLED has changed to **`[OK]`**, the receiver has connected to the broker correctly
 
 ### E-2. Hold up a color and confirm vibration
 
@@ -259,7 +259,7 @@ Ready-to-try templates are distributed. Click to download.
 
 - **Sensor mapping**: <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> (a two-color example: `red`=urgent/critical, `blue`=calm)
   → Import it with **⤒ Load JSON** in the Sensor tab, then fine-tune the RGB thresholds while watching the live values. Change `event_id` to match your receiver's Kit
-- **Receiver display layout (general)**: <a href="/samples/mqtt-alert/ui-config.json" download><code>ui-config.json</code></a> (an example showing name, connection state, battery, and restricted-mode indicator)
+- **Receiver display layout (for Band WL)**: <a href="/samples/mqtt-alert/ui-config.json" download><code>ui-config.json</code></a> (an example showing name, app connection state, battery, and restricted-mode indicator)
   → **UI tab → Load → Write to device**
 - **Band WL example (with MQTT status)**: <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> (for Band WL; an example showing the MQTT connection status `[OK]` / `[NG]`)
   → **UI tab → Load → Write to device**
@@ -270,7 +270,7 @@ Ready-to-try templates are distributed. Click to download.
 
 | Symptom | Fix |
 |---|---|
-| The Hapbeat's OLED never shows `MQTT [OK]` | Are all 3 nodes on the same Wi-Fi? / Is the broker running and advertising via mDNS (check on the AtomS3 LCD)? / Is "Auto-discover broker" ON in the receiver's **MQTT sub-tab** (or enter the host and port manually)? |
+| The top right of the Hapbeat's OLED never shows `[OK]` | Are all 3 nodes on the same Wi-Fi? / Is the broker running and advertising via mDNS (check on the AtomS3 LCD)? / Is "Auto-discover broker" ON in the receiver's **MQTT sub-tab** (or enter the host and port manually)? |
 | Holding up the sensor does not fire the receiver | Do the sensor's **Send topic** and the receiver's **subscribe topic** match (both default to `default-topic`)? / Does `event_id` exist in the receiver's Kit (is it the value you checked in Step B-3)? / Is `target` empty (empty = all receivers)? |
 | The receiver stops too quickly / never stops | Is Alert behavior set to "Loop"? / The stop hold time / Hold the button **after releasing it once** |
 | Some colors don't play in restricted mode | Is that color's **Critical** ON? Colors that are not critical do not play in restricted mode |

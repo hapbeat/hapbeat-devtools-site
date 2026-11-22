@@ -55,7 +55,7 @@ Hapbeat lets you switch Wi-Fi and change the Player / Group number using the phy
 | Top-right | btn_4 | Group +1 | Next Page |
 | Bottom-right | btn_5 | Group -1 | Display ON/OFF |
 
-Volume is adjusted with the **analog volume knob** on the side of the device.
+Volume is adjusted with the **volume wheel** on the side of the device.
 
 ### Band WL (3 buttons)
 
@@ -111,8 +111,8 @@ To use Hapbeat as a Wi-Fi access point (SoftAP) in environments without a router
 
 | Model | Combo | Action |
 |---|---|---|
-| **Duo WL** | Hold middle-left (`btn_2`) + bottom-right (`btn_5`) for **3 seconds** | Toggles between STA ↔ AP mode and reboots |
-| **Band WL** | Hold center (`btn_c`) + right (`btn_r`) for **3 seconds** | Toggles between STA ↔ AP mode and reboots |
+| **Duo WL** | Hold top-left (`btn_1`) + bottom-right (`btn_5`) for **3 seconds** | Toggles between STA ↔ AP mode and reboots |
+| **Band WL** | Hold center (`btn_c`) + one edge button for **3 seconds** (the left button `btn_l` in the factory screen orientation, or the right button `btn_r` if the screen orientation is not flipped) | Toggles between STA ↔ AP mode and reboots |
 
 While holding, the OLED shows a countdown: `AP in 3...` / `STA in 3...`. Release early to cancel.
 

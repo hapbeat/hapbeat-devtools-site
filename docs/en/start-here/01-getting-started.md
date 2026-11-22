@@ -87,7 +87,7 @@ See [](/en/docs/tools/helper/getting-started/) for details.
 
 Open [https://studio.hapbeat.com/en/](https://studio.hapbeat.com/en/) in your browser.
 
-Confirm that the **"Helper"** dot at the top right of the screen is green (if it is a red dot, click it to open the setup instructions). If it does not turn green, Helper is not running or port 7703 is blocked (see [](/en/docs/tools/helper/getting-started/#troubleshooting)).
+Confirm that the **"Helper"** dot at the top right of the screen is green (if it is a gray dot, click it to open the setup instructions). If it does not turn green, Helper is not running or port 7703 is blocked (see [](/en/docs/tools/helper/getting-started/#troubleshooting)).
 
 :::note[Chrome / Edge only]
 Safari and Firefox do not support the Web Serial or File System Access APIs, so device writing is not available. Please use Chrome or Edge.

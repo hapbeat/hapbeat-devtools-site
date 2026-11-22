@@ -10,8 +10,9 @@ This page covers remedies for common Hapbeat problems and documents known issues
 
 ## Device Won't Start (no OLED display)
 
-### Dead Battery
+### Device Won't Power On
 
+- Check that the power switch on the side of the device is ON.
 - Charge via USB Type-C (red LED while charging → green LED when complete)
 - Due to the LDO dropout voltage, an extremely depleted battery may prevent startup. Charge for 15–30 minutes and try again.
 
@@ -38,7 +39,7 @@ Hapbeat supports **2.4 GHz only**. It cannot connect to a 5 GHz-only SSID.
 Reconfigure from Studio → Manage tab → Wi-Fi, or send the following JSON lines one at a time over USB Serial:
 
 ```
-{"cmd":"set_wifi","ssid":"<SSID>","password":"<PASSWORD>"}
+{"cmd":"set_wifi","ssid":"<SSID>","pass":"<PASSWORD>"}
 {"cmd":"reboot"}
 ```
 
@@ -47,7 +48,7 @@ Details: [](/en/docs/tools/studio/initial-setup/)
 ### Weak Signal
 
 - Instability often occurs when more than 10 m from the router
-- Check RSSI on the OLED (below -70 dBm is weak)
+- Check RSSI under "current connection status" in Studio's Manage tab → Wi-Fi (to show it on the OLED, place the Wi-Fi strength element in the UI tab)
 - Retry closer to the router
 
 ## Device Not Appearing in Studio Manage Tab
@@ -84,19 +85,19 @@ If there is no output, suspect a wiring issue or failure in the vibration actuat
 
 ### Battery Gauge Calibration
 
-The firmware automatically sets the battery gauge's design capacity at startup. If the displayed battery level deviates from the actual charge, fully charge the device once and then restart it. If it does not improve, contact support.
+If the displayed battery level deviates from the actual charge, fully charge the device once and then restart it. If it does not improve, contact support.
 
 ## Error During OTA Update
 
 - Connection dropped mid-update → reboot the device and retry from Studio
 - Insufficient partition space → delete Kit files to free space, then retry
-- Check the LogDrawer in Studio's Manage tab for detailed error messages
+- Check the Log panel in Studio for detailed error messages
 
 ## Stuck in SoftAP Mode
 
 After switching to AP mode with the button combo, to return to STA:
 
-- Hold the same button combo (Duo: `btn_2` + `btn_5` / Band: `btn_c` + `btn_r`) for **3 seconds**
+- Hold the same button combo (Duo: `btn_1` + `btn_5` / Band: the same two buttons as in the "Switching SoftAP Mode" table) for **3 seconds**
 - Alternatively, **STA mode is automatically restored after 10 minutes** with no client connected
 - If you can no longer connect via Studio + Helper, connect via USB and press "Return to normal mode (STA)" in Studio's Manage tab → Wi-Fi, or send `{"cmd":"enter_sta_mode"}` over USB Serial (the device restarts and returns to STA)
 
@@ -146,7 +147,7 @@ The following are recognized defects and limitations in current hardware, along 
 | Symptom | Displayed battery level deviates from actual charge |
 | Cause | Battery gauge learning not yet complete (newly shipped units / immediately after battery replacement) |
 | Workaround | Fully charge once, then restart |
-| Improvement Plan | The firmware writes the design capacity automatically at startup |
+| Improvement Plan | On units with the BQ27220 gauge, the firmware writes the design capacity automatically at startup |
 
 ## Related Links
 
