@@ -37,7 +37,7 @@ Hapbeat 各モデルの仕様と、内蔵無線モジュールの認証情報を
 | Wi-Fi 規格 | IEEE 802.11 b/g/n (2.4 GHz 帯のみ、5 GHz 非対応) |
 | 受信ポート | UDP 7700 / TCP 7701 (制御 / OTA) |
 | アドバタイズ | mDNS `_hapbeat._udp` |
-| ESP-NOW | チャネル設定: Bridge と同期 |
+| ESP-NOW | チャンネル: 送信機と同じチャンネル（1 / 6 / 11）に合わせる |
 | 暗号化 | WPA2 (STA) / WPA2 または open (SoftAP) |
 
 ## 認証情報

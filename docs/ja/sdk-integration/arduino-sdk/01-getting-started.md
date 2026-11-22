@@ -10,11 +10,8 @@ sidebar:
 ESP32 / M5Stack / Arduino 互換の Wi-Fi ボードから、Hapbeat を **Wi-Fi UDP** で駆動する
 Arduino ライブラリです。ボタンを押す → Hapbeat が振動、を最短で実現します。
 
-:::caution[デバイスファーム 0.5.0 以降では sine ストリームが鳴りません]
-このライブラリ（v0.2.0）の sine ストリームは旧形式のストリームです。デバイスファーム
-**0.5.0 以降**は新形式のストリームしか受け付けないため、`playSine` / `beginSine` /
-`pumpSine` / `endSine` は **鳴りません**。`play()`（kit のイベントを鳴らす command モード）は
-動きます。ファーム 0.4.x 以前のデバイスでは sine ストリームも動作します。
+:::note[ライブラリ 1.0.0 以降が必要です]
+ファーム 0.5.0 以降の機器で sine を鳴らすには、ライブラリ **1.0.0 以降**（Stream Gen 2 対応）が必要です。v0.2.0 以前は旧形式のストリームしか送れず、ファーム 0.5.0 以降では鳴りません。1.0.0 は機器ごとにファームの世代を確かめて、Gen 2 / Gen 1 を自動で選びます。
 :::
 
 :::tip[AI コーディングエージェントを使う方へ]
@@ -39,14 +36,13 @@ Hapbeat Arduino ライブラリを使います。https://raw.githubusercontent.c
   repo の ZIP を *スケッチ → ライブラリをインクルード → .ZIP 形式のライブラリをインストール*。
 - **PlatformIO**: `lib_deps` に追加
   ```ini
-  lib_deps = hapbeat/arduino@^0.2.0
+  lib_deps = hapbeat/arduino@^1.0.0
   ```
 
 ## まずは振動させる（kit 不要・最短）
 
 最初の動作確認は **合成 sine** が最短です。Hapbeat 側に kit を入れる必要がなく、
-電源の入った Hapbeat が同じ LAN にいれば、そのまま振動します（デバイスファーム 0.5.0 以降では
-鳴りません。冒頭の注意を参照し、下の command モードで確認してください）。
+電源の入った Hapbeat が同じ LAN にいれば、そのまま振動します。
 
 ```cpp
 #include <WiFi.h>        // ESP8266 の場合は <ESP8266WiFi.h>
@@ -72,7 +68,7 @@ void loop() {
 ## kit のイベントを鳴らす（command モード）
 
 波形を Hapbeat 側の **kit** に持たせ、MCU からは軽量なトリガーだけ送るのが command
-モードです。先に [Hapbeat Studio](https://devtools.hapbeat.com) で kit をデバイスに
+モードです。先に [Hapbeat Studio](https://studio.hapbeat.com/) で kit をデバイスに
 deploy しておく必要があります。
 
 ```cpp

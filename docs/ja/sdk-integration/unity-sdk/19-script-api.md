@@ -10,7 +10,7 @@ description: C# スクリプトから呼べる Hapbeat Unity SDK の public メ�
 C# スクリプトから使う主なクラスの public メンバーの一覧です。使い方の流れは [](/docs/sdk-integration/unity-sdk/scripting/) を参照してください。
 
 - 名前空間はすべて `Hapbeat`（`using Hapbeat;`）
-- 対象バージョン: SDK 0.6.0
+- 対象バージョン: SDK 1.0.1
 - ここに無いメンバーの詳細は、ソースの XML コメントを参照してください（[Runtime/](https://github.com/hapbeat/hapbeat-unity-sdk/tree/master/Runtime)）
 
 ## どのクラスを使うか
@@ -47,6 +47,7 @@ Inspector だけで設定する項目（スクリプトからは変更できな�
 |---|---|
 | `Fire()` | エントリを再生する。FIRE（Command）なら Event ID を送信、CLIP（Stream）なら AudioClip を送信する。Loop のエントリは `Stop()` まで鳴り続ける |
 | `Stop()` | このコンポーネントが再生している触覚を止める |
+| `FireAfter(float delaySeconds)` | 指定した秒数だけ待ってから `Fire()` する |
 | `FireWithGain(float gain)` | 呼ぶ時の倍率 `gain` を掛けて再生する（置き換えない。送る値 = `clamp(Kit の clip_gain × エントリの Gain × GainMultiplier × gain, 0, 1)`）。**FIRE（Command）のエントリ専用**。CLIP のエントリの強さを変えるときは `GainMultiplier` を設定してから `Fire()` を呼ぶ |
 
 加えて [Trigger 共通](#trigger-共通のメンバー) のメンバーを使えます。
@@ -87,6 +88,16 @@ void OnHit(float power)
 | | `ResetReference()` | 変化量の基準をリセットする |
 | `HapbeatParameterBinding` | `SetValue(float v)` | Source Property が `External` のとき、スクリプトから入力値を渡す |
 
+## HapbeatAvSync
+
+この端末の音と触覚の補正値です（Settings の Sound / Haptics Offset と同じ値で、端末ごとに保存されます）。
+
+| メンバー | 内容 |
+|---|---|
+| `OffsetMs` | 補正値（ms）。+ = 触覚を遅らせる、− = アプリの音を遅らせる |
+| `HapticDelaySeconds` | 触覚側の遅れ（`max(0, OffsetMs) / 1000`、秒） |
+| `Split` | 補正値を触覚側とアプリの音側に分けた結果 |
+
 ## HapbeatStreamPlayback
 
 CLIP（Stream）の再生 1 本ごとのハンドルです。Trigger の `ActivePlayback`、または `HapbeatManager.StreamAudioClip()` の返り値として得られます。
@@ -101,6 +112,9 @@ CLIP（Stream）の再生 1 本ごとのハンドルです。Trigger の `Active
 | `IsStopped` | `bool` | 停止済み、または最後まで再生し終えたら `true` |
 | `IsActive` | `bool` | デバイスへの送信が始まっていれば `true`（接続先が見つかるまでは `false`） |
 | `Status` | `HapbeatStreamPlaybackStatus` | `Deferred`（送信先待ち）/ `Active` / `Stopped` |
+| `DeferReason` | `HapbeatStreamDeferReason` | 待機（`Deferred`）の理由。`NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded` |
+| `Id` | — | この再生の識別子 |
+| `BaselineGain` | `float` | 再生開始時の基準 gain |
 
 ## HapbeatManager
 
@@ -113,10 +127,13 @@ EventMap を通さずに直接送ります。EventMap の Gain・Target・Kit �
 | メソッド | 内容 |
 |---|---|
 | `Play(string eventId, float gain = 1, string displayName = null, string target = null, float pan = 0)` | FIRE（Command）。デバイスに deploy 済みの Kit から `eventId`（`<kit名>.<イベント名>`）を再生する。`target` は送信先（空 = 全デバイス。書式は [](/docs/sdk-integration/unity-sdk/targeting/)） |
+| `PlayScheduled(string eventId, long targetTimeUs, float gain = 1, string target = null, float pan = 0)` | `Play` の予約版。`targetTimeUs` に再生時刻を指定する |
 | `Stop(string eventId, string displayName = null, string target = null)` | 指定した Event ID の再生を止める |
 | `StopAll(string target = null)` | デバイス上の再生をすべて止める |
-| `StreamAudioClip(AudioClip clip, float gain = 1, string target = null, bool loop = false)` | CLIP（Stream）。AudioClip を送って再生し、[`HapbeatStreamPlayback`](#hapbeatstreamplayback) を返す（未接続・clip が null なら `null`） |
+| `StreamAudioClip(AudioClip clip, float gain = 1, string target = null, bool loop = false, float startDelaySeconds = 0)` | CLIP（Stream）。`startDelaySeconds` でストリームの時間軸上の開始を遅らせられる。AudioClip を送って再生し、[`HapbeatStreamPlayback`](#hapbeatstreamplayback) を返す（未接続・clip が null なら `null`） |
 | `StopStream()` | 送信中の CLIP をすべて止める |
+| `ReacquireStreamOwnership()` | 他のアプリが同じ機器へ stream して保留になったとき、stream の権利を取り戻す |
+| `GetStreamEndpoints()` / `OnStreamEndpointChanged` | stream の接続先の一覧 / その変化の通知 |
 
 ### 接続状態
 
@@ -126,6 +143,8 @@ EventMap を通さずに直接送ります。EventMap の Gain・Target・Kit �
 | `IsAlive` / `AliveDeviceCount` | 応答しているデバイスがあるか / その台数 |
 | `DiscoveredDevices` | 見つかったデバイスの一覧 |
 | `Ping()` | デバイスへ疎通確認を送る。応答は `OnPong` で届く |
+| `Discover(int timeoutMs)` | デバイスを探す |
+| `Fired`（静的イベント、`HapbeatFired`） | ゲームが触覚を鳴らした時点で 1 回通知される。Trigger 経由はエントリ id 付き、直接呼び出しは id なし。No Network でも通知される（Studio の Scene 録画用） |
 | `OnConnected` / `OnDisconnected` | 接続・切断時のイベント（`Action`） |
 | `OnPong` | Ping の応答（`Action<long>`、往復時間 µs） |
 | `OnError` | エラー（`Action<string>`） |

@@ -26,10 +26,13 @@ cd hapbeat-js-sdk/examples/<name>
 
 最小の発火から始めて、ブラウザ経路、最後に実アプリ規模のアーケードへ、と段階的に読むのがおすすめです。
 
-1. <a href="https://github.com/hapbeat/hapbeat-js-sdk/blob/master/examples/node-minimal.mjs" target="_blank" rel="noopener noreferrer">`examples/node-minimal.mjs`</a> — Node から `connect()` → `play(id)` → `close()` を UDP で一往復。SDK の最小ループを把握する。
-2. <a href="https://github.com/hapbeat/hapbeat-js-sdk/blob/master/examples/browser-minimal.html" target="_blank" rel="noopener noreferrer">`examples/browser-minimal.html`</a> — まったく同じ呼び出しを、ブラウザから helper の WebSocket 経由で送る。Node とブラウザで API が同一であることを確認する。
-3. <a href="https://github.com/hapbeat/hapbeat-js-sdk/tree/master/examples/react-native" target="_blank" rel="noopener noreferrer">`examples/react-native/`</a> — ボタンタップで command（play）と 1 秒の合成ストリーミングバッファを送る最小の Android デモ。スマホはブラウザのようにサンドボックスされないため、`react-native-udp` で **直接 UDP ブロードキャスト**を送れる（helper 不要）。
-4. [`examples/games/`](#arcade)（Hapbeat Arcade） — EventMap + kit manifest +「ファイル優先 / 合成フォールバック」ルーターまで含む、実アプリ規模の構成。
+1. <a href="https://github.com/hapbeat/hapbeat-js-sdk/blob/master/examples/quickstart-clip-node.mjs" target="_blank" rel="noopener noreferrer">`examples/quickstart-clip-node.mjs`</a> — kit 不要。同梱の `hit_80hz.wav` を Node から `streamPcm` / `playClipFile` で流す最短の例（start here）。
+2. <a href="https://github.com/hapbeat/hapbeat-js-sdk/blob/master/examples/quickstart-clip-browser.html" target="_blank" rel="noopener noreferrer">`examples/quickstart-clip-browser.html`</a> — kit 不要。同じ WAV をブラウザから `playClipUrl` で流す。
+3. <a href="https://github.com/hapbeat/hapbeat-js-sdk/tree/master/examples/quickstart-clip-app" target="_blank" rel="noopener noreferrer">`examples/quickstart-clip-app/`</a> — kit 不要。アプリ形のクイックスタート。
+4. <a href="https://github.com/hapbeat/hapbeat-js-sdk/blob/master/examples/node-minimal.mjs" target="_blank" rel="noopener noreferrer">`examples/node-minimal.mjs`</a> — Node から `connect()` → `play(id)` → `close()` を UDP で一往復。SDK の最小ループを把握する。
+5. <a href="https://github.com/hapbeat/hapbeat-js-sdk/blob/master/examples/browser-minimal.html" target="_blank" rel="noopener noreferrer">`examples/browser-minimal.html`</a> — まったく同じ呼び出しを、ブラウザから helper の WebSocket 経由で送る。Node とブラウザで API が同一であることを確認する。
+6. <a href="https://github.com/hapbeat/hapbeat-js-sdk/tree/master/examples/react-native" target="_blank" rel="noopener noreferrer">`examples/react-native/`</a> — ボタンタップで command（play）と 1 秒の合成ストリーミングバッファを送る最小の Android デモ。スマホはブラウザのようにサンドボックスされないため、`react-native-udp` で **直接 UDP ブロードキャスト**を送れる（helper 不要）。
+7. [`examples/games/`](#arcade)（Hapbeat Arcade） — EventMap + kit manifest +「ファイル優先 / 合成フォールバック」ルーターまで含む、実アプリ規模の構成。
 
 transport の違い（Node = UDP 直送 / React Native = `react-native-udp` で UDP 直送 / Browser = helper WS）は [](/docs/sdk-integration/js-sdk/transports/) を参照。
 
@@ -37,6 +40,9 @@ transport の違い（Node = UDP 直送 / React Native = `react-native-udp` で 
 
 | サンプル | 対象 | 何を示すか | kit 要否 |
 |---|---|---|---|
+| `quickstart-clip-node.mjs` | Node | kit なしで WAV を `streamPcm` / `playClipFile` で流す | 不要（同梱の `hit_80hz.wav`） |
+| `quickstart-clip-browser.html` | Browser | kit なしで WAV を `playClipUrl` で流す | `hapbeat-helper` 起動 + HTTP 配信 |
+| `quickstart-clip-app/` | Node / Browser | kit なしのアプリ形クイックスタート | 不要（同梱の `hit_80hz.wav`） |
 | `node-minimal.mjs` | Node | `connect()` → `play(id)` → `close()` を UDP で | 触覚を鳴らすなら LAN 上の Hapbeat + 配備済み kit |
 | `browser-minimal.html` | Browser | 同じ呼び出しを helper WebSocket 経由で | `hapbeat-helper` 起動 + HTTP 配信 |
 | `react-native/` | React Native (Android) | ボタンタップで command（play）+ 1 秒の合成ストリーミングを UDP 直送（helper 不要）。Android（RN 0.86）で検証済み | LAN 上の Hapbeat + 配備済み kit。`react-native-udp` + `fast-text-encoding` polyfill が必要（例の README / [](/docs/sdk-integration/js-sdk/transports/) を参照） |
@@ -59,7 +65,7 @@ npm run dev
 
 ## Hapbeat Arcade（`examples/games/`） {#arcade}
 
-`examples/games/` は browser transport + helper で動く触覚デモアーケードです。展示会で 1〜2 分ずつ遊べるミニゲームを収録し、いずれも**触覚があることで体験が成立／変化する**ことを狙っています（見えない壁の迷路 / 触覚リズム / 宝探し / 反応速度）。各ゲームに音・映像・触覚を個別 ON/OFF できるモダリティスイッチがあり、「触覚だけ」での A/B 比較ができます。
+`examples/games/` は browser transport + helper で動く触覚デモアーケードです。展示会で 1〜2 分ずつ遊べるミニゲームを収録し、いずれも**触覚があることで体験が成立／変化する**ことを狙っています（気づけるか / 宝探し / 反応速度）。別ページとして触覚 FPS と触覚ボクシング（Haptic Boxing）も収録しています。各ゲームに音・映像・触覚を個別 ON/OFF できるモダリティスイッチがあり、「触覚だけ」での A/B 比較ができます。
 
 ### 構成
 
@@ -73,7 +79,7 @@ hapbeat-helper (pip install hapbeat-helper)
 Hapbeat デバイス（demo-kit を配備済み）
 ```
 
-`examples/games/demo-kit/`（`hapbeat-arcade-manifest.json` + `install-clips/*.wav`）が、デバイス側に配備する Kit です。**Hapbeat Studio** から対象デバイスへ Deploy しておくと、ゲームが送る event id（例 `hapbeat-arcade.maze_bump`）に対応する触覚が鳴ります。配備しなくてもゲームは動き、触覚だけが鳴りません（デバイス側に event が無いので無視される）。
+`examples/games/demo-kit/` の `fps-kit/`（`fps-kit-manifest.json` + `install-clips/`・`stream-clips/`）と `shell-kit/`（`shell-kit-manifest.json`）が、デバイス側に配備する Kit です。**Hapbeat Studio** から対象デバイスへ Deploy しておくと、ゲームが送る event id（例 `fps-kit.block`）に対応する触覚が鳴ります。配備しなくてもゲームは動き、触覚だけが鳴りません（デバイス側に event が無いので無視される）。
 
 ### 動かし方
 
@@ -94,7 +100,7 @@ npm run dev                    # dist/ ビルド + tsc --watch + 静的配信 + 
 
 アーケードは、このドキュメントで説明している考え方を実コードに落とした参照実装です。
 
-- **kit manifest** を読んで per-event の素材の強さ（clip_gain）を解決する（[](/docs/sdk-integration/js-sdk/event-map/)）。`demo-kit/hapbeat-arcade-manifest.json` が schema 2.0.0 の kit manifest。
+- **kit manifest** を読んで per-event の素材の強さ（clip_gain）を解決する（[](/docs/sdk-integration/js-sdk/event-map/)）。`demo-kit/fps-kit/fps-kit-manifest.json` が schema 2.0.0 の kit manifest。
 - **command vs clip ルーター** — manifest の bucket（`events` = command / `stream_events` = clip）でモードが分かれ、ゲームコード側は `play(id)` を呼ぶだけで変わらない（[](/docs/sdk-integration/js-sdk/command-vs-clip/)）。
 - **file-first / synth-fallback** — `shared/event-content.js` に各 event の触覚（合成 PCM）+ 音を 1 ファイルでまとめ、kit/WAV が無くても合成でフォールバックする。チューニングの起点（source of truth）はここ。
 

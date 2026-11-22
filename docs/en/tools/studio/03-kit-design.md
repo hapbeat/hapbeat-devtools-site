@@ -30,7 +30,7 @@ Studio manages WAV clips in a **work folder** and writes Kit build output to a *
 
 Enter a Kit name in the **input field + Create** in the Kit panel (e.g., `my-game-kit`).
 
-The Kit name is used in **three places simultaneously**: folder name, `manifest.name`, and Event ID prefix ([DEC-028](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md)). Naming rules: `^[a-z][a-z0-9-]*$` (lowercase letter start, alphanumeric and hyphens). Invalid characters are stripped as you type.
+The Kit name is used in **three places simultaneously**: folder name, `manifest.name`, and Event ID prefix (DEC-028). Naming rules: `^[a-z][a-z0-9-]*$` (lowercase letter start, alphanumeric and hyphens). Invalid characters are stripped as you type.
 
 ## 3. Add Clips
 

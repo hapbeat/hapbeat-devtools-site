@@ -13,16 +13,18 @@ SDK の <a href="https://github.com/hapbeat/hapbeat-python-sdk/tree/master/examp
 
 ## 読む順番
 
-1. **minimal.py** — `connect → play → stop` の最小形。まずこれ。
-2. **clip_project/** — kit をプロジェクトに同梱する構成。同じ `play(id)` が command と
+1. **quickstart_clip.py** — kit 不要。同梱の 80 Hz の WAV を送る最短の例。まずこれ。
+2. **minimal.py** — `connect → play → stop` の最小形。
+3. **clip_project/** — kit をプロジェクトに同梱する構成。同じ `play(id)` が command と
    clip に自動で分かれることが分かる、いちばんのお手本。
-3. **osc_remote/** — 触覚ファイルと、外部（スマホ等）からの起動。
-4. 用途別の応用例（下表）。
+4. **osc_remote/** — 触覚ファイルと、外部（スマホ等）からの起動。
+5. 用途別の応用例（下表）。
 
 ## サンプル早見表
 
 | サンプル | 向き | 何が学べる | 必要な kit |
 |---|---|---|---|
+| quickstart_clip.py | 全員 | kit なしで WAV を送る最短形（`play_clip_file`） | 不要（同梱の `hit_80hz.wav`） |
 | minimal.py | 全員 | discover / play / stop の最小形 | 短い one-shot 1 つ |
 | clip_project/ | アプリ作成者 | プロジェクト構成、command/clip 自動分岐、`stream_pcm` | kit フォルダ |
 | osc_remote/ | ライブ・展示 | 触覚ファイル、スマホ（TouchOSC）から起動 | kit + 触覚ファイル |
@@ -65,7 +67,7 @@ SDK の <a href="https://github.com/hapbeat/hapbeat-python-sdk/tree/master/examp
   （SDK は `install-clips/` を読みません）。clip の例（WAV を送る）は書き込み不要で動きます。
 - **target が自分のデバイスと合っていない** — `target` が一致しないと鳴りません。まず空
   （全台ブロードキャスト）で確認し、その後デバイスのアドレスに合わせます。
-- **clip の音がおかしい** — clip WAV は 16 kHz モノ PCM16 で用意してください（SDK は
-  resample しません）。
+- **clip の音がおかしい** — clip WAV は PCM16 のモノ／ステレオで用意してください（16 kHz 以外は SDK が
+  resample しますが、16 kHz にそろえると劣化しません）。
 - **gain が想定と違う** — gain はアプリの倍率で、送る値は `clamp(clip_gain × gain, 0, 1)` です（EventMap が無ければ `clip_gain` = 1）。ただし `haptic_pad.py` の `--master`
   だけは各パッドへの倍率なので注意。

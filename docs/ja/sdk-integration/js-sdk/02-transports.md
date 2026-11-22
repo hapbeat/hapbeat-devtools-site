@@ -185,7 +185,8 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 ## ブラウザ — hapbeat-helper 経由
 
 ブラウザビルドは UDP を送れないため、ローカルの **hapbeat-helper** に WebSocket で
-指示（`play_event` / `stream_begin` など）を渡し、helper が UDP ブロードキャストします。
+指示（`play_event` / `stream_begin` など）を渡し、helper が UDP で代わりに送信します
+（command を unicast にするかブロードキャストにするかは helper が決めます。stream は機器の IP 宛てです）。
 
 ### helper のインストールと起動
 
@@ -216,8 +217,8 @@ const hb = await connect({
 ## トランスポート間の能力差
 
 `play` / `stop` / `stopAll`（command モード）は **全トランスポートで同じ**に動きます。
-UDP を直接送る Node と React Native は能力が一致し、ブラウザ（helper 経由）の
-ストリーミング（clip / live）まわりだけ一部制約があります。
+UDP を直接送る Node と React Native は能力が一致し、ブラウザ（helper 経由）は
+`targetTimeUs` だけに制約があります。
 
 | 機能 | Node（UDP 直接） | React Native（UDP 直接） | Browser（helper WS） |
 |---|---|---|---|
@@ -225,7 +226,7 @@ UDP を直接送る Node と React Native は能力が一致し、ブラウザ�
 | `target` 指定（command） | ✅ デバイス側で自己フィルタ | ✅ デバイス側で自己フィルタ | ✅ |
 | `targetTimeUs`（同期再生） | ✅ パケットに乗せて送る | ✅ パケットに乗せて送る | ⚠️ **無視**（即時再生のみ） |
 | clip / live ストリーミング | ✅ | ✅ | ✅ |
-| clip / stream の per-device ターゲティング | ✅ パケット内 address で絞る | ✅ パケット内 address で絞る | ⚠️ helper が知る**全デバイス**へ届く |
+| clip / stream の per-device ターゲティング | ✅ パケット内 address で絞る | ✅ パケット内 address で絞る | ✅ endpoint ごとの session に機器の IP を載せて絞る |
 | 送信経路 | ✅ 既定 unicast（未検出時のみブロードキャスト） | ✅ 既定 unicast（未検出時のみブロードキャスト） | helper が決定 |
 | keep-alive | ✅ PING 5 秒間隔（+ `CONNECT_STATUS`） | ✅ PING 5 秒間隔（+ `CONNECT_STATUS`） | — |
 | デバイス探索 `discover()` | ✅ ブロードキャスト PING/PONG | ✅ ブロードキャスト PING/PONG | ✅ helper の `rescan` 経由 |
@@ -234,10 +235,6 @@ UDP を直接送る Node と React Native は能力が一致し、ブラウザ�
 
 - **`targetTimeUs` 無視**: helper WS の level-1 プロトコルは予約再生時刻を公開して
   おらず、即時再生のみを中継します。
-- **clip が全デバイスに届く**: helper はストリームのターゲットを既知デバイスの IP へ
-  解決する設計で、アドレス文字列（`player_1/chest` 等）による per-device の clip
-  ターゲティングは現状未対応です。Node の clip ストリーミングはパケット内 address を
-  尊重します。
 
 これらは [](/docs/sdk-integration/js-sdk/command-vs-clip/) /
 [](/docs/sdk-integration/js-sdk/streaming-clips/) /
@@ -258,8 +255,8 @@ UDP を直接送る Node と React Native は能力が一致し、ブラウザ�
   受信は既定 ephemeral／`bindPort` で opt-in・keep-alive あり・マルチ NIC に注意）。
 - React Native = UDP 直接（要 `react-native-udp` + `fast-text-encoding` polyfill・
   `metro.config.js` resolver・polyfill は最初の import・helper 不要）。
-- Browser = hapbeat-helper 経由（要 `pip install hapbeat-helper`・`targetTimeUs` と
-  clip の per-device ターゲティングに制約あり）。
+- Browser = hapbeat-helper 経由（要 `pip install hapbeat-helper`・`targetTimeUs` に
+  制約あり）。
 - command モードの挙動は全経路で一致するので、まずは command から始めると差を意識せず済む。
 
 ## 次に読む

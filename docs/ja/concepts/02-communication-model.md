@@ -16,7 +16,7 @@ Hapbeat の触覚イベントは **Wi-Fi の UDP unicast** でデバイスに届
 |---|---|
 | 〜20 台（大半のプロジェクト） | **Wi-Fi unicast**（既定・設定不要） |
 | 厳密な同時発火が要る | Wi-Fi unicast + `target_time` |
-| 数十台以上、または Wi-Fi が使えない | ESP-NOW（[後述](#上位オプション-esp-now)） |
+| 会場の音声を数十台以上に同時に届けたい、または Wi-Fi が使えない | ESP-NOW（[後述](#上位オプション-esp-now)） |
 
 ## 台数と同時性
 
@@ -67,14 +67,14 @@ unicast は台数分を順に送るため、先頭の機体と最後の機体に
 数十台同時、または Wi-Fi が使えない環境では **ESP-NOW** 経路を使う。
 
 ```
-SDK / アプリ
-  ↓ UDP / OSC
-hapbeat-bridge (PC / ホスト)
-  ↓ シリアル
-hapbeat-transmitter-firmware (ESP32 送信機)
+音源（PA / ミキサーのライン出力）
+  ↓ ライン入力
+送信機（送信機ファームを書き込んだ ESP32）
   ↓ ESP-NOW (2.4 GHz radio, AP 不要)
-Hapbeat デバイス（複数台一斉）
+Hapbeat デバイス（ESP-NOW 受信用ファーム・複数台一斉）
 ```
+
+ESP-NOW 経路は会場の音声をそのまま同報するもので、SDK の Event ID の発火（Fire / Clip）は通らない。SDK からの触覚は Wi-Fi UDP で送る。受信側は ESP-NOW 受信用のファームを書き込んだ Hapbeat を使い、送信機と同じチャンネル（1 / 6 / 11）に合わせる。
 
 **AP を経由しないため 1 回の送信で全台に同時に届き、台数に依存しない。** 代わりに ACK / 再送が無いので、時間的に分散させた冗長送信で loss を補う設計としている。ルーターも AP も不要。
 
@@ -111,7 +111,7 @@ flowchart LR
     SU["SDK<br/>Wi-Fi unicast（既定）"] -->|"ACK / 再送あり"| APU["AP<br/>即時・リンクレート"]
     APU -->|"1 台ずつ順次<br/>20 台で 3〜8ms 差"| DU["各デバイス"]
 
-    SE["SDK / 送信機<br/>ESP-NOW"] -->|"ACK なし・冗長送信で補償"| DE["全デバイス同時<br/>AP を経由しない"]
+    SE["送信機<br/>ESP-NOW"] -->|"ACK なし・冗長送信で補償"| DE["全デバイス同時<br/>AP を経由しない"]
 ```
 
 ### なぜアプリ層で ACK しないか

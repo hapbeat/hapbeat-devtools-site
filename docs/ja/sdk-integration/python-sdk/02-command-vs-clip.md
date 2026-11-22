@@ -54,9 +54,11 @@ hb.play("rain.loop", gain=0.3)  # clip_gain × 0.3
 
 ## 注意
 
-- clip WAV は **16 kHz モノ PCM16** で用意してください（デバイスは 16 kHz 再生。
-  SDK は resample しません。非 16 kHz は警告のみ）。
-- 1 度に流せる clip は 1 本（session 単位）。新しい clip を流すと前の clip は
-  自動的に終了します。
+- clip WAV は PCM16（非圧縮）のモノかステレオで用意してください。SDK が 16 kHz
+  ステレオに揃えて（16 kHz 以外は線形補間で resample）から送ります。ただし、
+  元の素材を 16 kHz にそろえておくと、補間による劣化を避けられます。
+- 同時に流せる clip は複数です。同じ機器へ向かう clip は SDK が 16 kHz ステレオ
+  PCM16 に混ぜて 1 本の session で送り、機器が違えば別々の session で送ります。
+  `stop(id)` や `StreamPlayback.stop()` は、その 1 本だけを止めます。
 - 同じ id を `events` と `stream_events` の両方に書いた場合（Studio の BOTH）は
   clip 側が優先されます。

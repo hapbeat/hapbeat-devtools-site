@@ -10,14 +10,14 @@ Hapbeat の触覚は、Event ごとに **Fire** か **Clip** のどちらで送�
 
 ## 2 つの送信方式
 
-manifest 上では Event が **どちらの bucket に入っているか** で送信方式が決まります ([DEC-031](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-031))。
+manifest 上では Event が **どちらの bucket に入っているか** で送信方式が決まります (DEC-031)。
 
 | 通称 | manifest bucket | wire 上 | 送信内容 | 主な用途 |
 |---|---|---|---|---|
 | **Fire** | `events` (command) | PLAY/STOP packet に Event ID | コマンド (数バイト) | 短い one-shot 効果音 |
 | **Clip** | `stream_events` (stream) | STREAM_BEGIN / STREAM_DATA / STREAM_END | AudioClip 由来の PCM ストリーミング | 長尺・動的変調・プロトタイピング |
 
-同じ Event ID を **両 bucket に置く** ことで「Fire / Clip どちらでも再生できる (= BOTH モード)」を表現できます。Studio の EventMap UI では FIRE / CLIP / BOTH のラジオで切り替えます。
+同じ Event ID を **両 bucket に置く** ことで「Fire / Clip どちらでも再生できる (= BOTH モード)」を表現できます。Studio の Kit タブでは、イベントごとの再生モード（FIRE / CLIP / BOTH）で切り替えます（「一括変更…」で全イベントをまとめて変えることもできます）。
 
 > schema 1.x までは entry に `mode: "command" | "stream_clip" | "stream_source"` フィールドがありましたが、schema 2.0.0 で bucket 分離に置き換わり、`mode` フィールドと `stream_source` mode は廃止されました。
 
@@ -82,7 +82,7 @@ SDK 側に置いた AudioClip 等を PCM データに変換し、`STREAM_BEGIN` 
    └─ Clip
 ```
 
-**典型ワークフロー**: プロトタイピングは Clip で試行錯誤 → 形が決まったら Fire に切り替えて Kit にコミット。Studio EventMap の FIRE / CLIP / BOTH ラジオで切り替えるだけで移行できます (BOTH のままにすれば Kit 配布後も両モードで再生可能)。
+**典型ワークフロー**: プロトタイピングは Clip で試行錯誤 → 形が決まったら Fire に切り替えて Kit にコミット。Studio の Kit タブの再生モード（FIRE / CLIP / BOTH）を切り替えるだけで移行できます (BOTH のままにすれば Kit 配布後も両モードで再生可能)。
 
 ## gain の扱いの違い
 
@@ -99,9 +99,9 @@ SDK 側に置いた AudioClip 等を PCM データに変換し、`STREAM_BEGIN` 
 
 | | Studio 表示 | manifest 上の格納先 | Unity SDK API |
 |---|---|---|---|
-| Fire | `▶ FIRE` | `events.<id>` | `HapbeatManager.Play(eventId, gain)` |
+| Fire | `> FIRE` | `events.<id>` | `HapbeatManager.Play(eventId, gain)` |
 | Clip | `♪ CLIP` | `stream_events.<id>` | `HapbeatManager.StreamAudioClip(clip, gain)` |
-| BOTH | `▶♪ BOTH` | 両 bucket に同一 id | 上記両方 (用途に応じて使い分け) |
+| BOTH | `>♪ BOTH` | 両 bucket に同一 id | 上記両方 (用途に応じて使い分け) |
 
 ## Helper の役割 (補足)
 

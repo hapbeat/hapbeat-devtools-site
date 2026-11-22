@@ -17,7 +17,7 @@ Hapbeat の不調別の対処と、現行ハードウェアの既知問題・将
 
 ### ファームウェア破損
 
-- USB 接続して Studio の Manage タブ → Firmware からファームウェアを再書き込み
+- USB 接続して Studio の Manage タブ → ファームウェアからファームウェアを再書き込み
 - 書き込みができない場合、PC が ESP32 USB CDC を認識しているか確認（デバイスマネージャー → ポート）
 
 ### ハードウェア故障
@@ -35,11 +35,11 @@ Hapbeat は **2.4 GHz 帯のみ対応**です。5 GHz 専用 SSID では接続�
 
 ### SSID / パスワードが間違っている
 
-Studio の Manage タブ → Wi-Fi から再設定するか、シリアル接続で:
+Studio の Manage タブ → Wi-Fi から再設定するか、USB Serial で次の JSON を 1 行ずつ送ります:
 
 ```
-wifi set <SSID> <PASSWORD>
-reboot
+{"cmd":"set_wifi","ssid":"<SSID>","password":"<PASSWORD>"}
+{"cmd":"reboot"}
 ```
 
 詳細: [](/docs/tools/studio/initial-setup/)
@@ -58,17 +58,13 @@ Wi-Fi 接続できているのに Studio に出ない場合:
 - Manage タブの Refresh ボタンを押す（Helper rescan を実行）
 - PC と Hapbeat が同一サブネットにあるか確認
 - ファイアウォールが UDP 7700 / TCP 7701 をブロックしていないか確認
-- mDNS が使えない環境（企業 LAN など）では Studio からデバイス IP を直接指定
+- mDNS が使えない環境（企業 LAN など）では、USB で接続して Studio から設定・確認する
 
 ## 振動が出ない
 
 ### Volume が 0 になっている
 
-Studio の Manage タブ → Kit タブで Volume を確認・上げる、またはシリアルで:
-
-```
-vol set 64
-```
+Studio の Kit タブ上部の `Vol n/128` の表示で、今の音量を確かめます。0 に近ければ、Duo WL は本体側面のボリュームホイール、Band WL は右ボタンの Hold（出荷時の割り当てで Volume +）で上げてください。
 
 ### Kit が転送されていない
 
@@ -80,23 +76,15 @@ SDK / Studio から発火する Event ID と Kit の Event ID が一致してい
 
 ### 振動子の物理故障
 
-シリアルから直接振動テストを実行:
-
-```
-test vibe 100   # 強度 100/128 で 1 秒振動
-```
+Studio の Manage タブ → 再生テストで、簡易テストの「▶ 100 Hz · 1 s」を押します（Kit を使わずに 100 Hz の正弦波を 1 秒送ります）。
 
 無音なら振動子（VCM / モーター）の配線・故障を疑う。
 
 ## 電池がすぐ切れる / バッテリー残量がおかしい
 
-### BQ27220 ガス計のキャリブレーション
+### バッテリー残量計のキャリブレーション
 
-新基板や交換後は DesignCapacity が未設定のことがあります。シリアルで:
-
-```
-battery recover
-```
+バッテリーの残量計の設計容量は、起動時にファームが自動で設定します。残量表示が実際とずれるときは、一度フル充電してから再起動してください。改善しないときはサポートに連絡してください。
 
 ## OTA 更新中にエラー
 
@@ -110,7 +98,7 @@ battery recover
 
 - 同じボタンコンボ (Duo: `btn_2` + `btn_5` / Band: `btn_c` + `btn_r`) を **3 秒長押し**
 - またはクライアントが 10 分間接続されない状態で **自動的に STA に戻る**
-- Studio に Helper 経由で接続できなくなった場合は USB Serial で `wifi mode sta` → `reboot`
+- Studio に Helper 経由で接続できなくなった場合は、USB で接続して Studio の Manage タブ → Wi-Fi の「通常モード（STA）に戻す」を押すか、USB Serial で `{"cmd":"enter_sta_mode"}` を送る（デバイスは再起動して STA に戻る）
 
 詳細は [Hapbeat 概要 - SoftAP モードの切替](./overview/#softap-モードの切替) を参照。
 
@@ -156,9 +144,9 @@ battery recover
 |---|---|
 | 対象モデル | 新規出荷分・電池交換直後 |
 | 症状 | バッテリー残量表示が実際と乖離する |
-| 原因 | BQ27220 ガス計の DesignCapacity 未設定 |
-| 回避策 | シリアルから `battery recover` コマンドを実行 |
-| 改善方針 | 出荷工程で DesignCapacity を事前書き込みする運用を順次適用 |
+| 原因 | 残量計の学習が済んでいない（新規出荷分・電池交換直後） |
+| 回避策 | 一度フル充電してから再起動する |
+| 改善方針 | 設計容量はファームが起動時に自動で書き込む |
 
 ## 関連リンク
 

@@ -14,24 +14,20 @@ import DownloadItem from '../../components/DownloadItem.astro';
 | **Python SDK** | `pip install hapbeat-python-sdk`（import 名は `hapbeat`） | [PyPI](https://pypi.org/project/hapbeat-python-sdk/) |
 | **JavaScript SDK** | `npm install @hapbeat/sdk` | [npm](https://www.npmjs.com/package/@hapbeat/sdk) |
 | **Unity SDK** | UPM →「Add package from git URL」→ `https://github.com/Hapbeat/hapbeat-unity-sdk.git`（タグ指定推奨） | [GitHub Releases](https://github.com/Hapbeat/hapbeat-unity-sdk/releases/latest) |
+| **Unreal SDK** | GitHub Releases から `HapbeatSDK-<版>-UE<エンジン版>.zip` を取得し、`Plugins/HapbeatSDK/` に展開 | [GitHub Releases](https://github.com/Hapbeat/hapbeat-unreal-sdk/releases/latest) |
+| **Arduino** | PlatformIO / Arduino IDE のライブラリ | [GitHub](https://github.com/Hapbeat/hapbeat-arduino) |
 
 各 SDK の導入手順:
 
 - [Python SDK Getting Started](/docs/sdk-integration/python-sdk/getting-started/)
 - [JavaScript SDK Getting Started](/docs/sdk-integration/js-sdk/getting-started/)
 - [Unity SDK インストール](/docs/sdk-integration/unity-sdk/installation/)
+- [Unreal SDK Getting Started](/docs/sdk-integration/unreal-sdk/getting-started/)
+- [Arduino Getting Started](/docs/sdk-integration/arduino-sdk/getting-started/)
 
 ## Device Firmware
 
-Hapbeat 本体（ESP32-S3）用ファームウェア。通常は Manager に同梱されるので個別ダウンロードは上級者向け。
-
-<DownloadItem
-  name="Hapbeat Device Firmware (.bin)"
-  description="ESP32-S3 用、Studio 経由の OTA 更新が標準"
-  href="https://github.com/Hapbeat/hapbeat-device-firmware/releases/latest"
-  icon="⚡"
-  btnLabel="GitHub Release"
-/>
+Hapbeat 本体用ファームウェアは、Studio の Manage タブの「ファームウェア」から書き込めます（USB Serial または Wi-Fi の OTA）。初期セットアップの手順は [](/docs/tools/studio/initial-setup/) を参照してください。
 
 ## Transmitter Firmware
 
@@ -47,7 +43,7 @@ ESP-NOW 送信機ファームウェア（大規模構成向け）。
 
 ## ソースコード
 
-各リポジトリは [Hapbeat GitHub org](https://github.com/Hapbeat) で公開予定。
+各リポジトリは [Hapbeat GitHub org](https://github.com/Hapbeat) で公開しています（一部は非公開）。
 
 :::note
 リリースビルドは各 repo の GitHub Actions が tag push で自動生成する。バージョン履歴は GitHub Releases ページで確認できる。

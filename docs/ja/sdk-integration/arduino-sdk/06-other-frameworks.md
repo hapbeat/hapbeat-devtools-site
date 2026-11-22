@@ -31,7 +31,7 @@ ESP-IDF は **arduino-esp32 を component** として取り込めます。Platfo
 platform = espressif32
 framework = arduino, espidf
 board = esp32dev
-lib_deps = hapbeat/arduino@^0.2.0
+lib_deps = hapbeat/arduino@^1.0.0
 ```
 
 これで Arduino API（`WiFiUDP` 等）が IDF プロジェクト内で使え、ライブラリは**そのまま**動きます。
@@ -85,6 +85,7 @@ hapbeat_play("sample-kit.sine_100hz", 0.6f);   // ボタン等の契機で
 合成 sine も同じ要領です。`buildStreamBegin` → `buildStreamData`（連続・running offset）→
 `buildStreamEnd` を作って同じソケットで送り、約 160ms 先読みのペーシングを入れます
 （[](/docs/sdk-integration/arduino-sdk/streaming/) と Arduino 実装 `Hapbeat.cpp` が参考）。
+ただし、ファーム 0.5.0 以降の機器へは Stream Gen 2（`buildStreamBeginGen2` ほか）で送る必要があり、拡張 PING（`buildPingExtended`）への PONG の tail で lease を得ます。詳細は contracts の `stream-session.md` と `Hapbeat.cpp` を参照してください。command モード（`buildPlay`）の移植はこれまでどおり簡単です。
 
 ### Mbed / Zephyr / ベアメタル
 

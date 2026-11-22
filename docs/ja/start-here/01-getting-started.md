@@ -3,7 +3,7 @@ title: Getting Started
 kind: tutorial
 sidebar:
   order: 1
-description: Hapbeat を初めて使う人のための最短ガイド。Helper インストール → Studio オープン → Wi-Fi 設定 → ライブラリ再生で動作確認。
+description: Hapbeat を初めて使う人のための最短ガイド。Helper インストール → Studio オープン → Wi-Fi 設定 → サンプルのクリップ再生で動作確認。
 ---
 
 :::tip[AI コーディングエージェントを使う方へ]
@@ -37,7 +37,7 @@ Hapbeat SDK には **設定・デザインフロー**（Studio + Helper）と、
 ### 用意するもの
 
 - **PC** (Windows / macOS)
-- **Python 3.9 以上**（インストール済みか事前に確認してください。Windows で入れたくない場合は Step 1 のヒントを参照）
+- **Python 3.10 以上**（インストール済みか事前に確認してください。Windows で入れたくない場合は Step 1 のヒントを参照）
   - 無い場合は公式よりDL→ https://www.python.org/downloads/
 - **Chrome または Edge ブラウザ** (Web Serial / File System Access が必要)
 - **USB-C ケーブル** (データ通信対応 — 充電専用ケーブル不可)
@@ -86,7 +86,7 @@ OS 別の詳細手順やトラブルシューティングは **[](/docs/tools/he
 
 ブラウザで [https://studio.hapbeat.com/](https://studio.hapbeat.com/) を開きます。
 
-画面上部に **「Helper 接続中」** が緑で表示されることを確認してください。表示されない場合は Helper が起動していないか、ポート 7703 が塞がれています（[](/docs/tools/helper/getting-started/#トラブルシューティング)）。
+画面右上の **「Helper」** の丸が緑になっていることを確認してください（赤い丸のときは、押すとセットアップ方法が開きます）。緑にならない場合は Helper が起動していないか、ポート 7703 が塞がれています（[](/docs/tools/helper/getting-started/#トラブルシューティング)）。
 
 :::note[Chrome / Edge のみ対応]
 Safari や Firefox では Web Serial / File System Access API が使えないため、デバイスへの書き込みができません。Chrome または Edge をお使いください。
@@ -101,12 +101,12 @@ Hapbeat を PC と同じ Wi-Fi に接続し、ディスプレイ UI を書き込
 1. **USB-C ケーブルで PC と Hapbeat を接続します。**
 
 2. **Studio の Manage タブを開き、画面の指示に従います。**
-   Studio で [USB Serial で接続] を押下し、Hapbeat とシリアル接続します。指示に従って、Studio を開いている PC と同じ Wi-Fi ネットワークに Hapbeat を接続してください。
+   左の「USB Serial」欄の「＋」で Hapbeat を追加し（COM ポートの選択ダイアログが開きます）、ファームウェアが書き込み済みなら、そのカードの「⚙ 設定」を押してシリアル接続します。続けて Wi-Fi 設定の画面で、Studio を開いている PC と同じ Wi-Fi ネットワークの SSID とパスワードを登録してください。
 
    <small>※ シリアル接続しても応答がない場合は、先に [](/docs/tools/studio/initial-setup/) でファームウェアを書き込んでください。</small>
 
-3. **UI タブを開き、デバイスを選択して「デバイスに書き込む」を押します。**
-   これでディスプレイ UI が Hapbeat に書き込まれます。※シリアル接続では書き込むことはできません。
+3. **UI タブを開き、デバイスを選択して「デバイスに書込」を押します。**
+   これでディスプレイ UI が Hapbeat に書き込まれます。※USB 接続のままの書込みは、対応したファームウェアのときだけ可能です（Manage タブでそのカードの「設定」を ON にします）。対応していない場合は Wi-Fi 接続後に書き込んでください。
 
 ![gs-step3](@assets/getting-started/gs-step3.png)
 
@@ -116,14 +116,14 @@ Hapbeat を PC と同じ Wi-Fi に接続し、ディスプレイ UI を書き込
 
 ---
 
-## Step 4 — ライブラリから振動を再生して動作確認
+## Step 4 — サンプルのクリップを再生して動作確認
 
 Studio から Wi-Fi UDP 経由で Hapbeat に振動が出ることを確認します。Kit の作成や Deploy はこの段階では不要です。
 
 1. **作業フォルダを選択**（初回のみ）
-   画面上部の案内にある [作業フォルダを選ぶ] を押し、PC 内のフォルダ（新しい空のフォルダがおすすめ）を指定します。サンプルの振動クリップがコピーされ、後で Kit を作成・保存する場所にもなります。
+   Kit タブを開くと画面の中央に「まず作業フォルダを選んでください」と表示されます。「作業フォルダを選ぶ」を押し、PC 内のフォルダ（新しい空のフォルダがおすすめ）を指定します。サンプルの振動クリップがコピーされ、後で Kit を作成・保存する場所にもなります。
 
-2. **左パネルのライブラリからテンプレート波形を選択します。**
+2. **左パネル「Clips」の template フォルダにあるサンプル波形から 1 つ選びます。**
    組み込み済みのサンプル波形が一覧表示されます。
 
 3. **再生して Hapbeat が振動することを確認します。**
@@ -142,8 +142,8 @@ Studio が読み書きするのは、ここで指定したワーキングディ�
 
 「ボタンを押してから明らかに 0.5〜数秒遅れて振動が来る」「振動が来ないことがある」場合は **正常ではありません**。helper を起動した状態で、PC スリープ復帰後など、特定の状況下でこの症状が起きる場合があります。原因は調査中ですが、以下の手順で復旧できます。
 
-1. タスクトレイの Helper を終了する (または `hapbeat-helper stop`)
-2. 再起動 (`hapbeat-helper start`)
+1. `hapbeat-helper stop` で Helper を止める（Studio デスクトップアプリなら、右上の「接続」を押して「Helper を再起動」）
+2. 再起動する（`hapbeat-helper start`。自動起動を使っている場合は `hapbeat-helper install-service`）
 3. Studio をブラウザでリロード
 :::
 

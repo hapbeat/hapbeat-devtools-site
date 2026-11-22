@@ -33,7 +33,7 @@ hapbeat osc-bridge --listen 7702 --haptics haptics.json
 
 | アドレス | 引数 | 効果 |
 |---|---|---|
-| `/hapbeat/play` | `event_id` `[target]` `[target_time_us]` `[gain]` | イベント再生（target/gain 省略時は触覚ファイルが決定） |
+| `/hapbeat/play` | `event_id` `[target]` `[target_time_us]` `[gain]` `[pan]` | イベント再生。target を省くと触覚ファイルの target を使う。gain は呼ぶ時の倍率（既定 1）で、触覚ファイルの gain と kit の clip_gain に掛かる。pan は -1（左）〜 +1（右）、既定 0 |
 | `/hapbeat/stop` | `event_id` `[target]` | 1 イベント停止 |
 | `/hapbeat/stop-all` | `[target]` | 全停止 |
 | `/hapbeat/ping` | — | 検出 / keep-alive |

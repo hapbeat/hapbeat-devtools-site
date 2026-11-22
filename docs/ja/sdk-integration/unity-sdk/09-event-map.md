@@ -179,7 +179,7 @@ window UI ではさらに **Prefix** (例: `team_red`) と **Group** (`group_<N>
 
 | フィールド | 型 | 範囲 | 説明 |
 |---|---|---|---|
-| `delayOffsetSeconds` | `float` | `[-0.2, 0.2]` (Range) | per-entry オフセット。global (`HapbeatConfig.hapticDelaySeconds`) と加算され、`max(0, global + offset)` が実 delay |
+| `delayOffsetSeconds` | `float` | `[-0.2, 0.2]` (Range) | per-entry オフセット。この端末の補正（`HapbeatAvSync.HapticDelaySeconds` = `max(0, OffsetMs) / 1000`）と加算され、`max(0, 補正 + offset)` が実 delay |
 
 UI に effective delay を ms 単位で readout 表示。
 

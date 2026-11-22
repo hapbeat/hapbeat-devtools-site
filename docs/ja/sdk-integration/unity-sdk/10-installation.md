@@ -64,6 +64,7 @@ Package Manager で Hapbeat SDK を選択 → 右パネル **Samples** タブか
 
 | サンプル | 内容 | 動作要件 |
 |---|---|---|
+| **QuickStart (no Kit)** | Kit も Studio での書き込みも不要。シーン A はコードなし（落ちる立方体に Collision Trigger）、シーン B は自分のスクリプトから `Fire()` 1 行。URP | デバイス + Helper 起動 |
 | **BasicExample** | Trigger × 3 + Helper + Dispatcher + StatusOverlay の最小組合せ。Space/R/F/S/C キーで動作確認 | デバイス + Studio または Helper 起動 |
 | **Showcase** | 5 ゾーン構成の SDK 全機能ショーケース (Bowling / Door / Fishing / Stream Console / Target Range)。キーマウスで完結、XR 不要 | 同上 |
 | **XR Helpers** | XR Interaction Toolkit 連携コンポーネント (HapbeatXRGrabFilter / HapbeatXRSocketFilter / 左右の手で UnityEvent を振り分ける HapbeatXRHandSideRouter) | XRI パッケージが入っているプロジェクトのみ |

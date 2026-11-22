@@ -11,7 +11,7 @@ description: Hapbeat Studio の UI タブ（Display etc.）の網羅リファレ
 対象は Hapbeat 本体（`duo_wl` / `band_wl`）です。UI 設定はデバイスの `ui-config.json`（NVS）に書き込まれます。
 
 :::note
-UI 設定は **Duo / Band のモデルごとに独立** して保持されます。編集中のモデルはコントロールバーで切り替えます。
+OLED のページ構成と向きは **Duo / Band のモデルごとに独立** して保持されます（LED・Volume・UI 設定は共通）。編集中のモデルはコントロールバーで切り替えます。
 :::
 
 ## 画面全体
@@ -85,6 +85,10 @@ OLED を **16 文字 × 2 行の文字グリッド**（1 文字 = 8×16px）と�
 | **MQTT**（mqtt_status） | 4 | — | `[OK]` / `[NG]`（受信機・ブローカー接続時のみ） |
 | **アラートモード**（alert_limit_mode） | 10 | compact=4 | 制限モード / 全て再生（受信機） |
 | **FW バージョン**（firmware_version） | 8 | compact=6 | `v0.1.0` |
+| **固定バイアス**（pwm_bias_state、Band のみ・実験） | 8 | compact=4 | `Bias:OFF` |
+| **バイアス値**（pwm_bias_value、Band のみ・実験） | 8 | compact=4 | `Bias:10%` |
+| **平均消費電力**（average_power、Band のみ） | 8 | compact=4 | `P~1.2W`（推定） |
+| **推定稼働時間**（estimated_runtime、Band のみ） | 8 | compact=4 | `T~245m`（残り分の推定） |
 
 #### アプリ名の表示は接続元ごとに分けられない
 
@@ -98,13 +102,16 @@ OLED を **16 文字 × 2 行の文字グリッド**（1 文字 = 8×16px）と�
 
 - OLED は **複数ページ** を定義でき、デバイスのボタン操作で遷移します。
 - ページタブは **ダブルクリックでインライン rename**（最大 32 文字）。`+ Page` で空ページ追加、`×` で削除（最低 1 ページは残る）。
-- **プリセット…** から 1 ページ単位で追加できます（モデル別）。
+- **プリセット…** から 1 ページ単位で追加できます（Duo / Band 共通）。
 
 | プリセット | モデル | 内容 |
 |---|---|---|
-| **main** | Duo / Band | デバイス名 + プレイヤー / グループ + 残量 + Vol モード + 音量 |
-| **exhibit** | Duo のみ | アドレス(compact) + プレイヤー / グループ + アプリ名(compact) + 残量 + 音量 |
+| **main（ネック）** | Duo / Band | デバイス名 + プレイヤー / グループ + 残量 + Vol モード + 音量 |
+| **main（バンド）** | Duo / Band | デバイス名 + プレイヤー / グループ + 残量 + 装着位置(compact) + 音量 |
+| **exhibit** | Duo / Band | アドレス(compact) + プレイヤー / グループ + アプリ名(compact) + 残量 + 音量 |
 | **debug** | Duo / Band | SSID(wide) + 装着位置(compact) + IP(compact) + FW(compact) |
+
+追加されるページ名は main / exhibit / debug（同名があれば (2) が付く）。出荷時のページは Duo = main / exhibit / debug、Band = main / exhibit。
 
 ### ボタン設定
 
@@ -113,9 +120,19 @@ OLED 直下のシミュレータで、各ボタンの **短押し（Press）** �
 - **Duo WL**: 5 ボタン（`btn_1`〜`btn_5`。五角形筐体の左上 / 左中 / 左下 / 右上 / 右下）
 - **Band WL**: 3 ボタン（`btn_l` / `btn_c` / `btn_r`。左 / 中 / 右）
 
-割り当て可能なアクション:
+割り当て可能なアクション（画面のメニューのグループ別）:
 
-`none` / `next_page` / `prev_page` / `toggle_page` / `player_inc` / `player_dec` / `group_inc` / `group_dec` / `wifi_select` / `display_toggle` / `led_toggle` / `vib_mode` / `limit_toggle`、および **`volume_up` / `volume_down`（Band のみ）**。
+| グループ | アクション |
+|---|---|
+| Page | Prev Page / Next Page / → ページ名 / Toggle Page |
+| Player / Group / Position | Player +1 / Player -1 / Group +1 / Group -1 / Position cycle |
+| Volume（Band のみ） | Volume + / Volume - |
+| PWM Bias（Band のみ・実験） | Fixed bias ON/OFF |
+| HP Audio（Duo のみ・DuoWL v4 で有効） | HP Volume + / HP Volume - |
+| System | Wi-Fi select |
+| Other | Display ON/OFF / LED ON/OFF / VibMode Var/Fix / アラート制限 ⇄ 全部 / 触覚EQ LPF ⇄ OFF / — (None) |
+
+Hold の Tmp で選べるのは「→ ページ名 (tmp)」・Display ON/OFF・（Band）Playback bias while held・— (None) です。Exec は短押しと同じ全アクションを選べます。
 
 **Hold は 2 モードを独立に保持** します（切替えても他方の値は消えません）。
 
@@ -128,9 +145,9 @@ OLED 直下のシミュレータで、各ボタンの **短押し（Press）** �
 
 | Duo | 短押し | Hold(Exec) | | Band | 短押し | Hold(Exec) |
 |---|---|---|---|---|---|---|
-| btn_1 | player_inc | prev_page | | btn_l | group_inc | volume_up |
+| btn_1 | player_inc | prev_page | | btn_l | group_dec | volume_down |
 | btn_2 | vib_mode | wifi_select | | btn_c | toggle_page | wifi_select |
-| btn_3 | player_dec | led_toggle | | btn_r | group_dec | volume_down |
+| btn_3 | player_dec | led_toggle | | btn_r | group_inc | volume_up |
 | btn_4 | group_inc | next_page | | | | |
 | btn_5 | group_dec | display_toggle | | | | |
 
@@ -152,7 +169,7 @@ OLED 直下のシミュレータで、各ボタンの **短押し（Press）** �
 | **向き（通常 / 180°）** | OLED の表示 orientation。**Band は装着時に上下逆になるため既定 180°（flipped）**、Duo は既定 通常 |
 | **保存（export）** | 現在の設定を `ui-config_<日時>.json` としてダウンロード |
 | **読込（import）** | `ui-config.json` を読み込み（該当モデルのスロットのみ更新） |
-| **初期化** | 現在モデルのページ + ボタン + LED + Volume + UI 設定を**工場出荷値**に戻す（確認あり・もう一方のモデルは触らない） |
+| **初期化** | 現在モデルのページ構成 + ボタン + LED + Volume + UI 設定を**工場出荷値**に戻す（確認あり。もう一方のモデルのページ構成は触らない） |
 | **書込（Deploy）** | 選択中デバイスへ UI 設定を書き込む（下記） |
 
 ---
@@ -161,9 +178,9 @@ OLED 直下のシミュレータで、各ボタンの **短押し（Press）** �
 
 コントロールバーの **書込** で、UI 設定（Display + LED + Volume + Hold）を選択中デバイスの `ui-config.json` に書き込みます。
 
-- **前提**: Helper 接続 + **Manage タブ / サイドバーでデバイスを選択済み**
+- **前提**: Helper 接続（USB だけのデバイスへの書込みを除く）+ コントロールバーのデバイス pill で対象デバイスを選択済み。Manage タブでの選択はタブを切り替えても引き継がれ、Wi-Fi で接続中の Hapbeat が 1 台だけなら自動で選ばれます
 - **対象**: Hapbeat 本体（`duo_wl` / `band_wl`）のみ。センサ / ブローカー等は自動的に除外
-- **経路**: LAN（TCP）経由の `write_ui_config`。**USB Serial での Display 書込みは未対応**（LAN 接続デバイスを選択すること）
+- **経路**: Wi-Fi（LAN）のデバイスには Helper 経由の `write_ui_config`。Wi-Fi に繋がっていない USB だけのデバイスは、ファームが USB 書込みに対応していれば USB シリアルで書き込みます（Manage タブでそのカードの「設定」を ON にしておく。このときは Helper 接続は不要）。対応していないファームは Wi-Fi 接続が必要です
 - 複数デバイス選択時は各デバイスへ順に書き込み、デバイスごとの進捗 / 成否を表示
 
 書き込むのは **編集中モデルのレイアウト 1 つ**（デバイスのファームは 1 モデル分のみ保持）です。
@@ -191,6 +208,10 @@ OLED 直下のシミュレータで、各ボタンの **短押し（Press）** �
 | 1 | Low | 暗所・夜間（~6%） |
 | 2 | Mid | 通常室内（50%） |
 | 3 | High | 明所・展示（100%） |
+
+### 装着位置の切り替え（Position cycle）
+
+ボタンに「Position cycle」を割り当てると、押すたびにここで決めた順に装着位置が切り替わります。今の位置が並びに無ければ先頭へ、最後の次は先頭へ戻ります。並びが空のときは何も起きません。「位置を追加」で足し、↑ / ↓ で並べ替え、「外す」で除きます。
 
 ### Hold タイミング
 
@@ -267,6 +288,7 @@ Band の音量ノブ（Var モード）などの挙動を設定します。
 | Hold: 変化色 / 明るさ | オレンジ `#FF8800`（255,136,0）/ raw 35（約 14%） |
 | Hold: OLED インジケータ | OFF |
 | Volume | 10 段階・昇順・固定値 5 |
+| Position cycle | 右手首 → 左手首 |
 | LED 全体の明るさ | 5（控えめ。顔の近くで使う想定） |
 | 向き | Duo = 通常 / Band = 180°（flipped） |
 

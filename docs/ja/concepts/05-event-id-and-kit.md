@@ -65,9 +65,9 @@ manifest は **`events` (Fire 用) と `stream_events` (Clip 用) の 2 つの b
 | フィールド | 必須 | 意味 |
 |---|---|---|
 | `schema_version` | ✓ | manifest スキーマのバージョン。現行 `"2.0.0"` |
-| `name` | ✓ | Kit 名。**on-disk のフォルダ名と同じ文字列を使う**。wire 上の `kit_id` payload と同値 ([DEC-028](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-028)) |
+| `name` | ✓ | Kit 名。**on-disk のフォルダ名と同じ文字列を使う**。wire 上の `kit_id` payload と同値 (DEC-028) |
 | `version` | ✓ | Kit のバージョン (semver 推奨) |
-| `target_device.firmware_version_min` | ✓ | 必要なファームウェアの最低バージョン |
+| `target_device.firmware_version_min` | ✓ | 対応するファームの major の下限（今の形式だけの Kit は `0.1.0`、1.x の機能を使う Kit は `1.0.0`。ファームは major だけを比べる） |
 | `target_device.board` | — | 想定基板識別子 (例: `duo_wl_v3` / `neck_wl_v2`)。ファームのメタ情報と食い違うと warning |
 | `events` | ✓ | **Fire (command)** イベントの辞書。device の event table を構成し、PLAY/STOP packet の `event_id` フィールドにこのキーが乗る |
 | `stream_events` | — | **Clip (stream)** イベントの辞書。SDK が UDP audio stream で送信。device は eventId を認識せず、SDK 内部の binding ラベルとしてのみ使う |
@@ -76,7 +76,7 @@ manifest は **`events` (Fire 用) と `stream_events` (Clip 用) の 2 つの b
 | `events[<id>].parameters.device_wiper` | — | MCP4018 wiper 値 (0..127)。authoring 時の強度を再現するための参照情報。`stream_events` 側は対象外 |
 | `<bucket>[<id>].parameters.loop` | — | ループ再生の有無 (default `false`) |
 
-> **schema 2.0.0 で `mode` フィールドは廃止**されました ([DEC-031](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-031))。entry がどちらの mode で再生されるかは **入っている bucket** で決まります。同じ Event ID を両 bucket に置けば BOTH モード。完全な schema は [kit-format spec](https://github.com/Hapbeat/hapbeat-contracts/blob/master/specs/kit-format.md) を参照。
+> **schema 2.0.0 で `mode` フィールドは廃止**されました (DEC-031)。entry がどちらの mode で再生されるかは **入っている bucket** で決まります。同じ Event ID を両 bucket に置けば BOTH モード。完全な schema は [kit-format spec](https://github.com/Hapbeat/hapbeat-contracts/blob/master/specs/kit-format.md) を参照。
 
 ## Event ID の命名規則
 
@@ -118,7 +118,7 @@ wire-protocol 上の `kit_id` field 自体は引き続き存在しますが、�
 ## デプロイの流れ
 
 1. Studio の Library で Kit を編集 (素材の強さ（clip_gain）の調整、Fire / Clip / BOTH 切替、clip 追加)
-2. Studio が `<kit-name>-manifest.json` と WAV をワーキングディレクトリに書き出し
+2. Studio が `<kit-name>-manifest.json` と WAV を作業フォルダに書き出し
 3. Helper 経由でデバイスの Kit パーティションに転送 (`events` 由来 = Fire 用 WAV のみ。manifest は wire 上で `manifest.json` に rename)
 4. `stream_events` 由来の WAV はデプロイ対象外 — 実行時に SDK が直接 UDP で送信
 

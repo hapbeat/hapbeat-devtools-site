@@ -88,7 +88,7 @@ Web Runtimeはhelper未接続でもsession relayとイベント受信をシミ�
 このエディタは **Hapbeat 実機と、対応する mod を入れたゲーム**が揃ってはじめて意味を持ちます。
 設定ファイル（`hapbeat_settings.json`）を持っていない状態で開いても、編集対象がないため何も表示されません。
 
-- 設定ファイルは <a href="https://github.com/hapbeat/hapbeat-modkit" target="_blank" rel="noopener noreferrer">hapbeat-modkit</a> の mod がゲームフォルダに作ります（Pistol Whip なら `UserData\hapbeat_settings.json`、Muck なら `BepInEx\config\hapbeat_settings.json`）。
+- 設定ファイルは、対応する Hapbeat の mod がゲームフォルダに作ります（Pistol Whip なら `UserData\hapbeat_settings.json`、Muck なら `BepInEx\config\hapbeat_settings.json`）。
 - ファイルはブラウザから直接読み書きします（アップロードされません）。File System Access API を使うため **Chrome / Edge のデスクトップ版**が必要です。
 - 発火のライブ表示は mod が `127.0.0.1` に立てる診断用の配信を購読します。**HTTPS のこのページからでも `127.0.0.1` には繋がる**ので、繋がらないときはゲーム側が待ち受けていないだけです。
 

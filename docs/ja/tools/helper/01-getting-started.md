@@ -28,7 +28,7 @@ hapbeat-helper                  ← この CLI
    Hapbeat デバイス (同一 LAN)
 ```
 
-> Studio 側で「Helper 接続中」（緑バッジ）が出ない場合は、Helper が起動していないかポート 7703 が塞がっています。
+> Studio 右上の「Helper」の丸が緑にならない場合は、Helper が起動していないかポート 7703 が塞がっています（マウスを載せると「hapbeat-helper v〜（クリックで管理）」と出ます。赤い丸のときは、押すとセットアップ方法が開きます）。
 
 :::tip[Python を入れたくない場合（Windows）]
 Helper を内蔵した Hapbeat Studio デスクトップアプリを利用できます。[ダウンロードページ](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest)から `HapbeatStudio-Setup-<ver>.exe` を実行してください。詳細は [](/docs/tools/studio/desktop-app/)。
@@ -51,7 +51,7 @@ pipx install hapbeat-helper
 hapbeat-helper install-service
 ```
 
-以上で完了です。Studio をリロードすると「Helper 接続中」（緑バッジ）に変わります。
+以上で完了です。Studio をリロードすると、右上の「Helper」の丸が緑に変わります。
 
 ---
 
@@ -127,11 +127,11 @@ hapbeat-helper install-service
 実行後すぐ以下のような出力が出ます（再ログイン不要）:
 
 ```
-hapbeat-helper auto-start installed.
-  shim: C:\Users\<you>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\HapbeatHelper.vbs
+hapbeat-helper auto-start installed (Task Scheduler).
+  task: HapbeatHelper
   exe:  C:\pipx\bin\hapbeat-helper.exe
   log:  C:\Users\<you>\AppData\Local\hapbeat-helper\hapbeat-helper.log
-  next logon: Helper starts automatically (hidden).
+  Helper is starting now. No need to log out and back in.
 ```
 
 | OS | 仕組み |
@@ -166,7 +166,7 @@ hapbeat-helper start
 正常起動すると以下のようなログが出ます:
 
 ```
-hapbeat-helper 0.1.1 starting on ws://localhost:7703
+hapbeat-helper 1.0.0 starting on ws://localhost:7703
 Press Ctrl+C to stop.
 20:48:09 INFO hapbeat_helper.udp_listener: UDP listener started on 0.0.0.0:7700
 20:48:09 INFO hapbeat_helper.mdns_scanner: mDNS browsing started for _hapbeat._udp.local.
@@ -179,7 +179,7 @@ Press Ctrl+C to stop.
 
 ## 動作確認
 
-ブラウザで <https://studio.hapbeat.com/> を開きます。Studio 上部の Helper 接続ステータスが **緑「Helper 接続中」** になれば接続成功です。
+ブラウザで <https://studio.hapbeat.com/> を開きます。Studio 右上の「Helper」の丸が **緑** になっていれば接続成功です（マウスを載せると「hapbeat-helper v〜（クリックで管理）」と出ます）。赤い丸のときは、押すとセットアップ方法が開きます。
 
 コマンドライン側の単体確認は以下のいずれかで行えます:
 
@@ -209,7 +209,7 @@ hapbeat-helper install-service
 hapbeat-helper start
 ```
 
-> **macOS の注意**: `hapbeat-helper stop` は `KeepAlive=true` のため SIGTERM 送信後に launchd が即 respawn する（実質「再起動」）。アップデート前に完全停止したい場合は `hapbeat-helper uninstall-service` → upgrade → `hapbeat-helper install-service` の順で行います。
+> **macOS の注意**: `hapbeat-helper stop` は `launchctl bootout` でジョブをアンロードするため、プロセスは即停止し、respawn もしません（plist は残るので次回ログイン時に自動起動します）。今すぐ再起動したい場合は `hapbeat-helper install-service` を実行してください。アップデート前は `hapbeat-helper stop` → `pipx upgrade hapbeat-helper` → `hapbeat-helper install-service` の順で行えます。
 
 > Studio の log drawer に `ERROR: unknown type: <message>` が出る場合、Helper が古い Studio との不整合です。上記の手順でアップデートしてください。
 
@@ -298,7 +298,7 @@ pipx uninstall hapbeat-helper
 
 | 症状 | 対処 |
 |---|---|
-| Studio に「Helper 接続中」が出ない | `hapbeat-helper install-service` で自動起動を設定するか、ターミナルで `hapbeat-helper start` を実行 / ポート 7703 が他プロセスに使われていないか (`lsof -i :7703` / Windows は `netstat -ano \| findstr :7703`) |
+| Studio 右上の「Helper」の丸が緑にならない | `hapbeat-helper install-service` で自動起動を設定するか、ターミナルで `hapbeat-helper start` を実行 / ポート 7703 が他プロセスに使われていないか (`lsof -i :7703` / Windows は `netstat -ano \| findstr :7703`) |
 | ブラウザから `ws://localhost:7703` に繋がらない (Firefox) | `about:config` → `network.websocket.allowInsecureFromHTTPS` を `true` に。Chrome / Edge は不要 |
 | デバイスがサイドバーに出てこない | Helper と Hapbeat が同一 Wi-Fi LAN か確認 / hotspot/AP モードによっては UDP broadcast / mDNS が遮断される |
 | ポート 7700 または 7703 が既に使われている | Helper が二重起動していないか確認。`hapbeat-helper service-status` で動作中なら `hapbeat-helper stop` してから再起動。それ以外のプロセスが占有している場合は macOS: `lsof -i :7703` / Windows: `netstat -ano \| findstr :7703` で PID を特定し、そのアプリを終了してください |

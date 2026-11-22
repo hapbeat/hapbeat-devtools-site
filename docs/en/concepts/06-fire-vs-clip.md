@@ -10,7 +10,7 @@ For each haptic Event in Hapbeat, you choose to send it as either **Fire** or **
 
 ## Two Delivery Methods
 
-In the manifest, the delivery method is determined by **which bucket the Event is in** ([DEC-031](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-031)).
+In the manifest, the delivery method is determined by **which bucket the Event is in** (DEC-031).
 
 | Common name | Manifest bucket | On the wire | Payload | Primary use |
 |---|---|---|---|---|

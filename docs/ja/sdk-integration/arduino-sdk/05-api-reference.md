@@ -1,7 +1,7 @@
 ---
 title: API リファレンス
 kind: reference
-description: Hapbeat.h の公開 API 一覧 — begin / play / playSine / beginSine / discover など。
+description: Hapbeat.h の公開 API 一覧 — begin / play / playSine / playSineSource / tick / discover など。
 sidebar:
   order: 5
   label: API reference
@@ -21,7 +21,7 @@ sidebar:
 
 | メソッド | 説明 |
 |---|---|
-| `void play(const char* eventId, float gain = 1.0f, const char* target = "")` | kit イベントを再生（`gain` 0..1）。`eventId` は `<kit 名>.<ファイル名>` |
+| `void play(const char* eventId, float gain = 1.0f, const char* target = "", float pan = 0.0f)` | kit イベントを再生。`eventId` は `<kit 名>.<ファイル名>`。PLAY に載るのは `clamp(gain, 0, 1)`（NaN・無限は 0）。`pan` は -1（左）〜 +1（右） |
 | `void stop(const char* eventId, const char* target = "")` | 指定イベントを停止 |
 | `void stopAll(const char* target = "")` | 全停止 |
 | `void ping()` | キープアライブ / RTT プローブ |
@@ -31,10 +31,17 @@ sidebar:
 | メソッド | 説明 |
 |---|---|
 | `void playSine(float freqHz, float intensity, uint32_t durationMs, const char* target = "")` | 一発の合成 sine（`durationMs` の間ブロック）。`intensity` 0..1 |
-| `void beginSine(float freqHz, float intensity, const char* target = "")` | 連続 sine を開始 |
-| `void pumpSine()` | デバイスのリングを満たし続ける（`loop()` から頻繁に呼ぶ） |
-| `void endSine()` | 連続 sine を停止 |
-| `bool sineActive()` | 連続 sine が再生中か |
+| `Playback playSineSource(float freqHz, float intensity, uint32_t durationMs = 0, const char* target = "", float pan = 0.0f, bool loop = false)` | 連続 sine を登録して move-only の `Playback` を返す（`durationMs` 0 = 止めるまで続く） |
+| `void tick()` | 登録した source を混ぜて送る（`loop()` から毎回呼ぶ） |
+
+`Playback` のメンバー:
+
+| メンバー | 説明 |
+|---|---|
+| `status()` / `deferredReason()` | 状態（`Deferred` / `Active` / `Stopped`）と、待機の理由 |
+| `gain()` / `pan()` / `loop()` | 現在の値 |
+| `setGain()` / `setPan()` / `setLoop()` | 再生中に変更 |
+| `stop()` | その 1 本だけ停止 |
 
 ## 検出 / アドレッシング
 
@@ -46,7 +53,11 @@ sidebar:
 | `IPAddress deviceIp()` | 最初の既知デバイス IP |
 | `void setDeviceIp(IPAddress ip)` | IP を直接指定（期限切れしない）。`0.0.0.0` で解除 |
 | `void setDeviceTimeout(uint32_t ms)` | 生存判定の窓（既定 15000） |
-| `void setBroadcastOnly(bool on)` | 常にブロードキャストで送る |
+| `void setBroadcastOnly(bool on)` | command を常にブロードキャストで送る（stream には効かない） |
+| `deviceIps(out, max)` | 既知デバイスの IP を取得 |
+| `streamClass(ip)` / `streamEndpoints(out, max)` | stream の世代（Gen 1 / Gen 2）と接続先の情報 |
+| `void reacquireStreamOwnership()` | 他のアプリに取られた stream の権利を取り戻す |
+| `void setWarningHandler(fn)` | 警告の通知先を設定 |
 
 `target`: `""`（全機）/ `"player_1/pos_neck"` / `"*/pos_neck"` / `"*/*/group_2"`。
 照合は**位置ベース**なので、`"group_2"` 単独は player スロットと比較され一致しません。

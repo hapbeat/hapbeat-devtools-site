@@ -30,6 +30,19 @@ pipx install hapbeat-python-sdk         # CLI / launchpad だけを隔離環境�
 > 自分のスクリプトから `import hapbeat` する場合は、venv の中で `pip install` を
 > 使ってください。
 
+## kit なしで試す
+
+kit も Studio も要らない最短手順です。同梱の WAV を PC から機器へ送ります。
+
+```python
+import hapbeat
+
+hb = hapbeat.connect(app_name="MyApp")
+hb.play_clip_file("hit_80hz.wav", gain=0.6)
+```
+
+WAV は PC から機器へストリームされるので、機器に kit を書き込まなくても振動します（サンプルは `examples/quickstart_clip.py`）。
+
 ## 最初のイベント
 
 ```python
@@ -49,7 +62,7 @@ hb.close()
   既定 1）で、後述の EventMap が持つ素材の強さ（kit の `clip_gain`）に掛かります。送る値は
   `clamp(clip_gain × gain, 0, 1)` です。
 
-`"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://devtools.hapbeat.com)
+`"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://studio.hapbeat.com/)
 で書き込み）に含まれる event id である必要があります。SDK は*指示*を送るだけで、
 波形はデバイス上の kit にあります（command モード。別経路の clip モードは
 [](/docs/sdk-integration/python-sdk/command-vs-clip/) を参照）。

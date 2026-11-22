@@ -65,7 +65,7 @@ The manifest has **two buckets: `events` (for Fire) and `stream_events` (for Cli
 | Field | Required | Meaning |
 |---|---|---|
 | `schema_version` | ✓ | Manifest schema version. Current value: `"2.0.0"` |
-| `name` | ✓ | Kit name. **Use the same string as the on-disk folder name.** Equal to the `kit_id` payload on the wire ([DEC-028](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-028)) |
+| `name` | ✓ | Kit name. **Use the same string as the on-disk folder name.** Equal to the `kit_id` payload on the wire (DEC-028) |
 | `version` | ✓ | Kit version (semver recommended) |
 | `target_device.firmware_version_min` | ✓ | Minimum required firmware version |
 | `target_device.board` | — | Expected board identifier (e.g., `duo_wl_v3` / `neck_wl_v2`). A mismatch with firmware metadata produces a warning |
@@ -76,7 +76,7 @@ The manifest has **two buckets: `events` (for Fire) and `stream_events` (for Cli
 | `events[<id>].parameters.device_wiper` | — | MCP4018 wiper value (0..127). Reference information for reproducing the authoring-time strength. Not applicable to the `stream_events` side |
 | `<bucket>[<id>].parameters.loop` | — | Whether to loop playback (default `false`) |
 
-> **The `mode` field was removed in schema 2.0.0** ([DEC-031](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-031)). Which mode an entry uses is determined by **which bucket it is in**. Placing the same Event ID in both buckets = BOTH mode. See the [kit-format spec](https://github.com/Hapbeat/hapbeat-contracts/blob/master/specs/kit-format.md) for the complete schema.
+> **The `mode` field was removed in schema 2.0.0** (DEC-031). Which mode an entry uses is determined by **which bucket it is in**. Placing the same Event ID in both buckets = BOTH mode. See the [kit-format spec](https://github.com/Hapbeat/hapbeat-contracts/blob/master/specs/kit-format.md) for the complete schema.
 
 ## Event ID Naming Conventions
 

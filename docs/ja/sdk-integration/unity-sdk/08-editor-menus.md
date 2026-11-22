@@ -80,7 +80,8 @@ Hapbeat/
 | Command Unicast | Play / Stop / StopAll を既知デバイスへ unicast で送る (既定 ON) → [](/docs/concepts/communication-model/) |
 | Enable Logging | Play / Stop / 接続 / エラーを Console に出す |
 | Verbose Log | PONG / キープアライブ / プロトコル詳細も出す (デバッグ用) |
-| Latency Compensation → Haptic Delay (ms) | Trigger / StateBehaviour 経由の発火に一律で足す遅延 (ms)。音声出力デバイスとの同期合わせ用。エントリごとの Delay Offset がさらに加算される |
+| Sound / Haptics Offset → Offset (ms) | この端末の音と触覚の時間差の補正（ms、+ = 触覚を遅らせる、− = アプリの音を遅らせる）。Play モード中のみ操作でき、端末ごとに保存される（HapbeatAvSync.OffsetMs）。エントリごとの Delay Offset がさらに加算される |
+| No Network | UDP ソケットを開かず、何も送らない。呼び出し・Trigger・ログ・Fired イベントは通常どおり動く（stream は Deferred のまま）。実機を鳴らさずにシーンを録画・確認するとき用。起動引数 -HapbeatNoNetwork でも 1 回だけ有効にできる |
 
 実機との Ping テストや、シーン外からの設定編集に使います。`Assets/Create/Hapbeat/Config` で生成した `HapbeatConfig` ScriptableObject の Inspector と内容は同じ。
 

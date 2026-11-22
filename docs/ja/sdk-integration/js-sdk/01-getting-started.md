@@ -86,7 +86,7 @@ await hb.close();
 - 終了時は必ず `await hb.close()`。アプリが離れたことをデバイスに伝え、再生中の
   ストリームをキャンセルします。
 
-`"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://devtools.hapbeat.com)
+`"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://studio.hapbeat.com/)
 で書き込み）に含まれる event id である必要があります。SDK は*指示*を送るだけで、
 波形はデバイス上の kit にあります（command モード。波形を SDK から送る clip モードは
 [](/docs/sdk-integration/js-sdk/command-vs-clip/) を参照）。
@@ -105,7 +105,7 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 
 バンドラーが browser ビルドを自動で選び、UDP 送信は helper が代わりに
 行います。helper が落ちたときに反応するには `onConnectionLost` を渡します。ブラウザ
-固有の制約（clip 再生は helper が知る全台に届く・`targetTimeUs` は無視）は
+固有の制約（`targetTimeUs` は無視され、常に即時再生）は
 [](/docs/sdk-integration/js-sdk/transports/) にまとめてあります。
 
 React でも同じです。`connect()` を 1 回だけ呼び（effect やモジュールの singleton で）、
@@ -124,6 +124,18 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 セットアップ（`react-native-udp` / `fast-text-encoding` の導入、metro.config.js の
 resolver、Android / iOS の権限）は
 [](/docs/sdk-integration/js-sdk/transports/) を参照してください。
+
+## kit なしで試す
+
+kit の書き込みは不要です。同梱の WAV を PC やスマホから機器へストリームします。
+
+```ts
+// Node
+await hb.playClipFile("hit_80hz.wav", { gain: 0.6 });
+
+// ブラウザ・React Native
+await hb.playClipUrl("./hit_80hz.wav", { gain: 0.6 });
+```
 
 ## デバイスを探す
 

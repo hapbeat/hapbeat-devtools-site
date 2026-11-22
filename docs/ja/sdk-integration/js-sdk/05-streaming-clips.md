@@ -16,9 +16,10 @@ clip ストリームの WAV 要件・ペーシング・事前 decode と、即�
 
 ## WAV 要件
 
-clip モードの WAV は **16 kHz / モノ / PCM16** です。SDK は WAV ヘッダを
-`parseWav()` で解析して PCM16 バイト列を取り出すだけで、**リサンプルしません**。
-16 kHz 以外を読み込ませると警告が出て、デバイス上ではピッチがずれます。
+clip モードの WAV は PCM16（非圧縮）のモノ／ステレオです。SDK は WAV ヘッダを
+`parseWav()` で解析して PCM16 バイト列を取り出し、16 kHz 以外は SDK が 16 kHz ステレオに
+resample してから送ります。素材を 16 kHz にそろえておくと補間の劣化がありません。
+`parseWav()` は 16 kHz 以外で次の警告を出します。
 
 ```text
 [hapbeat] clip "rumble.wav" is 44100Hz; device expects 16000Hz (pitch will be off)
@@ -77,27 +78,40 @@ hb.play("ambient.rumble"); // 初回から遅延なし
 hb.streamPcm(pcm, { channels: 2, sampleRate: 16000, gain: 0.6 });
 ```
 
-`channels: 2` にすると L/R を別々に運べます。`play()` の wire には **pan が無い**ため、
-「右から来た」「左から来た」のような **方向 cue は PCM の L/R に直接書き込む**のが
-唯一の方法です。`sampleRate` 既定は `16000`、`channels` 既定は `1` です。
+`channels: 2` にすると L/R を別々に運べます。「右から来た」「左から来た」のような
+方向 cue は、`play(id, { pan })` でも付けられます。合成 PCM では `channels: 2` の L/R でも
+表現できます。`sampleRate` 既定は `16000`、`channels` 既定は `1` です。
 
-## 1 セッション = 1 ストリーム
+## 複数 source のミックス
 
-ストリームはセッション単位で **同時に 1 本だけ**です。新しい clip の `play()`・
-`streamPcm()`・`openStream()` のいずれかを始めると、進行中のストリームは
-キャンセルされて前のものは止まります。複数音源を重ねたい場合のミキシングは SDK では
-行わない（アプリ側の責務）ことに注意してください。
+複数の clip の `play()`・`streamPcm()`・`openStream()` を同時に流せます。同じ機器へ
+向かう source は 16 kHz ステレオに混ぜた 1 本の session で送り、機器が違えば別の
+session で送ります。`stop()` はその 1 本だけを止めます。
 
 ## gain は 1 回だけ適用
 
 clip / `streamPcm()` の `gain`（アプリの倍率）は、素材の強さ（clip の `clip_gain`、
 `streamPcm()` では 1）と掛けて `clamp(clip_gain × gain, 0, 1)` にし、SDK が
-**source の PCM に 1 回**掛けてから送ります（`STREAM_BEGIN` の `gain` は 1.0）。再生中に gain を動的に
-変えることはできません（mid-clip の gain/pan tween は未実装）。
+**source の PCM に 1 回**掛けてから送ります（`STREAM_BEGIN` の `gain` は 1.0）。`StreamPlayback` の
+`gain` / `pan` / `loop` は再生中に書き換えられます。
 
 再生しながら強度や方向を**連続的に変調**したい場合は、ペーシングを行わず自分で
 チャンクを書き込む永続ストリーム（`openStream()`）を使います。詳しくは
 [](/docs/sdk-integration/js-sdk/streaming-live/) を参照。
+
+## 再生ハンドル（StreamPlayback）
+
+clip の再生や `streamPcm()` は、source ごとの `StreamPlayback` を返します。
+
+| 項目 | 内容 |
+|---|---|
+| `status` | `Deferred`（待機）/ `Active`（送出中）/ `Stopped`（停止） |
+| `deferredReason` | 待機の理由。`NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded` |
+| `lostReason` | 止められた理由。機器が `STOP_ALL` した、別アプリが取った、など |
+| `gain` / `pan` / `loop` | 再生中に変更できる |
+| `stop()` | その 1 本だけ停止 |
+
+`connect({ onStreamLost })` で、機器が `STOP_ALL` した・別アプリが取った、といった通知を受け取れます。他のアプリに取られた後は `hb.reacquireStreamOwnership()`（Node / React Native）で取り戻せます。接続先は `hb.devices()` / `hb.streamEndpoints()` で確認でき、変化は `onStreamEndpointChanged` で受け取れます。
 
 ## 次に読む
 

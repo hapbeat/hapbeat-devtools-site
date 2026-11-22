@@ -35,8 +35,8 @@ Kit タブは 2 ペイン構成です。
 
 | ボタン | モード | 配置 |
 |---|---|---|
-| `⊥` | side | Library 左・Kit Editor 右（左右分割） |
-| `─` | stacked | Library 上・Kit Editor 下（上下分割、境界をドラッグでリサイズ可） |
+| `┃` | side | Library 左・Kit Editor 右（左右分割） |
+| `━` | stacked | Library 上・Kit Editor 下（上下分割、境界をドラッグでリサイズ可） |
 
 選択したビューモードは保存され、次回も復元されます。
 
@@ -52,7 +52,7 @@ Kit タブは 2 ペイン構成です。
 
 | コントロール | 役割 |
 |---|---|
-| **view mode**（`⊥` / `─`） | Library を左 / 上どちらに置くか |
+| **view mode**（`┃` / `━`） | Library を左 / 上どちらに置くか |
 | **`i`（info toggle）** | クリップ詳細（長さ・チャンネル・サンプルレート・サイズ・Note）の表示 ON/OFF |
 | **`?`（操作説明）** | マウス / キーボード操作のチートシートをポップオーバー表示。詳細は [ショートカット一覧](/docs/tools/studio/shortcuts/) |
 | **DevicePill** | 接続中デバイスの状態を表示 |
@@ -113,7 +113,7 @@ Library 側の Amp（`libraryClipGain`）を一括で保存 / 読込します。
 
 `i`（info toggle）が ON のときは、カード下部に **長さ / チャンネル（Mono/Stereo）/ サンプルレート / ファイルサイズ / Note** が表示されます。
 
-**ドラッグ＆ドロップ**: クリップを Kit Editor パネルへドラッグして追加できます。
+**ファイルのドロップ**: WAV などの音声ファイルを Clips パネルへドラッグ＆ドロップして取り込めます（+ Import と同じ）。Kit に追加するときは「+ Kit」ボタンか Enter キーを使います（クリップをドラッグして Kit へ落とす操作はできません）。
 
 ### Library の Edit モーダル
 
@@ -130,10 +130,10 @@ Library 側の Amp（`libraryClipGain`）を一括で保存 / 読込します。
 
 ## Kit Editor パネル
 
-![Kit Editor 上部。① Kit 作成 / ② 容量ゲージ（青 = 重要な表示情報）](@assets/studio/kit-detail-kitmeta.png)
+![Kit Editor 上部。① Kit 作成 / ② 容量ゲージ](@assets/studio/kit-detail-kitmeta.png)
 
 1. **Kit 作成** — Kit 名を入力して Create（Name / Version / Target Device もこの領域で編集）
-2. **容量ゲージ**（青）— FIRE クリップが使う flash 容量（表示専用だが重要）
+2. **容量ゲージ** — デバイスのクリップ保存領域の使用量・Kit の推定サイズ・空き容量
 
 選択中の Kit に含まれる Event の一覧です。
 
@@ -149,6 +149,8 @@ Kit のビルド成果物（`manifest.json` + `install-clips/` + `stream-clips/`
 
 各 Kit 行は `[▸/▼] [Kit 名] [N events] [×]` で、クリックで開閉します。アクティブ Kit を開くと詳細が展開されます。
 
+Kit 行の `×` は Kit のアーカイブです（確認なし）。最新の内容を保存してから、Kit フォルダを `_archive/<Kit 名>/` へ移し、一覧から外します（ファイルは消えません）。
+
 **Kit メタ**
 
 - **Name**（インライン編集、`^[a-z][a-z0-9-]*$`。無効時は赤字でエラー表示）
@@ -159,10 +161,12 @@ Kit のビルド成果物（`manifest.json` + `install-clips/` + `stream-clips/`
 | フィールド | 内容 |
 |---|---|
 | **Board** | 対象基板（例 `duo_wl_v3`） |
-| **FW min** | 必要ファーム最低バージョン（`firmware_version_min`） |
-| **Volume level / Wiper (0-127) / Volume steps** | 基準ボリューム。`⟳ デバイスから取り込む` で接続中デバイスの現在値を反映 |
+| **FW min** | 必要ファーム最低バージョン（`firmware_version_min`）。入力後、主バージョンだけに丸められます（0.5.3 → 0.1.0、1.2.0 → 1.0.0） |
+| **Volume level / Wiper (0-127) / Volume steps** | 基準ボリューム。デバイスが接続されると、接続中デバイスの値が自動で入ります。`⟳ デバイスから取り込む` で手動でも反映できます |
 
-**Capacity ゲージ** — `install-clips/`（FIRE モード）が消費するデバイス flash 容量を可視化します。Kit が空き容量を超えると赤く警告します（超過してもデプロイ自体は可能）。デバイス未接続時は推定値表示です。
+**Capacity ゲージ** — デバイスのクリップ保存領域について「使用 / 全体」「Kit（推定）」「空き」を表示します。Kit の推定サイズは、FIRE モードのクリップを 16 kHz に変換し、IMA ADPCM で保存したときの大きさです（mono も stereo として数えます。同じ音声は 1 回だけ数え、CLIP モードの音声は含みません）。デバイスが複数のときは、空きが最も少ない 1 台を表示します。↻ で空き容量を取り直せます。デバイスから空き容量が取れないときは「空き容量は不明」と出し、ボードが分かれば、そのボードの保存領域の大きさを推定値として示します（使用中の分は含みません）。
+
+Kit が空き容量に入らないと赤く警告し、Deploy ボタンは押せなくなります（ボタン横のステータスに「Deploy できません: …」と理由が出ます）。Save Folder は容量に関係なく使えます。
 
 ### Events ヘッダーと一括操作
 
@@ -174,7 +178,7 @@ Kit のビルド成果物（`manifest.json` + `install-clips/` + `stream-clips/`
 4. **モード選択レール** — FIRE / CLIP / BOTH（Event ごと）
 
 - **Events（N）** と Kit 容量を表示（容量は FIRE モードのクリップのみが対象）
-- **Sort セレクト**: Library の 6 通りに加えて `追加順` / `追加順 (逆)`（挿入順）。選択は `hapbeat-studio-kit-sort` に永続化
+- **Sort セレクト**: 名前 / 長さ / 追加順（各昇順・降順）で並び替えます（「更新日時」も選べますが、Event には日付が無いため並びは変わりません）。選択は `hapbeat-studio-kit-sort` に永続化
 - **モード説明**（`?`）: 各再生モードのデバイス側挙動を比較するモーダルを開く（正確な仕様は [Mode を切り替える](/docs/tools/studio/modes/)）
 - **一括変更…** セレクト: Kit 内全 Event を `> FIRE` / `♪ CLIP` / `>♪ BOTH` のいずれかに一括切替
 
@@ -225,7 +229,7 @@ Kit 詳細の下部に 2 つのボタンが並びます（手順は [Kit を作�
 - ボタン横の **ステータス**が、フォルダ未指定 / Kit 名無効 / 保存中 / 保存済み / デバイス準備状況（`Helper offline` / `デバイスが見つかりません` / `N device(s) ready`）を示します
 - 複数デバイス選択時は各デバイスへ順に配信し、デバイスごとの進捗 / 成否が表示されます
 
-デプロイ前チェック: Kit フォルダ指定・全 Event が空でない Event ID を持つ・Event ID が contracts 形式（`category.name`、`[a-z0-9_-]`）に合致、を満たさないとブロックされます。
+デプロイ前チェック: 作業フォルダまたは Kit フォルダが選ばれている・Kit 名が有効・全 Event が空でない Event ID を持つ・Event ID が contracts 形式（`category.name`、`[a-z0-9_-]`）に合う・Kit 内で Event ID が重複していない、の 5 つです。1 つでも満たさないと止まります。Deploy はさらに、送り先のデバイスすべてが、この Kit の形式と音声形式に対応しているかを確かめます。対応しないデバイスが 1 台でもあると全体を止め、ファームウェアの更新、または Studio の再読み込みを案内します。
 
 ---
 
@@ -237,6 +241,8 @@ Kit 詳細の下部に 2 つのボタンが並びます（手順は [Kit を作�
 | クリップ音声・エンコード済み WAV キャッシュ | ブラウザ **IndexedDB** |
 | クリップ / Kit メタ・Amp プリセット | 作業フォルダ内の JSON（`clips-meta.json` / `kits-meta.json` / `amp-presets.json`） |
 | view mode・sort・info toggle 等の UI 状態 | `localStorage` |
+
+注意: 1.0 より前に作った Kit で、素材の強さが旧名の `intensity` のまま残っているものは、Studio 1.0 では読み込まれず、Save Folder でも上書きされません（強さが 1 に化けるのを防ぐため）。このときはフォルダの状態表示に、対象のファイルと Event が出ます。デバイスに入っている 1.0 より前の Kit は、Manage タブの Kit 一覧で強さが「amp ?」と表示されます。ファームウェアを 1.0 以降にし、Kit を Deploy し直すと表示されます。
 
 ディスクの変更は自動検出されません（**Refresh** ボタン、またはウィンドウ復帰で再スキャン）。Kit メタは編集ごとに自動保存されますが、**Kit フォルダ内の WAV / manifest は Save Folder / Deploy を押すまで書き換わりません**。Kit / manifest の構造は [](/docs/concepts/event-id-and-kit/) を参照。
 

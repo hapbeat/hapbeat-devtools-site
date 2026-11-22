@@ -69,7 +69,7 @@ hb = hapbeat.connect(app_name="MyApp", kit="kits/my-kit")   # target は play(id
 
 ## オーサリングのフロー
 
-1. [Hapbeat Studio](https://devtools.hapbeat.com) で kit を編集（クリップ・素材の強さ（clip_gain）・command/clip）。
+1. [Hapbeat Studio](https://studio.hapbeat.com/) で kit を編集（クリップ・素材の強さ（clip_gain）・command/clip）。
 2. kit フォルダをプロジェクトの `kits/` に置く。
 3. `haptics.json` に各イベントの **target**（と必要なら gain）を書く。
 4. コードは `play("event.id")` を呼ぶだけ。

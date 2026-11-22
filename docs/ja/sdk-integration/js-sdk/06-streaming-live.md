@@ -17,8 +17,7 @@ clip / `streamPcm` が「短い波形を投げて終わり」なのに対し、`
 ## なぜ openStream が要るのか
 
 discrete な clip や `streamPcm` を毎フレーム呼ぶと、その都度
-`STREAM_BEGIN…DATA…END` のセッションが立っては畳まれます（1 セッション = 1
-ストリーム）。この **per-chunk teardown** がデバイス側リングバッファの再バッファ
+`STREAM_BEGIN…DATA…END` のセッションが立っては畳まれます。この **per-chunk teardown** がデバイス側リングバッファの再バッファ
 を招き、チャンク境界で「ガタガタ」した途切れになります。
 
 `openStream` は `STREAM_BEGIN` を **一度だけ**送り、以降は `write()` で
@@ -39,25 +38,27 @@ live.close();
 ```ts
 openStream(opts?: {
   sampleRate?: number;  // 既定 16000
-  channels?: number;    // 1 = mono / 2 = stereo（L/R で方向を出す。PLAY に pan は無い）
+  channels?: number;    // 1 = mono / 2 = stereo（L/R で方向を出す）
   gain?: number;        // アプリの倍率（0 以上、既定 1.0）。PCM に clamp(gain, 0, 1) を掛ける
-  target?: string;      // device-addressing。"" = ブロードキャスト
+  pan?: number;         // -1（左）〜 +1（右）、既定 0
+  target?: string;      // device-addressing。"" = 見つかっている全機器（機器ごとに unicast。stream はブロードキャストしない）
 }): LiveStreamHandle
 ```
 
-返り値の `LiveStreamHandle`:
+返り値の `LiveStreamHandle` は `StreamPlayback`（`gain` / `pan` / `loop` / `status` / `stop()`）を継ぎます。
 
 ```ts
-interface LiveStreamHandle {
-  write(pcm: Uint8Array): void; // フレーム境界に揃えた PCM16 チャンクを送る。close 後は no-op
-  close(): void;                // STREAM_END を送る。冪等
-  readonly closed: boolean;     // close 済みかどうか
+interface LiveStreamHandle extends StreamPlayback {
+  write(pcm: Uint8Array): boolean; // フレーム境界に揃えた PCM16 チャンクを送る。close 後は no-op
+  close(): void;                   // STREAM_END を送る。冪等
+  readonly closed: boolean;        // close 済みかどうか
 }
 ```
 
-- `write(pcm)` の `pcm` は **PCM16**（`channels: 2` ならインターリーブ L/R）。SDK は
-  リサンプルしないので、`sampleRate` に合わせた波形を渡してください（触覚は 16 kHz）。
-- `write` / `close` は **fire-and-forget**（返り値 `void`）。await は不要です。
+- `write(pcm)` の `pcm` は **PCM16**（`channels: 2` ならインターリーブ L/R）。16 kHz 以外は
+  SDK が resample します（触覚は 16 kHz なので、素材は 16 kHz にそろえておくと劣化がありません）。
+- `write()` は boolean を返します。false は、機器が未解決か、約 256 ms のキューが満杯で、その入力は
+  捨てられたことを表します。`close` は fire-and-forget で、await は不要です。
 
 ## ペーシングは呼び出し側の責任
 
@@ -76,18 +77,9 @@ interface LiveStreamHandle {
 `write()`」が理想です。チャンク長をフレーム周期に合わせ、`sin` の位相をチャンク間で
 持ち越せば、境界クリックの無い連続トーンになります。
 
-## 1 セッション = 1 ストリーム
+## 他の source との混合
 
-ストリームセッションは常に **1 本だけ**です。次のいずれかが起きると、開いている
-ライブストリームは**終了**します。
-
-- clip モードの `play(streamEventId)` を呼んだ
-- `streamPcm(...)` を呼んだ
-- 新しい `openStream(...)` を呼んだ
-
-つまり、discrete な fire（足音 clip など）が割り込むとライブストリームは畳まれます。
-連続モードを維持したいなら、割り込み後に `handle.closed` を見て、必要なら開き直して
-ください（下の例の「(re)open」がそれです）。
+他の clip・`streamPcm`・別の `openStream` と同じ機器に向かう場合は、SDK が混ぜて送ります。ライブ source は `close()` か `stop()` で止めた分だけが終わります。
 
 ## ワーク例：ゲームループで方向トーンを連続提示
 
@@ -111,7 +103,7 @@ function updateContinuousHaptic() {
   // 方位 → L/R バランス、距離 → 振幅（closer = stronger）
   const { panL, panR, amp } = directionAndDistance(threat);
 
-  // discrete な発砲/足音に割り込まれて閉じていたら開き直す
+  // まだ開いていなければ（または閉じていたら）開く
   if (!contStream || contStream.closed) {
     contStream = hb.openStream({ channels: 2, sampleRate: 16000, gain: 1 });
     phase = 0;
@@ -137,17 +129,15 @@ contStream?.close();
 | | clip（`play(streamEventId)`） | `streamPcm(pcm, opts)` | `openStream(opts) → handle` |
 |---|---|---|---|
 | 用途 | kit の WAV をストリーム再生 | 一発の合成 PCM を投げる | 連続変調（毎フレーム書く） |
-| 波形 | kit の WAV（16kHz mono PCM16） | 任意の PCM16 バッファ | 任意の PCM16 チャンク列 |
+| 波形 | kit の WAV（PCM16 のモノ／ステレオ） | 任意の PCM16 バッファ | 任意の PCM16 チャンク列 |
 | 送出 | `STREAM_BEGIN…DATA…END`（1 回） | `STREAM_BEGIN…DATA…END`（1 回） | `STREAM_BEGIN` 1 回 → `write()` 多数 → `close()` |
 | ペーシング | SDK が行う | SDK が行う | **呼び出し側が行う**（~リアルタイム） |
 | underrun リスク | 低い | 低い | 供給が遅いと **あり**（リング ≈256ms） |
-| stereo（方向） | mono のみ | `channels: 2` で L/R | `channels: 2` で L/R |
+| stereo（方向） | `pan`（WAV がステレオならその L/R） | `channels: 2` で L/R | `channels: 2` で L/R |
 | 典型 | 既定の触覚クリップを鳴らす | 一発の方向キュー | ゲームの「レーダー」連続触覚 |
 
 迷ったら：単発なら `streamPcm`、毎フレーム値が変わるなら `openStream`、kit に
-仕込んだ波形を鳴らすだけなら clip（`play`）です。連続モードの波形は短い discrete
-キュー（足音など）に割り込まれて畳まれる点（1 セッション = 1 ストリーム）に注意して
-ください。
+仕込んだ波形を鳴らすだけなら clip（`play`）です。
 
 ## 関連ページ
 

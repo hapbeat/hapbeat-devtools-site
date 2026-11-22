@@ -5,7 +5,7 @@ sidebar:
   order: 300
 ---
 
-`hapbeat-helper` コマンドの一覧と用例。バージョン 0.1.1 時点。
+`hapbeat-helper` コマンドの一覧と用例。バージョン 1.0.0 時点。
 
 すべてのコマンドは `hapbeat-helper <subcommand> [options]` の形式。
 オプションなしで実行すると help が表示される。
@@ -15,7 +15,7 @@ sidebar:
 | コマンド | 用途 |
 |---|---|
 | [`start`](#start) | フォアグラウンド起動（ログがそのまま流れる） |
-| [`stop`](#stop) | 起動中の helper を停止（macOS は再起動相当、下記参照） |
+| [`stop`](#stop) | 起動中の helper を停止 |
 | [`status`](#status) | 7703 ポートで応答するか確認 |
 | [`version`](#version) | バージョン表示 |
 | [`logs`](#logs) | 自動起動 helper のログファイルを表示・追跡 |
@@ -23,8 +23,13 @@ sidebar:
 | [`uninstall-service`](#uninstall-service) | 自動起動を解除 |
 | [`service-status`](#service-status) | 自動起動の登録状態を確認 |
 | [`config show`](#config-show) | 設定ファイルのパス・内容を表示 |
+| [`ota`](#ota) | デバイスへファームウェアを OTA 書き込み |
+| [`mcp`](#mcp) | AI エージェント向け MCP サーバーを起動 |
+| [`materials`](#materials--scene--cues) | 素材の出典・ライセンス台帳 |
+| [`scene` / `cues`](#materials--scene--cues) | ゲームの記録・cue 表の検証と生成 |
 
 `--verbose` / `-v` はトップレベル・`start` 両方で使える（DEBUG ログ）。
+`start` / `version` は `--no-update-check`（環境変数 `HAPBEAT_NO_UPDATE_CHECK=1` と同じ）で、新しい版の確認を無効にできる。
 
 ---
 
@@ -38,11 +43,12 @@ helper をフォアグラウンドで起動。ログはそのターミナルに�
 hapbeat-helper start
 hapbeat-helper start --port 7703    # ポート指定（既定 7703）
 hapbeat-helper start --verbose      # DEBUG ログ
+hapbeat-helper start --no-update-check   # 新しい版の確認をしない
 ```
 
 出力例:
 ```
-hapbeat-helper 0.1.1 starting on ws://localhost:7703
+hapbeat-helper 1.0.0 starting on ws://localhost:7703
 Press Ctrl+C to stop.
 20:48:09 INFO hapbeat_helper.udp_listener: UDP listener started on 0.0.0.0:7700
 20:48:09 INFO hapbeat_helper.mdns_scanner: mDNS browsing started for _hapbeat._udp.local.
@@ -95,8 +101,10 @@ hapbeat-helper: not running (no listener on 7703)
 
 ```powershell
 hapbeat-helper version
-# → hapbeat-helper 0.1.1
+# → hapbeat-helper 1.0.0
 ```
+
+新しい版があるときは、続けて 1 行で知らせます。`--no-update-check`（または環境変数 `HAPBEAT_NO_UPDATE_CHECK=1`）で無効にできます。
 
 ---
 
@@ -135,11 +143,11 @@ hapbeat-helper install-service
 
 実行後の出力例（Windows）:
 ```
-hapbeat-helper auto-start installed.
-  shim: C:\Users\<you>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\HapbeatHelper.vbs
+hapbeat-helper auto-start installed (Task Scheduler).
+  task: HapbeatHelper
   exe:  C:\pipx\bin\hapbeat-helper.exe
   log:  C:\Users\<you>\AppData\Local\hapbeat-helper\hapbeat-helper.log
-  next logon: Helper starts automatically (hidden).
+  Helper is starting now. No need to log out and back in.
 ```
 
 > ⚠️ `pipx uninstall hapbeat-helper` する **前に必ず** `uninstall-service` を実行してください。エントリだけ残ると次回ログイン時にコマンド未検出エラーが出ます。
@@ -189,6 +197,49 @@ hapbeat-helper config show
 
 ---
 
+### `ota`
+
+デバイスへファームウェアを OTA 書き込みします。宛先は IP またはデバイス名、bin は app-only の `.bin`（`firmware_app_ota.bin`）です。
+
+```powershell
+hapbeat-helper ota <IP またはデバイス名> <firmware_app_ota.bin>
+```
+
+| 終了コード | 意味 |
+|---|---|
+| 0 | 成功 |
+| 1 | OTA 失敗 |
+| 2 | 引数・宛先の誤り |
+
+> デバイス名で指定する場合は、名前の解決に daemon（Helper）が動いている必要があります。
+
+---
+
+### `mcp`
+
+AI エージェント向けの MCP サーバーを起動します。`pipx install "hapbeat-helper[mcp]"` で入れた場合だけ使えます。
+
+```powershell
+hapbeat-helper mcp
+claude mcp add hapbeat -s user -- hapbeat-helper mcp   # Claude Code への登録例
+```
+
+---
+
+### `materials` / `scene` / `cues`
+
+ゲーム・アプリ側の制作を支えるコマンド群です。
+
+| コマンド | 用途 |
+|---|---|
+| `materials` | 素材の出典・ライセンス台帳（`ingest` / `derive` / `list` / `show` / `set-license` / `credits` / `where`） |
+| `scene` | ゲームの記録の生成・検証（`build` / `session` / `check` / `guide` / `template`） |
+| `cues` | cue 表の検証と生成（`validate` / `scan` / `init`） |
+
+詳細な引数は、各コマンドの `--help` と [hapbeat-helper の README](https://github.com/hapbeat/hapbeat-helper) を参照してください。
+
+---
+
 ## よく使う組み合わせ
 
 ### A. 初回セットアップ（自動起動 + 確認）
@@ -203,14 +254,14 @@ hapbeat-helper status              # → reachable
 ### B. アップデート
 
 ```powershell
-hapbeat-helper stop                # 走っていれば止める（macOS は実質再起動なので次の手順で上書き）
+hapbeat-helper stop                # 走っていれば止める
 pipx upgrade hapbeat-helper        # または: pipx install --force hapbeat-helper
 hapbeat-helper version             # 上がっているか確認
 hapbeat-helper install-service     # 自動起動を使っている場合: 新バージョンで即起動
 # または: hapbeat-helper start    # フォアグラウンドで起動して確認したい場合
 ```
 
-> **macOS**: `stop` が再起動相当のため、アップデート前に完全停止したい場合は `uninstall-service` → upgrade → `install-service` の順で行います。
+> **macOS**: `stop` は bootout でジョブをアンロードして即停止します。plist は残るので、止めたまま使うなら `uninstall-service` で自動起動を解除してください。
 
 ### C. OTA / 通信トラブル時のデバッグ
 
@@ -253,7 +304,7 @@ pipx uninstall hapbeat-helper
 | `start` が起動直後に終わる | `status` で 7703 が他プロセスに使われていないか / 自動起動 helper がすでに動いていないか |
 | `status` が unreachable | `service-status` で running か / Windows なら `netstat -ano \| findstr :7703` で listening を確認 |
 | `logs` が "log file does not exist" | 自動起動が起動していない（`service-status` 確認）/ Windows でフォアグラウンド `start` した後の出力は `logs` には残らない（標準出力だけ） |
-| Studio に「Helper 接続中」が出ない | helper が動いていない or ポート 7703 を Firewall がブロック |
-| macOS で `stop` しても Helper が止まらない | `KeepAlive=true` のため意図した動作（再起動相当）。完全停止は `uninstall-service` を使う |
+| Studio 右上の「Helper」の丸が緑にならない | helper が動いていない or ポート 7703 を Firewall がブロック |
+| macOS で `stop` した後に Helper が戻らない | 自動起動の登録は残っているので、次回ログイン時に起動する。今すぐなら `install-service` |
 
 詳細は [Getting Started](./getting-started.md) も参照。

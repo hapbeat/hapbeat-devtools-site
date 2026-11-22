@@ -49,7 +49,7 @@ Each term used throughout the documentation is defined in one to two lines. For 
 : A configuration where the same Event ID is placed in both the `events` and `stream_events` buckets. Allows firing as either Fire or Clip as needed. Set with the `▶♪ BOTH` radio button in Studio's EventMap UI.
 
 **bucket (manifest)**
-: The Event storage category in the manifest introduced in schema 2.0.0 ([DEC-031](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-031)). Two types: `events` (for Fire / device-baked) and `stream_events` (for Clip / host streaming). **Which bucket an Event is in determines its delivery method** (the legacy `mode` field has been removed).
+: The Event storage category in the manifest introduced in schema 2.0.0 (DEC-031). Two types: `events` (for Fire / device-baked) and `stream_events` (for Clip / host streaming). **Which bucket an Event is in determines its delivery method** (the legacy `mode` field has been removed).
 
 ## Tools
 

@@ -33,7 +33,7 @@ Kit 名は **フォルダ名 + manifest.name + Event ID の prefix の 3 か所*
 
 ## 3. クリップを追加
 
-Library から **`+ Kit` ボタン** か **ドラッグ＆ドロップ**、または **Enter** で選択中のクリップをアクティブ Kit に追加します。
+Library のクリップカードの **`+ Kit` ボタン**、または選択して **Enter** で、アクティブ Kit に追加します（Library 上のクリップをドラッグして Kit に落とす操作はできません）。追加した Event の Amp は、その時点の Library の Amp の値で始まります。
 
 追加された Kit Event は Library のクリップとは **独立した copy** です (audio bytes も含めて Kit 側にスナップショット)。Library で後からクリップを rename / archive しても、Kit 内のイベントには影響しません。
 
@@ -43,7 +43,7 @@ Library から **`+ Kit` ボタン** か **ドラッグ＆ドロップ**、ま�
 |---|---|
 | **clip_gain** (Amp スライダー) | 素材の強さ (0.0〜1.0)。manifest の `parameters.clip_gain` に記録され、SDK がアプリの倍率（`app_gain`）と掛ける ([](/docs/concepts/gain-architecture/)) |
 | **Mode** | `> FIRE` / `♪ CLIP` / `>♪ BOTH` の 3-button radio。詳細: [Mode を切り替える](/docs/tools/studio/modes/) |
-| **Edit** | モーダルで Note / Event ID を確認・編集 |
+| **Edit** | モーダルで Name / Note を編集し、Event ID（Kit 名と Name から自動で決まる・読み取り専用）を確認 |
 | **Swap** | クリップ名 ↔ Note を入れ替え (素材ファイル名を一時退避してリネームしたいときに便利) |
 | **×** | Kit から削除 (元の Library クリップは消えない) |
 
@@ -57,6 +57,8 @@ Kit パネル下部にボタンが 2 つ並びます。
 |---|---|---|
 | **Save Folder** | `manifest.json` + WAV を Kit フォルダに書き出す。デバイスには送らない | Library / Kit Folder のみ |
 | **Deploy** | Save Folder と同じビルドを行い、その zip を Helper 経由でデバイスに転送 | + Helper + デバイス |
+
+Deploy が押せないときは、ボタン横のステータスに理由が出ます（フォルダ未選択、Kit 名が無効、Helper 未接続、デバイスが見つかりません、容量超過など）。Kit に Event が 1 つも無いときは、Save Folder も Deploy も押せません。デプロイ先は、選択中（未選択ならすべて）のオンラインの再生デバイスだけで、センサやブローカーには送られません。デプロイ中は Kit の編集がロックされます。
 
 **動作の仕組み**:
 

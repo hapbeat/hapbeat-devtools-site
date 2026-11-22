@@ -42,7 +42,7 @@ An **address without `group_{M}` is received by all groups**. You can omit it wh
 | **Player number** | Groups multiple devices belonging to the same "player." If one person wears both a neck-worn and waist device, both get the same player number. | 1..99 |
 | **Group ID** | Separates players from one another. Prevents interference between different groups (different booths, different teams) on the same Wi-Fi network. | 1..99 |
 
-To align with the OLED display (`Gr:01..99` / `P:01..99`), both Player and Group are fixed at **1..99** ([DEC-030](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-030)). Internally, `uint8_t` can hold up to 255, so the range can be expanded in the future if needed.
+To align with the OLED display (`Gr:01..99` / `P:01..99`), both Player and Group are fixed at **1..99** (DEC-030). Internally, `uint8_t` can hold up to 255, so the range can be expanded in the future if needed.
 
 ## Why Device-Side Filtering?
 
@@ -68,7 +68,7 @@ A simple mental model: **use Group to prevent interference between people**, and
 
 ## Historical Background
 
-In earlier versions, a separate `target_group` (uint8) field existed in the wire protocol alongside the address. This was deprecated in [DEC-030](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-030) on 2026-05-09, and **Group was consolidated into the `/group_{M}` suffix at the end of the address**. A single string now covers everything, simplifying the spec and making it easier to keep firmware, SDK, and Studio in sync.
+In earlier versions, a separate `target_group` (uint8) field existed in the wire protocol alongside the address. This was deprecated in DEC-030 on 2026-05-09, and **Group was consolidated into the `/group_{M}` suffix at the end of the address**. A single string now covers everything, simplifying the spec and making it easier to keep firmware, SDK, and Studio in sync.
 
 ## See Also
 

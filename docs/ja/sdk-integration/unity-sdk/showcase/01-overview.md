@@ -20,7 +20,7 @@ Showcase は、Hapbeat SDK で触覚を組み込む方法を **1 つのシーン
 EventMap・Kit・AudioClip はサンプルに同梱されているため、追加の準備は不要です。サンプルを改造する場合は、再 Import で上書きされないよう、Showcase フォルダを `Assets/` 内の別の場所にコピーしてから編集してください。
 
 :::note[音と触覚のタイミング]
-音声出力の遅延は環境ごとに異なるため、触覚が音より先に感じられることがあります。これは想定内です。`Hapbeat → Open Settings` の **Latency Compensation** で **Haptic Delay (ms)** を少しずつ上げ、触覚に遅延を加えて合わせます。詳しくは <a href="/docs/sdk-integration/unity-sdk/getting-started/#音と触覚のタイミングを合わせる" target="_blank" rel="noopener noreferrer">音と触覚のタイミングを合わせる</a> を参照してください。
+音声出力の遅延は環境ごとに異なるため、触覚が音より先に感じられることがあります。これは想定内です。Play 中に `Hapbeat → Open Settings` の **Sound / Haptics Offset** で **Offset (ms)** を少しずつ上げ、触覚に遅延を加えて合わせます。詳しくは <a href="/docs/sdk-integration/unity-sdk/getting-started/#音と触覚のタイミングを合わせる" target="_blank" rel="noopener noreferrer">音と触覚のタイミングを合わせる</a> を参照してください。
 :::
 
 ## ゾーン

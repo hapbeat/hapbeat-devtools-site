@@ -99,28 +99,24 @@ hb.play("rain.loop");              // clip_gain（kit の値）どおりに発�
 hb.play("rain.loop", { gain: 0.3 }); // clip_gain × 0.3 で発火
 ```
 
-`gain` は 0 以上（1 = 素材どおり）で、1 を超えてもかまいません。0〜1 で頭打ちになるのは最後の積だけです。再生中の clip に対して gain を
-途中で変調する API はありません（[Not implemented](/docs/sdk-integration/js-sdk/streaming-live/)
-の連続変調は `openStream` を使います）。
+`gain` は 0 以上（1 = 素材どおり）で、1 を超えてもかまいません。0〜1 で頭打ちになるのは最後の積だけです。再生中の強さ・左右は、`playStream(id)`（clip）や
+`streamPcm()` が返す `StreamPlayback` の `gain` / `pan` を書き換えて変えられます。
 
 ## clip WAV の制約
 
-- clip WAV は **16 kHz モノ PCM16** で用意してください。デバイスは 16 kHz 再生で、
-  **SDK は resample しません**（非 16 kHz は警告のみ）。
-- 1 度に流せる stream は **1 本**（session 単位）。新しい clip・`streamPcm`・
-  `openStream` を始めると、前の stream は自動的に終了します。
+- clip WAV は PCM16（非圧縮）のモノかステレオで用意してください。SDK が 16 kHz
+  ステレオに揃えて（16 kHz 以外は線形補間で resample して）混ぜます。素材を 16 kHz に
+  そろえておくと劣化がありません。
+- 複数の clip・`streamPcm`・`openStream` を同時に流せます。同じ機器へ向かうものは
+  1 本の session に混ぜ、`StreamPlayback.stop()` はその 1 本だけを止めます。
 - 同じ id を `events` と `stream_events` の両方に書いた場合（Studio の BOTH）は、
   manifest 読み込み時に `stream_events` が後勝ちで上書きするため **clip 側が優先**
   されます。
 
-## Browser と Node の clip ターゲティング差
+## Browser の制約
 
-command モードの `target` は両トランスポートで同じように効きます。一方 clip モード
-は helper（Browser）経由だと挙動が異なります。
-
-- **Browser（helper WS 経由）**: clip 再生は helper が認識している**全デバイス**に
-  届きます（デバイス単位の clip ターゲティングは未対応）。また `targetTimeUs` は
-  helper 経由では**無視**され、常に即時再生になります。
-- **Node（直接 UDP）**: clip も command と同様に `target` でアドレッシングできます。
+command モードの `target` も clip モードの `target` も、Node・Browser のどちらでも
+機器ごとに絞れます。ブラウザ（helper WS 経由）の制約は `targetTimeUs` だけで、
+helper 経由では**無視**され、常に即時再生になります。
 
 ターゲット構文の詳細は [](/docs/concepts/group-player-addressing/) を参照してください。
