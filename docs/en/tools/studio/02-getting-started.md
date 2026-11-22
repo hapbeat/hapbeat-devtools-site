@@ -26,11 +26,11 @@ The first time you open the Kit tab, a "**First, choose a work folder**" guide a
 2. Press ① **Choose work folder** and select that folder.
 3. Allow access if the browser asks.
 
-When you choose an empty folder, the built-in sample clips are copied into its `template/` folder and listed in the Clips panel of the Kit tab. Press ▶ to preview one.
+When you choose an empty folder, a `clips/` folder is created inside it and the built-in sample clips are copied into `clips/template/`. The copied clips are listed in the Clips panel of the Kit tab. Press ▶ to preview one.
 
 ![The Kit tab after choosing a work folder. The sample vibration clips are listed in the Clips panel](@assets/studio/getting-started-sample-clips.png)
 
-If the folder already contains WAV files, Studio loads them as they are. You can also add WAV files later by drag-and-drop or `+ Import`.
+If you choose a folder whose `clips/` folder already contains WAV files, such as a work folder you used with Studio before, Studio loads its contents as they are. WAV files placed directly in the folder (outside `clips/`) are not loaded, so move them into `clips/`. You can also add WAV files later by drag-and-drop or `+ Import`.
 
 Studio opens the same folder next time. If the browser's permission has expired, it shows "Open your work folder again"; press **Open “(folder name)”** and allow access.
 
@@ -58,9 +58,9 @@ Use the Mode selector on each Kit Event row to choose a playback method.
 | **CLIP** (stream_clip) | `♪ CLIP` | Longer / dynamically modulated. Helper or SDK streams PCM over the network |
 | **BOTH** (command + stream_clip) | `>♪ BOTH` | Outputs both FIRE and CLIP entries for a single event, useful for testing during development |
 
-Starting with **FIRE** is the simplest approach. Click the **"Mode info"** button in the Kit header for detailed help. See [Switch Modes](./modes/) for more information.
+Starting with **FIRE** is the simplest approach. Click the **"Mode help"** button in the Kit header for detailed help. See [Switch Modes](/en/docs/tools/studio/modes/) for more information.
 
-## 5. Adjust the clip gain (clip_gain)
+## 5. Adjust the Material Strength (clip_gain)
 
 Use the Amp slider on each Kit Event card to set the material strength (`clip_gain`, 0–100%). With the keyboard, press **← / →** on a selected Event to adjust by ±5%.
 

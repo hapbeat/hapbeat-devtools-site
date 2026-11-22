@@ -26,7 +26,7 @@ Click the **"?"** (Controls) button at the top of the Kit tab to display an up-t
 | `Space` | Play / stop the selected Event |
 | `Delete` / `Backspace` | Remove the selected Event from the Kit |
 
-> 💡 To prevent `←` / `→` from also triggering native slider value changes, move focus away from the slider with `↓` / `↑` before switching cards.
+> 💡 To prevent `←` / `→` from also triggering native slider value changes, when focus remains on the Amp slider, `↓` / `↑` first removes focus from the slider and then moves to the next card.
 
 
 ## Waveform Editor: AI Trial and Event Detail Cards
@@ -45,12 +45,13 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 
 ## Editor Tab (Beta)
 
-Does not apply while typing in a text field.
+`Space` does not work while typing in a text field. `↑` / `↓`, `Ctrl/Cmd+Z`, and `Delete` do not work while a text field, slider, checkbox, or button (other than a clip row) has focus, while processing, or while the original audio, an AI trial preview, or an event material is shown.
 
 | Key | Action |
 |------|--------|
 | `Space` | Play / stop |
 | `↑` / `↓` | Move to the previous / next clip |
+| `←` / `→` (when the scene video panel has focus) | Step 1/30 second while the video is paused |
 | `Ctrl/Cmd+Z` | Undo |
 | `Ctrl/Cmd+Shift+Z` | Redo |
 | `Delete` | Delete the selection |
@@ -60,12 +61,14 @@ Does not apply while typing in a text field.
 
 ## Scene Tab (Beta)
 
-Does not apply while typing in a text field.
+`Space` does not work while typing in a text field. Undo, redo, and `Esc` do not work while typing in a text field or while a dialog is open. The other keys do not work while typing in a text field or while an input control such as a slider or checkbox has focus.
 
 | Key | Action |
 |------|--------|
 | `Space` | Play / stop |
 | `↑` / `↓` | Select an item |
+| `↑` / `↓` (when the strength panel has focus) | Make the selected occurrence one step stronger / weaker (about ±1 dB; with `Shift`, about ±3 dB). Works only when "Edit occurrence strength" is on and an occurrence is selected. While the panel has focus, these keys do not select items |
+| `Ctrl+wheel` / `wheel` or `Shift+wheel` (on the timeline) | Zoom in / out / scroll left and right (also works during playback) |
 | `←` / `→` | Frame step (with `Shift`: 1 second) |
 | `E` | Play from 0.5 seconds before the cue |
 | `W` | Loop the section |
@@ -87,8 +90,8 @@ Does not apply while typing in a text field.
 | Key | Action |
 |------|--------|
 | `Tab` | Move focus to the next field |
-| `Enter` | Confirm and close |
-| `Esc` | Cancel and close |
+| `Enter` | Add a tag in the tag field (Library Edit modal only). Name and Note are applied as you type, so no confirm step is needed |
+| `Esc` | Close the modal (changes are already applied as you type and are not undone) |
 
 ## Mouse Operations (Library)
 
@@ -107,7 +110,7 @@ Does not apply while typing in a text field.
 | Action | Result |
 |---|---|
 | Click card | Select the card |
-| `> FIRE` / `♪ CLIP` / `>♪ BOTH` | Switch mode (see "Mode info" in the Kit header) |
+| `> FIRE` / `♪ CLIP` / `>♪ BOTH` | Switch mode (see "Mode help" in the Kit header) |
 | `Edit` button | Open Event details modal |
 | `Swap` button | Swap clipName ↔ Note (also re-generates the eventId and renames the file) |
 | `×` button | Remove from the Kit |
@@ -119,11 +122,11 @@ Card order within a Kit is controlled by the **Sort select in the Kit header** (
 | Location | Action |
 |---|---|
 | Library | **Amp Preset bar**: save and load Amp presets for the entire Library |
-| Kit header | **Bulk edit…** select: switch all Events in the Kit to FIRE / CLIP / BOTH at once |
+| Kit header | **Change all…** select: switch all Events in the Kit to FIRE / CLIP / BOTH at once |
 
-## Notes
+## Settings
 
 Shortcuts cannot be customized.
-- Shortcuts respond only when the cursor is inside or focused on the panel.
+- Keys for a panel that has a selected card work even when the cursor is outside that panel. When nothing is selected, the panel under the cursor or with focus is the target.
 - Shortcuts are disabled while a text field is being edited.
 - On the Amp slider, `←` / `→` controls the slider value; use `↑` / `↓` to move between cards.

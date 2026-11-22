@@ -3,7 +3,6 @@ title: Build and Distribute a Kit
 kind: howto
 sidebar:
   order: 200
-  label: Build & deploy a Kit
 description: Step-by-step instructions for creating and editing a Kit in Hapbeat Studio and deploying it to a device.
 ---
 
@@ -15,7 +14,7 @@ This page focuses on the **hands-on workflow for assembling a Kit in the Studio 
 - The **Helper connected** badge (green) is visible in the header (required for deployment)
 - Your Hapbeat device is connected to the same Wi-Fi network and visible in Studio's Manage tab
 
-## 1. Library Folder and Kit Folder
+## 1. Work Folder and Kit Folder
 
 Studio manages WAV clips in a **work folder** and writes Kit build output to a **Kit folder**.
 
@@ -30,7 +29,7 @@ Studio manages WAV clips in a **work folder** and writes Kit build output to a *
 
 Enter a Kit name in the **input field + Create** in the Kit panel (e.g., `my-game-kit`).
 
-The Kit name is used in **three places simultaneously**: folder name, `manifest.name`, and Event ID prefix (DEC-028). Naming rules: `^[a-z][a-z0-9-]*$` (lowercase letter start, alphanumeric and hyphens). Invalid characters are stripped as you type.
+The Kit name is used in **three places simultaneously**: folder name, `manifest.name`, and Event ID prefix. Naming rules: `^[a-z][a-z0-9-]*$` (lowercase letter start, alphanumeric and hyphens). Invalid characters are removed automatically, and uppercase letters are converted to lowercase. In the create field this happens when you press Create (Enter); in the Name field after the Kit is created, it happens as you type.
 
 ## 3. Add Clips
 
@@ -43,12 +42,12 @@ Each Kit Event card has the following settings:
 | Setting | Description |
 |---|---|
 | **clip_gain** (Amp slider) | The material strength (0.0–1.0). Recorded in the manifest's `parameters.clip_gain`; the SDK multiplies it with the app gain (`app_gain`) ([](/en/docs/concepts/gain-architecture/)) |
-| **Mode** | 3-button radio: `> FIRE` / `♪ CLIP` / `>♪ BOTH`. Details: [Switch Modes](./modes/) |
+| **Mode** | 3-button radio: `> FIRE` / `♪ CLIP` / `>♪ BOTH`. Details: [Switch Modes](/en/docs/tools/studio/modes/) |
 | **Edit** | Modal to edit Name / Note and review the Event ID (determined automatically from the Kit name and Name; read-only) |
 | **Swap** | Swap clip name ↔ Note (handy when temporarily staging a source filename before renaming) |
 | **×** | Remove from the Kit (the original Library clip is unaffected) |
 
-Use the **Bulk edit…** select in the Kit header to switch all events in the Kit to `FIRE / CLIP / BOTH` at once.
+Use the **Change all…** select in the Kit header to switch all events in the Kit to `FIRE / CLIP / BOTH` at once.
 
 ## 4. Save Folder and Deploy
 
@@ -56,10 +55,10 @@ Two buttons appear at the bottom of the Kit panel:
 
 | Button | Action | Requirements |
 |---|---|---|
-| **Save Folder** | Writes `manifest.json` + WAVs to the Kit folder. Does not send to device | Library / Kit folder only |
+| **Save Folder** | Writes `<kit-name>-manifest.json` and the WAVs to the Kit folder. Does not send to device | Library / Kit folder only |
 | **Deploy** | Runs the same build as Save Folder, then transfers the zip to the device via Helper | + Helper + device |
 
-When Deploy cannot be pressed, the status next to the button shows the reason (no folder selected, invalid Kit name, Helper not connected, no device found, capacity exceeded, and so on). When the Kit has no Events, neither Save Folder nor Deploy can be pressed. Deploy goes only to online playback devices that are selected (all of them if none is selected), never to sensors or the broker. The Kit is locked for editing while a deploy is in progress.
+When Deploy cannot be pressed, the status next to the button shows the reason (no folder selected, invalid Kit name, Helper not connected, no device found, capacity exceeded, and so on). When the Kit has no Events, neither Save Folder nor Deploy can be pressed. Deploy goes only to online playback devices that are selected (all of them if none is selected), never to sensors or the broker. The Kit is locked for editing while Save Folder is saving and while Deploy is building and handing the Kit to Helper (you can edit while the transfer progress to the device is shown).
 
 **How it works**:
 
@@ -69,11 +68,11 @@ When Deploy cannot be pressed, the status next to the button shows the reason (n
 
 **Performance**: Events whose audio has not changed since the last save skip WAV re-encoding via cache. If only Amp (clip_gain) / device_wiper values are modified, only the manifest is rewritten, making the operation very fast.
 
-**Kit metadata auto-save**: Metadata such as Kit name, events array, and clip_gain (`kits-meta.json`) is auto-saved on every edit action. However, **WAV files and `manifest.json` inside the Kit folder are not updated until you press Save Folder or Deploy** (per-edit auto-flush was removed on 2026-05-25).
+**Kit metadata auto-save**: Metadata such as Kit name, events array, and clip_gain (`kits-meta.json`) is auto-saved on every edit action. However, **WAV files and `<kit-name>-manifest.json` inside the Kit folder are not updated until you press Save Folder or Deploy** (per-edit auto-flush was removed on 2026-05-25).
 
 ## 5. Verify with Test Play
 
-Select a Kit Event in Studio and press **Space** to play. If Helper + device is connected, you can verify vibration on the physical device; otherwise, the browser plays the audio for preview. While wearing the device, use **← / →** to fine-tune the clip_gain in ±5% steps.
+Select a Kit Event in Studio and press **Space** to play. If Helper + device is connected, you can verify vibration on the physical device; otherwise, the browser plays the audio for preview. When a device is connected to Helper, the device volume (device_wiper) at the moment you play with Space or the play button is recorded on that Event. This value is written to the manifest only for FIRE Events (not for CLIP). While wearing the device, use **← / →** to fine-tune the clip_gain in ±5% steps.
 
 ## Tips for Setting clip_gain
 
@@ -98,7 +97,6 @@ Floating-point, 24/32-bit, and 44.1/48 kHz formats are all automatically convert
 ## Related Links
 
 - [](/en/docs/concepts/event-id-and-kit/) — Kit / manifest / Event ID concepts
-- [Switch Modes](./modes/) — How to operate FIRE / CLIP / BOTH in Studio
+- [Switch Modes](/en/docs/tools/studio/modes/) — How to operate FIRE / CLIP / BOTH in Studio
 - [](/en/docs/concepts/fire-vs-clip/) — Decision criteria for mode selection
 - [](/en/docs/concepts/gain-architecture/) — Where clip_gain fits in the multiplication chain
-- [Kit format spec](https://github.com/Hapbeat/hapbeat-contracts/blob/master/specs/kit-format.md) — Full `manifest.json` schema

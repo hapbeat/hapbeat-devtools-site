@@ -1,7 +1,7 @@
 ---
 title: Glossary
 kind: reference
-description: Definitions of terms used in the Hapbeat SDK — Event ID, Kit, Group, Player, clip_gain, app_gain, gain, Fire, Clip, and more.
+description: Definitions of terms used in the Hapbeat SDK — Event ID, Kit, Group, Player, clip_gain, app_gain, Fire, Clip, and more.
 sidebar:
   order: 99
 ---

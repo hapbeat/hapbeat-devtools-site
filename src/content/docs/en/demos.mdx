@@ -21,7 +21,7 @@ import ToolGrid from '../../../components/ToolGrid.astro';
 <DemoGrid>
   <DemoCard
     title="Hapbeat Arcade"
-    description="Four haptic mini-games built for expo floors: navigate, tap, hunt, and react — each one built around a haptic mechanic."
+    description="Four haptic mini-games built for expo floors: navigate, strike, search, and react — relying on touch alone."
     href="/demos/arcade/"
     icon="🕹️"
     chip="Web Demo"
@@ -47,7 +47,7 @@ import ToolGrid from '../../../components/ToolGrid.astro';
 
 :::note
 Haptics require **hapbeat-helper running + a Hapbeat device + the demo-kit deployed to it**.
-Without them you can still try the demos with sound and visuals only (a warning banner appears when the helper isn't connected).
+Without them you can still try the demos with sound and visuals only (a warning banner appears at the top of the screen when the helper isn't connected).
 :::
 
 ## Deploying the demo-kit
@@ -95,5 +95,19 @@ These SDK samples aren't hosted in the browser — you run them on your own mach
     href="/en/docs/sdk-integration/unity-sdk/xri-handdemo-apk/"
     chip="Quest APK"
     meta={["Quest 3 / 3S", "device required"]}
+  />
+</ToolGrid>
+
+## Demos you can try at exhibitions
+
+These demos aren't distributed, but you can experience them at exhibitions and visiting demos. Here is an overview of them.
+
+<ToolGrid>
+  <ToolCard
+    title="Demo list"
+    description="VR hand-tracking games and safety training, plus installations that several people can experience at once without a headset."
+    href="/demos/showcase/"
+    chip="Overview"
+    meta={["exhibitions & visiting demos"]}
   />
 </ToolGrid>

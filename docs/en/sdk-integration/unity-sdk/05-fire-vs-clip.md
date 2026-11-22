@@ -1,5 +1,5 @@
 ---
-title: Fire vs. Clip — When to Use Each
+title: Fire vs. Clip — Choosing and Implementing
 kind: explanation
 description: Decision criteria, development workflow impact, and implementation patterns for Fire (command) and Clip (stream_clip) from a Unity SDK perspective.
 sidebar:
@@ -34,7 +34,7 @@ For protocol / schema level details (manifest bucket, wire format, gain applicat
 | Trigger-side code | Mode-agnostic (Trigger / StateBehaviour do not need to know the mode) | Same |
 | Dynamic modulation | Not supported (fixed gain only) | Supported (`Trigger.GainMultiplier` / `HapbeatParameterBinding`) |
 
-**Trigger / StateBehaviour code is mode-agnostic, so switching later is possible.** Changing the `Mode` field on the EventMap entry is all it takes to change the wire format. This is a key feature of the Unity SDK's EventMap abstraction when comparing Fire and Clip.
+**Trigger / StateBehaviour code is mode-agnostic, so switching later is possible.** Changing the `Mode` field on the EventMap entry is all it takes to change the wire format. This is because the Unity SDK provides an abstraction through the EventMap, and it is the biggest Unity-side distinction when comparing Fire and Clip.
 
 ### 1-2. Concrete example: mode choices in Showcase
 

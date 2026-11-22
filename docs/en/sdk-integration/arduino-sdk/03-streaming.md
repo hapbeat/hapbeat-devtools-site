@@ -66,5 +66,5 @@ Synthesized sine is sent over UDP, so Wi-Fi conditions can cause dropouts. To fi
 :::note
 The sender keeps ~160 ms of audio buffered ahead, and combined with the device's
 ~256 ms ring this absorbs Wi-Fi jitter. With unicast, a retransmit turns a would-be
-loss into a few ms of jitter the buffer absorbs.
+loss into jitter, which this buffer absorbs, so playback stays smooth.
 :::

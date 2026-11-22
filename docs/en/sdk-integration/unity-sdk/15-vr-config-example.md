@@ -12,7 +12,7 @@ A minimal scene for **setting Address Override and test-firing** on a VR headset
 
 ## What it does
 
-- **Setting player / group** — pick the numbers on the panel and confirm with Apply. The values are persisted, so they are restored on the next launch
+- **Setting player / group** — pick the numbers on the panel and confirm with Apply. It is saved with `persist`, so the values are restored on the next launch
 - **Test firing** — check the vibration on the spot with the Play button. The bundled EventMap uses a CLIP entry (100 Hz sine), so **no Kit needs to be deployed to the device**
 - **Returning to your own scene** — set a return destination for Exit and you can embed it into your own project as a settings screen
 

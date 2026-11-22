@@ -172,7 +172,7 @@ Assets/HapbeatSDK/
 └── EventMaps/   ← EventMap.asset
 ```
 
-`Initial Scene Setup` calls this internally, so you rarely need to run it explicitly. Useful when you want to set up the folder structure manually before doing anything else.
+`Initial Scene Setup` calls this internally, so you do not need to run it explicitly. Useful when you want to create just the folder structure manually first.
 
 ### Normalize Audio Folder (16kHz · 2ch · PCM16)
 
@@ -199,7 +199,7 @@ Diagnostic utilities available to users. The recommended flow for bug reports is
 
 ### Attach Event Logger to Selected / Remove Event Logger Wiring from Selected
 
-Adds or removes logging wiring that outputs UnityEvent invocations (e.g. `XRGrabInteractable.selectEntered`) on the selected GameObject to the Console.
+Adds or removes logging wiring that outputs UnityEvent invocations (e.g. an XR Interactable's `selectEntered`) on the selected GameObject to the Console.
 
 Useful for visualizing what is happening before setting up Triggers, or for confirming fire timing. When building wiring with AI assistance, observing "which events fire when" first helps keep the design grounded. Details: [AI-Assisted Workflow](/en/docs/sdk-integration/unity-sdk/ai-assisted-workflow/).
 

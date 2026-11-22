@@ -7,7 +7,7 @@ sidebar:
 
 # Showcase (sample level)
 
-`Showcase` is a level included with the plugin. It contains five samples that connect in-game events to Hapbeat Event Map entries. Open a zone Actor's Details and `EM_Showcase` to inspect or change the haptic playback settings.
+`Showcase` is a level included with the plugin. It contains five samples that connect in-game events to Hapbeat Event Map entries. Open a zone Actor's Details and `EM_Showcase` to inspect or change which haptic is played and its settings.
 
 :::note[Audio and haptic timing]
 Audio-output latency varies by environment, so haptics can be felt before sound. This is expected. Gradually raise `Plugins → Hapbeat → Behavior > Haptic Delay Seconds` in Project Settings to add haptic delay and align them. See [Getting Started](./getting-started.md) for details.
@@ -54,7 +54,7 @@ Ball hits pin
    - **What you can observe:** ball and pin collisions remain unchanged; only haptic strength changes.
 4. Change <span class="hb-field">Pin Hit Event</span>.
    - Example: switch from <code class="hb-entry">z1_pin_hit</code> to <code class="hb-entry">z2_door_slam</code>.
-   - **What you can observe:** the same pin collision fires the haptic selected by that entry.
+   - **What you can observe:** the same pin collision fires the haptic of the selected entry.
 
 ### Inspect the SDK connection (C++)
 
@@ -169,7 +169,7 @@ Gain / Pan slider
 
 1. Start PIE and press `Shift + F1`.
 2. Select <code class="hb-asset">Z4_StreamConsole</code> in <span class="hb-location">World Outliner > Play World</span>.
-3. Select <span class="hb-location">Details component tree > TickEmitter</span>, then change <span class="hb-field">Tick Threshold</span> in <span class="hb-location">Details > Hapbeat > Tick</span>.
+3. Select <span class="hb-location">component tree at the top of Details > TickEmitter</span>, then change <span class="hb-field">Tick Threshold</span> in <span class="hb-location">Details > Hapbeat > Tick</span>.
    - Example: change `0.1` to `0.2`.
    - **What you can observe:** moving the Gain / Pan slider by the same distance produces half as many ticks.
 
@@ -242,7 +242,7 @@ Plugins
 
 ## SDK connection settings and diagnostics
 
-Open the following from **Tools → Hapbeat** in the Editor toolbar:
+Open the following from **Tools → Hapbeat** in the menu bar at the top of the Editor:
 
 - **Hapbeat Settings** — edit Port, App Name, Command Unicast, timing, and build-fixed Address Override.
 - **Hapbeat Runtime Status** — inspect the Address Override stored for this PC, effective Player / Group and socket state during PIE. Values saved outside PIE apply to the next PIE / packaged launch; values saved during PIE apply immediately.

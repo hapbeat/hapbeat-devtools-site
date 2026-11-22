@@ -1,6 +1,6 @@
 ---
 title: Web Tools — Hapbeat
-description: Browser-based developer tools for Hapbeat. No install needed — try them right away.
+description: Browser-based developer tools for Hapbeat.
 template: splash
 ---
 
@@ -13,7 +13,7 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
 <PlainSurfaces>
 <DemoPortalHeader
   title="Hapbeat Web Tools"
-  tagline="Small browser apps for Hapbeat developers — no install needed. This is separate from the sidebar's '🛠 Tools' section (the Studio / Helper documentation) — here we host the tool apps themselves, runnable directly in your browser."
+  tagline="Small browser apps for Hapbeat developers. This is separate from the sidebar's '🛠 Tools' section (the Studio / Helper documentation) — here we host the tool apps themselves, runnable directly in your browser."
 />
 </PlainSurfaces>
 
@@ -21,7 +21,7 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
 <DemoGrid>
   <DemoCard
     title="Hapbeat Web Runtime"
-    description="Receive semantic events from web apps on smart glasses or VR HMDs in a Runtime Console on another PC, then map and send them to Hapbeat."
+    description="A session runtime that receives events emitted by web apps on smart glasses, VR HMDs, and similar devices in a Runtime Console on another PC, and sends them to Hapbeat according to its settings."
     href="https://hapbeat-web-runtime.yus3594.workers.dev/"
     icon="🌐"
     chip="Web Runtime"
@@ -39,7 +39,7 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
   />
   <DemoCard
     title="ESP-NOW Transmitter Flasher"
-    description="Flash the ESP-NOW audio transmitter / repeater firmware onto an M5Stack straight from the browser — no build environment required (Chrome / Edge only). The page itself is in Japanese."
+    description="Flash the ESP-NOW audio transmitter / repeater firmware onto an M5Stack straight from the browser — no build environment required (Chrome / Edge only)."
     href="/tools/espnow-flasher/"
     icon="⚡"
     chip="Web Tool"
@@ -48,7 +48,7 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
   />
   <DemoCard
     title="Demo Switch controller"
-    description="Flash the M5Stack Demo Switch controller firmware in the browser, then configure Wi-Fi and buttons A/B/C over USB. Quest discovery is automatic by default; a fixed IPv4 is optional (Chrome / Edge only). The page itself is in Japanese."
+    description="Flash the M5Stack Demo Switch controller firmware in the browser, then configure Wi-Fi and buttons A/B/C over USB. Quest discovery is automatic by default; a fixed IPv4 is optional (Chrome / Edge only)."
     href="/tools/demo-switch-controller/"
     icon="🎮"
     chip="Web Tool"
@@ -57,7 +57,7 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
   />
   <DemoCard
     title="Mod Settings Editor"
-    description="Edit a game mod's haptic settings (hapbeat_settings.json) with sliders, and watch logical events light up live as they fire. Tune strength and delay without restarting the game (Chrome / Edge only). The page itself is in Japanese."
+    description="Edit a game mod's haptic settings (hapbeat_settings.json) with sliders, and watch logical events light up live as they fire. Tune strength and delay without restarting the game (Chrome / Edge only)."
     href="/tools/settings-editor/"
     icon="🎚"
     chip="Web Tool"
@@ -66,7 +66,7 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
   />
   <DemoCard
     title="Narration Editor"
-    description="Edit the narration scripts and voice (AivisSpeech) of the Unity / Unreal demos on one page, and audition them at a device-like level (-20 LUFS × the Hub's narration volume). Reads and writes the hapbeat-demos files directly (Chrome / Edge recommended; needs a local AivisSpeech Engine). The page itself is in Japanese."
+    description="Edit the narration scripts and voice (AivisSpeech) of the Unity / Unreal demos on one page, and audition them at a device-like level (-20 LUFS × the Hub's volume). Reads and writes the hapbeat-demos files directly (Chrome / Edge recommended; needs a local AivisSpeech Engine)."
     href="/tools/narration-editor/"
     icon="🗣"
     chip="Web Tool"
@@ -75,6 +75,8 @@ import PlainSurfaces from '../../../components/PlainSurfaces.astro';
   />
 </DemoGrid>
 </PlainSurfaces>
+
+See the Web Runtime <a href="/en/docs/tools/web-runtime/usage/" target="_blank" rel="noopener noreferrer">usage guide</a>.
 
 :::note
 Haptics require **hapbeat-helper running on the Runtime Console PC + a Hapbeat device**.

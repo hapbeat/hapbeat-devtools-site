@@ -53,35 +53,40 @@ Details: [](/en/docs/concepts/group-player-addressing/) / [](/en/docs/sdk-integr
 
 </Faq>
 
-<Faq question="Devices go offline when the PC is connected to both Wi-Fi and wired LAN">
+<Faq question="No devices are found on the PC at all (wired LAN or virtual networks in use alongside Wi-Fi)">
 
-This happens in setups where a separate sensor or similar is connected over wired LAN (Ethernet) while Hapbeat is used over Wi-Fi.
+This happens when a network other than Wi-Fi is active on the PC. There are two cases.
 
-**Cause**: Hapbeat's **device discovery** uses UDP broadcast and mDNS. When a PC is connected to **two separate networks** — Wi-Fi and wired LAN — at the same time, Windows normally **prefers the wired interface**, so discovery packets are sent only to the wired side (the sensor's network) and never reach the Hapbeat on Wi-Fi. As a result no devices are found at all, and Studio shows them as offline. Haptic transmission is normally "addressed to the devices that were found (unicast)", but while no device has been found it falls back to broadcast, so for the same reason it does not reach the Wi-Fi side either — which also affects haptic playback from that same PC.
+- **Used together with a wired LAN**: a setup where a separate sensor or similar is connected over Ethernet while Hapbeat is used over Wi-Fi
+- **Virtual networks**: installing **Hyper-V / WSL2 / Docker Desktop / Windows Sandbox** creates virtual adapters such as `vEthernet (Default Switch)`. These are **always active, even with no LAN cable connected**, so the same symptom appears even in an environment where you think "I'm not using wired, so this doesn't apply"
 
-**Fix**: Set the **interface metric** of the Wi-Fi adapter lower than the wired one (i.e. give it higher priority). Communication with the sensor is unicast, so it keeps working after the change.
+**Cause**: Hapbeat's **device discovery** uses UDP broadcast and mDNS. When a PC is connected to several networks at the same time, discovery packets are **sent only to the one network that Windows prefers**. If the Hapbeat is not on that network, no devices are found at all and Studio shows them as offline. Haptic transmission is normally "addressed to the devices that were found (unicast)", but while no device has been found it falls back to broadcast, so for the same reason it does not get through, which also affects haptic playback.
+
+**Fix 1 (recommended)**: **Unity SDK v0.4.0 and later** send to the subnet of each network, so this problem does not occur. If you can update the SDK, that alone resolves it (no PC-side settings change is needed).
+
+**Fix 2**: If you cannot update the SDK, or you use Studio / Helper, set the **interface metric** of the Wi-Fi adapter lower than the others (i.e. give it higher priority). Communication with sensors and with WSL2 / Docker is addressed (unicast), so it keeps working after the change.
 
 In PowerShell with administrator privileges:
 
 ```powershell
-# Note the values before changing them
-Get-NetIPInterface -AddressFamily IPv4 | ft InterfaceAlias,InterfaceMetric
+# Note the values before changing them. A smaller number means higher priority
+Get-NetIPInterface -AddressFamily IPv4 | Sort-Object InterfaceMetric | ft InterfaceAlias,InterfaceMetric,ConnectionState
 
-# Prefer Wi-Fi (adjust the alias names to your environment)
-Set-NetIPInterface -InterfaceAlias "Wi-Fi" -InterfaceMetric 10
-Set-NetIPInterface -InterfaceAlias "Ethernet" -InterfaceMetric 60
+# Make Wi-Fi the top priority (adjust the alias name to your environment)
+Set-NetIPInterface -InterfaceAlias "Wi-Fi" -InterfaceMetric 5
 ```
 
 To revert:
 
 ```powershell
 Set-NetIPInterface -InterfaceAlias "Wi-Fi" -AutomaticMetric Enabled
-Set-NetIPInterface -InterfaceAlias "Ethernet" -AutomaticMetric Enabled
 ```
 
-Using the GUI: Adapter settings → IPv4 properties of Wi-Fi → Advanced → uncheck "Automatic metric" and set a smaller value for Wi-Fi (re-check the box to revert).
+Using the GUI: Adapter settings → IPv4 properties of Wi-Fi → Advanced → uncheck "Automatic metric" and set a small value for Wi-Fi (re-check the box to revert).
 
-> Please configure the wired network (sensor) and the Wi-Fi network (Hapbeat) as separate subnets. In the future we plan to let you choose the outgoing interface from Studio / Helper / the SDKs.
+> Please configure the wired network (sensor) and the Wi-Fi network (Hapbeat) as separate subnets. Disabling the virtual adapters is not recommended, because it breaks WSL2 / Docker.
+>
+> A similar fix on the Studio / Helper side is a future task.
 
 </Faq>
 
@@ -97,17 +102,17 @@ Using the GUI: Adapter settings → IPv4 properties of Wi-Fi → Advanced → un
 
 <Faq question="No vibration">
 
-- Check that the Kit has been transferred (in Studio's Manage tab, select the target device and check with "⟳ Refresh list" under "Installed Kits")
+- Check that the Kit has been transferred (in Studio's Manage tab, select the target device and check with "⟳ Load list" under "Installed Kits")
 - Check that the Event ID is correct
-- Check that the device volume is high enough
+- Check that the device volume (Volume) is high enough
 
 </Faq>
 
 <Faq question="I asked an AI agent, but no candidates appear in the waveform editor's AI proposals">
 
-Check the **project** and **target (All / sound / haptic)** filters at the top of the AI proposals panel. The filters are remembered and stay set the next time you open Studio, so if a different project you worked on earlier is still selected when trials for a new project arrive, none of them are listed. Set the filters to "All projects" and "All", or to the trial's project and target, and they appear.
+Check the **project** and **target (All / Sound / Haptic)** filters at the top of the AI proposals panel. The filters are remembered and stay set the next time you open Studio, so if a different project you worked on earlier is still selected when trials for a new project arrive, none of them are listed. Set the filters to "All projects" and "All", or to the trial's project and target, and they appear.
 
-To check whether the trials reached Studio at all, ask the agent to run the MCP tool `list_trials` (every trial that arrived has a number such as `T107`).
+To check whether the trials reached Studio at all, ask the agent to run the MCP tool `list_trials` (every trial that arrived has a number such as `T◯◯`).
 
 </Faq>
 

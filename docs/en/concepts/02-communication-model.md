@@ -122,7 +122,7 @@ A sound effect in a game breaks the experience far less by dropping for one occu
 
 ### Why Bluetooth is not the primary path
 
-v1 used Bluetooth, but we moved to Wi-Fi UDP because of cumbersome pairing management, poor broadcasting, fragmented APIs across PC / Quest / smartphone, and limits on concurrent connections. The current BT firmware remains for v1 compatibility, but new users are expected to use the Wi-Fi models (Duo WL / Band WL).
+v1 used Bluetooth, but we moved to Wi-Fi UDP because of cumbersome pairing management, poor broadcasting, fragmented APIs across PC / Quest / smartphone, and limits on concurrent connections. The current BT models remain for v1 compatibility, but new users are expected to use the Wi-Fi models (Duo WL / Band WL).
 
 ## See also
 

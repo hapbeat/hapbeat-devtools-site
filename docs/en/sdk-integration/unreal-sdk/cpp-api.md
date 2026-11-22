@@ -26,7 +26,7 @@ Normally, play an Event Map entry: gameplay code selects *when* to play and whic
 
 - `UHapbeatBlueprintLibrary` — static Event Map playback library: `PlayHapbeatEvent`, `StopHapbeatEvent`, `FireHapbeatTickFromValue`.
 - `UHapbeatSubsystem` — per-GameInstance UDP, Command, and Stream execution: `Connect`, `Play`, `Stop`, `StopAll`, `PlayEntry`, `StopEntry`, `StreamClip`, `StopStream`, `Ping`.
-- `UHapbeatStreamPlayback` — handle for one Stream source: `ApplyGainModulation`, `SetPan`, `SetLoop`, `Stop`, `GetStatus`.
+- `UHapbeatStreamPlayback` — handle for one Stream source: `ApplyGainModulation`, `SetPan`, `SetPlaybackRate`, `SetLoop`, `Stop`, `GetStatus`.
 - `UHapbeatTargetLibrary` — static Target-string and Address Override helpers: `BuildTarget`, `ParseTarget`, `ResolveTarget`, `ApplyAddressPlaceholders`, `AddressMatches`.
 
 ### Actor components
@@ -123,6 +123,10 @@ UHapbeatSubsystem* Hapbeat = GetGameInstance()->GetSubsystem<UHapbeatSubsystem>(
 Hapbeat->Play(TEXT("pickup"), 0.8f, TEXT("player_1/pos_chest"));
 ```
 
+`Play`, `Stop`, `StopAll`, `StreamClip`, and `StopStream` are declared in `HapbeatSubsystem.h`. See [Targeting](./targeting-and-multi-hmd.md) for Target format and Address Override.
+
+### Subsystem functions
+
 | Function | Purpose |
 | --- | --- |
 | `Connect(Port, AppName)` | Opens the UDP send socket. SDK initialization normally connects automatically; call explicitly only after changing connection settings. |
@@ -131,9 +135,10 @@ Hapbeat->Play(TEXT("pickup"), 0.8f, TEXT("player_1/pos_chest"));
 | `StreamClip(Clip, BaselineGain, InitialGain, Target, bLoop, InitialPan)` | Sends a PCM `UHapbeatClip` and returns a Playback handle for individual control. |
 | `StopStream()` | Stops all running Stream sources. |
 | `Ping()` | Requests PONG to discover reachable Hapbeats. |
+| `ReacquireStreamOwnership()` | Explicitly takes back a stream that another app took over (it stays `Deferred` and is not sent). Call it from a user action. It is called automatically when the app returns to the foreground. |
 | `IsConnected()` / `IsAlive()` / `GetAliveDeviceCount()` | Inspect socket state and presence / count of responsive devices. |
 
-`IsConnected()` only means the UDP socket opened. After `Ping()`, use `IsAlive()` or `GetAliveDeviceCount()` to establish that a Hapbeat is reachable. See [Targeting](./targeting-and-multi-hmd.md) for Target format and Address Override.
+`IsConnected()` only means the UDP socket opened. After `Ping()`, use `IsAlive()` or `GetAliveDeviceCount()` to establish that a Hapbeat is reachable.
 
 ## Switch destination at runtime
 
@@ -150,13 +155,17 @@ Hapbeat->SetAddressOverride(
 - `ClearPersistedAddressOverride()` removes saved values and turns off non-fixed axes. Config `ForcedOverridePlayer` / `ForcedOverrideGroup` take precedence over persisted and runtime values and remain after Clear.
 - `GetOverridePlayer()` / `GetOverrideGroup()` return current runtime values.
 
-| Target-library function | Effect |
+### Target library functions
+
+| Function | Effect |
 | --- | --- |
 | `BuildTarget(Player, Position, Group)` | Builds Target from player / position / group. All unspecified means an empty string (all devices). |
 | `ParseTarget(Target, OutPlayer, OutPosition, OutGroup)` | Splits Target; unspecified axes are `-1` or empty. |
 | `ResolveTarget(Target, OverridePlayer, OverrideGroup)` | Replaces only player / group in Target with override values. |
 | `ApplyAddressPlaceholders(AppName, OverridePlayer, OverrideGroup)` | Replaces `<p>` / `<g>` in AppName with effective player / group or `-`. |
 | `AddressMatches(Target, DeviceAddress)` | Tests whether a device Address matches Target. |
+
+See [Targeting](./targeting-and-multi-hmd.md) for what Target means and which setup to use when.
 
 ## Stream Playback handle
 
@@ -166,6 +175,7 @@ Hapbeat->SetAddressOverride(
 | --- | --- |
 | `ApplyGainModulation(Value)` | Multiplies entry baseline Gain by `Value`, clamps the result to 0–1, and applies it immediately (`Value` itself is not clamped, so a Clip whose baseline is below 1 can be made stronger with a `Value` above 1, but the final value is capped at 1). |
 | `SetPan(Value)` | Sets left/right balance from `-1` to `1`. |
+| `SetPlaybackRate(Value)` / `GetPlaybackRate()` | Sets / gets the Stream playback speed (= pitch) from `0.25` to `4`. `1` keeps the authored speed. |
 | `SetLoop(bLoop)` | Toggles loop. |
 | `Stop()` | Stops only this handle's source. |
 | `IsActive()` / `GetStatus()` / `GetDeferredReason()` | Inspect whether it is sending, waiting for a destination, or stopped. |
@@ -185,6 +195,7 @@ With `UHapbeatParameterBinding`, pass UI or game values with `SetValue()` and ca
 - For Stream Clips, `StopEntry` stops **all sources in the Subsystem**. Stop one with `UHapbeatStreamPlayback::Stop()`. Command `StopAll(Target)` stops device events; use `StopStream()` for SDK Stream termination.
 - Event Map delay is `max(0, HapticDelaySeconds + DelayOffsetSeconds + ExtraDelaySeconds)`. `StopEntry` uses global + entry delay but not per-call ExtraDelay. Direct `Play` / `StreamClip` do not use Event Map delay.
 - Operate UObjects / components on the game thread. Hold Playback / asset references with `UPROPERTY()` and do not operate UObjects from the send worker thread.
+- When another app starts streaming to the same device, this SDK's lease is replaced and the stream stays `Deferred` and is not sent (a warning appears in `LogHapbeat`). The SDK does not take it back by itself; it takes it back automatically only when the app returns to the foreground. Otherwise, call `ReacquireStreamOwnership()` from a user action.
 - UDP fire requests and `OnFired` are not device playback-completion signals. Use PONG and device testing to verify delivery.
 
 ## C++-only helper APIs
@@ -214,18 +225,19 @@ static UHapbeatClip* CreateFromWavBytes(UObject* Outer, const TArray<uint8>& Wav
 
 These read RIFF/WAVE PCM16. `ParseWav` returns false and `OutError` on failure; `CreateFromWavBytes` returns `nullptr`. Created Clips are transient. `Pcm16` is little-endian interleaved data for all channels; `NumSamples()` is total sample count and `NumFrames()` divides it by channel count.
 
-`FHapbeatEventEntry::GetEventId()` combines Category and EventName. `GetEffectiveGain()` multiplies authored Gain by the stored manifest clip gain (`CachedManifestClipGain`, or uses Gain if the clip gain is unresolved); the value sent is `clamp(clip_gain × app_gain, 0, 1)`. `UHapbeatStreamPlayback::GetStereoChannelGains(float& OutL, float& OutR)` returns linear-balance gains: center 1/1, left 1/0, right 0/1.
+`FHapbeatEventEntry::GetEventId()` combines Category and EventName. `GetEffectiveGain()` multiplies Gain by the stored manifest clip gain (it uses Gain when the clip gain is unresolved). `UHapbeatStreamPlayback::GetStereoChannelGains(float& OutL, float& OutR)` returns the left/right gains from Pan: center is 1 for both, the left end is 1/0, and the right end is 0/1 (linear balance).
 
 ## Enumerations and conversions
 
 - `EHapticMode`: `Command` / `StreamClip`.
 - `EHapbeatStreamPlaybackStatus`: `Deferred` / `Active` / `Stopped`.
-- `EHapbeatStreamDeferredReason`: `None` / `NoResolvedEndpoint`; not a delay duration or device error code.
+- `EHapbeatStreamDeferredReason`: `None` / `NoResolvedEndpoint` (no device matches the target) / `UnknownClass` (the device's stream generation is not known yet) / `LeaseUnavailable` (the device is not offering a lease) / `Superseded` (another sender took the stream). When the reasons differ among matching devices, one is returned in the order `Superseded` > `LeaseUnavailable` > `UnknownClass` > `NoResolvedEndpoint`, and the Playback is `Active` if even one device is playing. It does not include a delay duration or a device error code.
+- `EHapbeatStreamClass`: `Unknown` / `Gen1` (firmware before 0.5.0) / `Gen2`. `EHapbeatStreamLeaseState`: `None` / `Valid` / `Unavailable` / `Superseded`. `UHapbeatSubsystem::GetStreamEndpoints()` returns an `FHapbeatStreamEndpointInfo` per device (address, ip, port, class, lease, and CAPS generation; for CAPS, -1 means not yet obtained and 0 means none declared), and `OnStreamEndpointChanged` fires when the class or lease changes.
 - `EHapbeatCollisionEvent`: `Hit` / `BeginOverlap`; `EHapbeatGainMode`: `Fixed` / `VelocityScaled`. Velocity is cm/s. With `VelocityScaled`, speeds below `VelocityThreshold` do not fire, and the speed that fires is normalized to `clamp(speed / MaxVelocity, 0, 1)` (`VelocityThreshold` is the lower limit for firing, not the origin of the normalization). Linear when no curve is set.
 - `EHapbeatBindingSource`: `LocalPositionX` / `LocalPositionY` / `LocalPositionZ` (cm), `VelocityMagnitude` / `PositionDeltaMagnitude` (cm/s), `AngularVelocityMagnitude` (deg/s), `External` (`SetValue` input).
 - `EHapbeatBindingCurve`: `Linear` is t, `EaseIn` is t², `EaseOut` is 1−(1−t)², `Exponential` is `(exp(3t)−1)/(exp(3)−1)`, `Custom` uses `CustomCurve` (linear if absent). t is input clamped from InputMin..InputMax to 0..1.
 - `EHapbeatBindingOutput`: `StreamGain` / `StreamPan`. Curve result maps through OutputMin..OutputMax; Gain clamps baseline × output to 0..1, Pan clamps output to −1..1.
-- `EHapbeatTickAxis`: `X` / `Y`; `EHapbeatTickMode`: `AbsolutePosition` crosses fixed marks, `AccumulatedMotion` measures motion from its last reference. TickThreshold shares the input's unit. 0 means every value change; one input produces at most 64 ticks. Cooldown can reduce fires.
+- `EHapbeatTickAxis`: `X` / `Y` / `Magnitude` (length of the Vector2D); `EHapbeatTickMode`: `AbsolutePosition` crosses fixed marks, `AccumulatedMotion` measures motion from its last reference. TickThreshold shares the input's unit. 0 means every value change; one input produces at most 64 ticks. Cooldown can reduce fires.
 
 ## Header references
 
@@ -239,23 +251,24 @@ These read RIFF/WAVE PCM16. `ParseWav` returns false and `OutError` on failure; 
 
 ## Public properties and function index
 
-The tables list game-facing `UFUNCTION` plus editable or Blueprint-visible `UPROPERTY` declarations. For inherited members, refer to the base class. Internal network send-thread / packet-building APIs and Unreal lifecycle overrides are not included; the ordinary C++-only APIs are described above.
+The tables list game-facing `UFUNCTION` plus editable or Blueprint-visible `UPROPERTY` declarations from the headers. Each row gives names, default values, and the main value ranges only; C++ types, `static` / `const` / `virtual`, the exact Editor range metadata (UIMin / UIMax / ClampMin / ClampMax), and Blueprint / Editor access are in the declarations in each header. For inherited members, refer to the base class. Internal network send-thread / packet-building APIs and Unreal lifecycle overrides are not included; the ordinary C++-only APIs are described above.
 
 | Class | Header | Public properties | Public functions / events |
 | --- | --- | --- | --- |
 | `UHapbeatAnimNotify` | `HapbeatAnimNotify.h` | `EventMap`, `EntryId`, `GainMultiplier = 1.0f` (0–2) | — |
 | `UHapbeatAnimNotifyState` | `HapbeatAnimNotify.h` | `EventMap`, `EntryId`, `GainMultiplier = 1.0f` (0–2) | — |
 | `UHapbeatBlueprintLibrary` | `HapbeatBlueprintLibrary.h` | — | `PlayHapbeatEvent(WorldContextObject, Map, Entry, GainMultiplier = 1.0f, Pan = 0.0f, DelaySeconds = 0.0f) -> UHapbeatStreamPlayback*`; `StopHapbeatEvent(WorldContextObject, Map, Entry)`; `FireHapbeatTickFromValue(TickEmitter, Value)` |
-| `UHapbeatClip` | `HapbeatClip.h` | `SampleRate`, `NumChannels` (Blueprint read-only) | `NumSamples() -> int32`; `NumFrames() -> int32`; `DurationSeconds() -> float` |
+| `UHapbeatClip` | `HapbeatClip.h` | `SampleRate = 0`, `NumChannels = 0` (both Blueprint read-only) | `NumSamples() -> int32`; `NumFrames() -> int32`; `DurationSeconds() -> float` |
 | `UHapbeatCollisionTriggerComponent` | `HapbeatCollisionTriggerComponent.h` | `TriggerEvent = Hit`, `GainMode = Fixed`, `TagFilter`, `VelocityThreshold = 0`, `MaxVelocity = 10`, `VelocityCurve`, `bEnterOnly = true`, `ContactSeparationSeconds = 0.2` | Inherits `UHapbeatTriggerComponent` |
 | `UHapbeatConfig` | `HapbeatConfig.h` | `Port = 7700` (1–65535), `AppName`, `PingInterval = 5` (1–60), `StreamSendAheadSeconds = 0.05` (0.01–0.2), `bCommandUnicast = true`, `HapticDelaySeconds = 0` (0–0.5), `ForcedOverridePlayer = -1`, `ForcedOverrideGroup = -1` (both −1–99), `bEnableLogging = true`, `bVerboseLogging = false` | — |
-| `FHapbeatEntryRef` | `HapbeatEntryRef.h` | `EntryId` | `IsSet()` |
-| `FHapbeatEventEntry` | `HapbeatEventEntry.h` | `Id` (read-only), `Mode = Command`, `DisplayName`, `Category`, `EventName`, `Gain = 1` (0–2), `Pan = 0` (−1–1), `Target`, `bLoop = false`, `DelayOffsetSeconds = 0` (−0.2–0.2), `Notes`, `StreamClip`, `CachedManifestClipGain` (read-only) | `GetEventId()`; `GetEffectiveGain()` |
+| `FHapbeatEntryRef` | `HapbeatEntryRef.h` | `EntryId` | — |
+| `FHapbeatEventEntry` | `HapbeatEventEntry.h` | `Id` (read-only), `Mode = Command`, `DisplayName`, `Category`, `EventName`, `Gain = 1` (0–2), `Pan = 0` (−1–1), `Target`, `bLoop = false`, `DelayOffsetSeconds = 0` (−0.2–0.2), `Notes`, `StreamClip`, `CachedManifestClipGain = -1` (read-only) | — |
 | `UHapbeatEventMap` | `HapbeatEventMap.h` | `Entries` | `FindById(Id, OutEntry) -> bool` |
 | `UHapbeatParameterBinding` | `HapbeatParameterBinding.h` | `SourceProperty = External`, `InputMin = 0`, `InputMax = 1`, `CurveType = Linear`, `CustomCurve`, `OutputParameter = StreamGain`, `OutputMin = 0`, `OutputMax = 1`, `TargetTrigger` | `SetValue(Value)`; `EvaluateNow() -> float`; `GetCurrentInput() -> float`; `GetCurrentNormalized() -> float`; `GetCurrentOutput() -> float` |
-| `UHapbeatSequenceComponent` | `HapbeatSequenceComponent.h` | `StartEntryId`, `StopEntryId`, `StopShotDelay = 0.05` (0–0.5) | Inherits Trigger `Fire` / `Stop` |
-| `UHapbeatStreamPlayback` | `HapbeatStreamPlayback.h` | `Id`, `Status = Deferred`, `DeferredReason = NoResolvedEndpoint`, `BaselineGain = 1` (all read-only) | `ApplyGainModulation(Modulator)`; `SetPan(NewPan)`; `SetLoop(bNewLoop)`; `GetLoop() -> bool`; `Stop()`; `GetGain() -> float`; `GetPan() -> float`; `IsStopped() -> bool`; `IsActive() -> bool`; `GetStatus()`; `GetDeferredReason()` |
-| `UHapbeatSubsystem` | `HapbeatSubsystem.h` | — | `Connect(InPort = 7700, InAppName = TEXT(""))`; `Play(EventId, Gain = 1, Target = TEXT(""), Pan = 0)`; `Stop(EventId, Target = TEXT(""))`; `StopAll(Target = TEXT(""))`; `Ping()`; `StreamClip(Clip, BaselineGain = 1, InitialGain = 1, Target = TEXT(""), bLoop = false, InitialPan = 0) -> UHapbeatStreamPlayback*`; `StopStream()`; override getters/setters; `IsConnected`; `GetAliveDeviceCount`; `IsAlive`; `IsStreaming`; `GetActivePlayback`; events `OnConnected`, `OnDisconnected`, `OnError`, `OnPong` |
+| `UHapbeatSequenceComponent` | `HapbeatSequenceComponent.h` | `StartEntryId`, `StopEntryId`, `StopShotDelay = 0.05` (≥0; slider 0–0.5) | Inherits Trigger `Fire` / `Stop` |
+| `FHapbeatStreamEndpointInfo` | `HapbeatStreamEndpointInfo.h` | `Address`, `Ip`, `Port = 0`, `StreamClass = Unknown`, `LeaseState = None`, `CapsGeneration = -1` (all read-only) | — |
+| `UHapbeatStreamPlayback` | `HapbeatStreamPlayback.h` | `Id`, `Status = Deferred`, `DeferredReason = NoResolvedEndpoint`, `BaselineGain = 1` (all read-only) | `ApplyGainModulation(Modulator)`; `SetPan(NewPan)`; `SetLoop(bNewLoop)`; `SetPlaybackRate(NewRate)`; `GetPlaybackRate() -> float`; `GetLoop() -> bool`; `Stop()`; `GetGain() -> float`; `GetPan() -> float`; `IsStopped() -> bool`; `IsActive() -> bool`; `GetStatus()`; `GetDeferredReason()` |
+| `UHapbeatSubsystem` | `HapbeatSubsystem.h` | — | `Connect(InPort = 7700, InAppName = TEXT(""))`; `Play(EventId, Gain = 1, Target = TEXT(""), Pan = 0)`; `Stop(EventId, Target = TEXT(""))`; `StopAll(Target = TEXT(""))`; `Ping()`; `ReacquireStreamOwnership()`; `StreamClip(Clip, BaselineGain = 1, InitialGain = 1, Target = TEXT(""), bLoop = false, InitialPan = 0) -> UHapbeatStreamPlayback*`; `StopStream()`; `SetAddressOverride(Player, InGroup, bPersist = false)`; `ClearPersistedAddressOverride()`; `GetOverridePlayer() -> int32`; `GetOverrideGroup() -> int32`; `IsConnected() -> bool`; `GetAliveDeviceCount() -> int32`; `IsAlive() -> bool`; `GetStreamEndpoints() -> TArray<FHapbeatStreamEndpointInfo>`; `IsStreaming() -> bool`; `GetActivePlayback() -> UHapbeatStreamPlayback*`; events `OnConnected`, `OnDisconnected`, `OnError`, `OnStreamEndpointChanged`, `OnPong` |
 | `UHapbeatTargetLibrary` | `HapbeatTargetLibrary.h` | — | `BuildTarget(Player = -1, Position = TEXT(""), Group = -1) -> FString`; `ParseTarget(Target, OutPlayer, OutPosition, OutGroup)`; `ResolveTarget(Target, OverridePlayer, OverrideGroup) -> FString`; `ApplyAddressPlaceholders(AppName, OverridePlayer, OverrideGroup) -> FString`; `AddressMatches(Target, DeviceAddress) -> bool` |
 | `UHapbeatTickEmitterComponent` | `HapbeatTickEmitterComponent.h` | `TickMode = AbsolutePosition`, `TickThreshold = 0.1` (≥0), `Axis = Y`, `bEmitOnInitialValue = false` | `FireFromValue(Value)`; `FireFromVector2D(Value)`; `FireNow()`; `ResetReference()` |
 | `UHapbeatTriggerComponent` | `HapbeatTriggerComponent.h` | `EventMap`, `EntryId`, `bTriggerEnabled = true`, `Cooldown = 0` (≥0), `GainMultiplier = 1` (0–2), `bVerboseLog = false`, event `OnFired` | `Fire()`; `FireWithGain(GainOverride)`; `FireScaled(Velocity, MinVelocity = 0, MaxVelocity = 10)`; `FireWithCurve(Value, Curve)`; `Stop()`; `SetGainMultiplier(NewMultiplier)`; `SetStreamPan(NewPan)`; `GetActivePlayback() -> UHapbeatStreamPlayback*` |

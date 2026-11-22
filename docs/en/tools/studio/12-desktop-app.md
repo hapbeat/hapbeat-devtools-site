@@ -10,7 +10,7 @@ The Hapbeat Studio desktop app is a Windows app that shows Studio (web) with the
 
 | | Desktop app | Web version |
 |---|---|---|
-| What you need | The app only | Chrome / Edge and the [Helper](/docs/tools/helper/getting-started/) (Python, pipx) |
+| What you need | The app only | Chrome / Edge and the [Helper](/en/docs/tools/helper/getting-started/) (Python, pipx) |
 | OS | Windows 10 / 11 | Windows / macOS |
 | Opening without a network | Opens the version it saved last | Not possible |
 
@@ -34,11 +34,12 @@ The Hapbeat Studio desktop app is a Windows app that shows Studio (web) with the
 
 ## Differences from the web version
 
-Every tab works the same as in the web version. The differences are:
+Every tab works almost the same as in the web version. The differences are:
 
 - **Tabs shown**: Kit, UI and Manage. Turn on "Show all features" in the panel opened from "Connection" at the top right to add the editor and scene tabs.
 - **"Connection" at the top right**: where the web version shows "Helper". It opens the app panel: built-in Helper status, Restart Helper, Open the log folder, Reset device discovery, Check for updates and the display switch.
-- **USB**: with a single Hapbeat on USB, the port is chosen without a chooser. A port chosen once stays usable after restarting the app.
+- **USB**: when the Hapbeat is the only USB serial device, the port is chosen without a chooser (if other USB serial devices are also connected, the chooser appears). A port chosen once stays usable after restarting the app.
+- **PC sound**: when you press "Play PC sound" in the Manage tab, the web version shows a share picker, but the app captures the sound playing on this PC directly, without a picker.
 
 ## Updates
 
@@ -56,14 +57,14 @@ Without an internet connection the app opens the version saved at the last onlin
 
 - The built-in Helper runs while the app runs and stops when the app closes.
 - It uses a fixed local port (7703), so while the app runs, Studio opened in a browser on the same PC works too.
-- On a PC where a [Helper installed with pipx](/docs/tools/helper/getting-started/) is already running, the app uses that one (the panel says it uses a separately installed Helper). To switch to the built-in Helper, run `hapbeat-helper stop` in a terminal; the built-in Helper takes over within seconds.
+- On a PC where a [Helper installed with pipx](/en/docs/tools/helper/getting-started/) is already running, the app uses that one (the panel shows "Ready (using a separately installed Helper v…)"). To switch to the built-in Helper, run `hapbeat-helper stop` in a terminal; the built-in Helper takes over within seconds.
 
 ## Troubleshooting
 
 | Symptom | What to do |
 |---|---|
 | Devices do not appear | Check that the PC and the Hapbeat are on the same 2.4 GHz Wi-Fi. If you did not allow the firewall prompt, allow `hapbeat-helper` in the Windows settings. Also try Reset device discovery in the panel. |
-| "Connection" at the top right is red | Open the panel and press Restart Helper. If that does not help, check `helper.log` via Open the log folder. |
+| The dot on "Connection" at the top right does not turn green (stays grey) | Open the panel and press Restart Helper. If that does not help, check `helper.log` via Open the log folder. |
 | A USB connection is not recognised | Use a cable that carries data, not a charge-only one. Try another USB port. |
 | The app does not start | See Smart App Control above. |
 
@@ -75,4 +76,4 @@ Uninstall "Hapbeat Studio" from Windows Settings → Apps → Installed apps. Wo
 
 ## OS
 
-Windows only. On macOS, use Studio (web) with the [Helper](/docs/tools/helper/getting-started/).
+Windows only. On macOS, use Studio (web) with the [Helper](/en/docs/tools/helper/getting-started/).

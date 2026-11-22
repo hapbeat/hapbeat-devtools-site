@@ -67,7 +67,7 @@ Volume is adjusted with the **analog volume knob** on the side of the device.
 
 Left and right are as seen with the on-screen text readable. If you assign VibMode Var/Fix to a button, you can switch between Var (volume adjustable) and Fix (fixed value), and the current mode can be shown on the OLED.
 
-> Each button supports separate actions for short press and Hold. For details, see the [UI tab](/en/docs/tools/studio/ui-tab/#pages-and-buttons).
+> Each button supports separate actions for short press and Hold. For details, see the [UI tab](/en/docs/tools/studio/ui-tab/#button-settings).
 
 ## OLED / LED Indicators
 

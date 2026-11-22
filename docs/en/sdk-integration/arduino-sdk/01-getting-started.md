@@ -8,7 +8,7 @@ sidebar:
 ---
 
 An Arduino library to drive Hapbeat haptic devices over **Wi-Fi UDP** from an
-ESP32 / M5Stack / ESP8266 / Arduino-compatible Wi-Fi board. Press a button →
+ESP32 / M5Stack / Arduino-compatible Wi-Fi board. Press a button →
 the Hapbeat buzzes, in the fewest steps.
 
 :::note[Library 1.0.0 or later is required]

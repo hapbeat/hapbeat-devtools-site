@@ -6,6 +6,14 @@ sidebar:
 description: OS-specific installation guide for `hapbeat-helper`, the CLI daemon that bridges Hapbeat Studio and your devices. Works on macOS and Windows.
 ---
 
+:::tip[If you use an AI coding agent]
+To have an AI agent learn about hapbeat-helper, give it the following prompt.
+
+```text
+I'm using hapbeat-helper. Read https://raw.githubusercontent.com/hapbeat/hapbeat-helper/master/AGENTS.md and follow its specification and best practices.
+```
+:::
+
 `hapbeat-helper` is a local daemon that bridges **Hapbeat Studio (Web)** and **Hapbeat devices (Wi-Fi LAN)**. It relays mDNS discovery, UDP broadcast, and raw TCP — operations a browser cannot perform on its own.
 
 ```
@@ -23,12 +31,12 @@ hapbeat-helper                  ← this CLI
 > If the "Helper" dot at the top right of Studio does not turn green, Helper is either not running or port 7703 is blocked. (Hover over it to see "hapbeat-helper v… (click to manage)". When the dot is red, clicking it opens the setup instructions.)
 
 :::tip[If you would rather not install Python (Windows)]
-Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/docs/tools/studio/desktop-app/).
+Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/en/docs/tools/studio/desktop-app/).
 :::
 
 ## Quick start (3 minutes)
 
-If Studio shows "Helper not connected", follow these 3 steps:
+If Studio shows "Helper disconnected", follow these 3 steps:
 
 ```bash
 # 1. Install pipx if you haven't already (one-time setup)
@@ -143,7 +151,7 @@ To remove auto-start:
 hapbeat-helper uninstall-service
 ```
 
-> ⚠️ Always run `hapbeat-helper uninstall-service` **before** running `pipx uninstall hapbeat-helper`. If the entry is left behind after the binary is removed, you will get a "command not found" error on the next login.
+> ⚠️ Always run `hapbeat-helper uninstall-service` **before** running `pipx uninstall hapbeat-helper`. If the entry is left behind after the binary is removed, you may get a "command not found" error on the next login.
 
 > For details on how auto-start behaves, PC impact, and security risks, see **[Security & Behavior](/en/docs/tools/helper/security/)**. Read it before using Helper on a public Wi-Fi network.
 
@@ -247,13 +255,13 @@ On Unix, a running executable can be deleted (the inode lives until the process 
 **Recovery:**
 
 ```bash
-# 1. Unload the launchd job (also stops the process, no respawn)
+# 1. Unload the launchd job (= also stops the process)
 launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.hapbeat.helper.plist
 
 # 2. Kill any remaining foreground process
 pkill -f 'hapbeat[-_]helper'
 
-# 3. Reinstall if fully removed
+# 3. Re-run pipx install / upgrade if needed
 pipx install hapbeat-helper        # if it was uninstalled
 
 # 4. Re-register auto-start

@@ -17,7 +17,7 @@ In the manifest, the delivery method is determined by **which bucket the Event i
 | **Fire** | `events` (command) | PLAY/STOP packet with Event ID | Command (a few bytes) | Short one-shot effects |
 | **Clip** | `stream_events` (stream) | STREAM_BEGIN / STREAM_DATA / STREAM_END | AudioClip-derived PCM streaming | Long-form, dynamic modulation, prototyping |
 
-Placing the same Event ID in **both buckets** expresses "playable as either Fire or Clip (= BOTH mode)." In Studio's Kit tab, switch with each event's Playback mode (FIRE / CLIP / BOTH); you can also change all events at once with the bulk-change control.
+Placing the same Event ID in **both buckets** expresses "playable as either Fire or Clip (= BOTH mode)." In Studio's Kit tab, switch with each event's Playback mode (FIRE / CLIP / BOTH); you can also change all events at once with "Change all…".
 
 > Up through schema 1.x, entries had a `mode: "command" | "stream_clip" | "stream_source"` field. In schema 2.0.0 this was replaced by bucket separation, and the `mode` field and `stream_source` mode were removed.
 

@@ -99,7 +99,7 @@ Zone_Root (← ★ attach Trigger here)
 └─ SourceObject (← reachable via binding source path "SourceObject")
 ```
 
-If the Trigger is on the zone root, all child GameObjects become reachable as binding sources via the preset (no hierarchy constraint). This is the **pattern that maximizes EventMap management**.
+If the Trigger is on the zone root, all child GameObjects become reachable as binding sources via the preset (without running into the hierarchy constraint). This is the **pattern that maximizes EventMap management**.
 
 → Showcase Z3 uses this pattern: SequenceTrigger on the `Z3_Fishing` root, with `FishingObject` as the child source.
 
@@ -136,7 +136,7 @@ private void Update() {
 | Share the same binding across multiple Triggers | **Linked preset** (auto-attach) |
 | Compute the modulator from combined game state (thresholds, multi-value composition) | **Script-driven** |
 
-Showcase Z3 is the canonical example of Linked preset; Z5 is the canonical example of script-driven. Reading both side by side helps develop intuition for which to use.
+In the Showcase, **Z3 is the canonical example of Linked preset, and Z5 is the canonical example of script-driven**. Reading both side by side helps develop intuition for which to use.
 
 ## Driving from Script (Imperative Pattern)
 

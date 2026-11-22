@@ -83,7 +83,7 @@ hapbeat-helper (pip install hapbeat-helper)
 Hapbeat device (demo-kit deployed)
 ```
 
-In `examples/games/demo-kit/`, `fps-kit/` (`fps-kit-manifest.json` + `install-clips/` and `stream-clips/`) and `shell-kit/` (`shell-kit-manifest.json`) are the Kits to deploy to the device. If you Deploy them to the target device from **Hapbeat Studio**, the haptics corresponding to the event ids the games send (e.g. `fps-kit.block`) will play. The games still run without deploying it — only the haptics are silent (the event isn't on the device, so it's ignored).
+In `examples/games/demo-kit/`, `fps-kit/` (`fps-kit-manifest.json` + `install-clips/` and `stream-clips/`) and `shell-kit/` (`shell-kit-manifest.json`) are the Kits to deploy to the device. If you Deploy them to the target device from **Hapbeat Studio**, the haptics corresponding to the event ids the games send (e.g. `fps-kit.block`) will play. The games still run without deploying them — only the haptics are silent (the event isn't on the device, so it's ignored).
 
 ### How to run
 

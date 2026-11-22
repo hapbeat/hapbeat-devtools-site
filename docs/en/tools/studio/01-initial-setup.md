@@ -6,6 +6,14 @@ sidebar:
   order: 1
 ---
 
+:::tip[For those using an AI coding agent]
+To have an AI understand Hapbeat Studio, enter the prompt below.
+
+```text
+I am using Hapbeat Studio. Read https://raw.githubusercontent.com/hapbeat/hapbeat-studio/master/AGENTS.md and follow its specification and best practices.
+```
+:::
+
 This page covers everything you need to do to get Hapbeat working for the first time. **The onboarding wizard displayed on the right side of Studio's Manage tab** will guide you through each step. Once connected to Wi-Fi, you won't need a USB cable again.
 
 > 💡 Flash the firmware over USB and configure Wi-Fi once. From then on, simply power on the device and it will appear in Studio automatically via LAN/Wi-Fi.
@@ -16,7 +24,7 @@ This page covers everything you need to do to get Hapbeat working for the first 
 - **USB cable** (USB-C cable capable of data transfer — charge-only cables will not work)
 - **PC** (Windows / macOS / Linux, Chrome or Edge browser)
 - **Wi-Fi network** (2.4 GHz required; SSID and password)
-- **`hapbeat-helper`** installed and running (`pipx install hapbeat-helper`) (on Windows, the [desktop app](/docs/tools/studio/desktop-app/) also works)
+- **`hapbeat-helper`** installed and running (`pipx install hapbeat-helper`) (on Windows, the [desktop app](/en/docs/tools/studio/desktop-app/) also works)
 
 ## Overall Workflow
 
@@ -36,7 +44,7 @@ flowchart TD
 ## Step 0: Open Studio and Start Helper
 
 :::tip[If you would rather not install Python (Windows)]
-Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/docs/tools/studio/desktop-app/).
+Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/en/docs/tools/studio/desktop-app/).
 :::
 
 1. Open Studio in your browser: <https://studio.hapbeat.com/en/>
@@ -101,6 +109,6 @@ To switch to a different saved profile, click **"Connect"** on its row in the li
 | No COM port listed in Step 1 | Verify that the USB cable supports data transfer (not charge-only) / try a different USB port |
 | Flash fails with `status 201` | Try a different USB port / USB cable / USB hub |
 | Wi-Fi does not connect (`ssid not found`) | 5 GHz-only SSIDs are not supported; select a 2.4 GHz SSID |
-| Device does not appear in sidebar | Wait several seconds / restart Helper / power cycle Hapbeat |
+| Device does not appear in sidebar | Wait a few tens of seconds / restart Helper / power cycle Hapbeat |
 
 Implementation note: The wizard component is `src/components/devices/OnboardingWizard.tsx`. All serial connections within Studio go through the single master store `src/stores/serialMaster.ts` (the Web Serial API allows only one owner per port, so Studio uses a single master globally). The underlying Serial communication layer is in `src/utils/serialConfig.ts` (line-based JSON protocol) and `src/utils/serialFlasher.ts` (esptool-js wrapper).

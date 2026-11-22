@@ -11,7 +11,7 @@ The Hapbeat Unity SDK can be installed **directly from a Git URL** via the Unity
 
 ## Requirements
 
-- **Unity 6 (6000.0) or later** (verified: 6000.3.12f1, 6000.3.15f1, 6000.0.59f2). If you have no preference, 6000.3.12f1 is what the Hapbeat demos are built with.
+- **Unity 6 (6000.0) or later** (verified: 6000.3.12f1, 6000.3.15f1, 6000.0.59f2). If you have no preference, we recommend 6000.3.12f1, the version used to build the Hapbeat demos.
 - **Git** installed on your PC and available on PATH (required because Unity runs `git clone` internally)
 - A network environment where you can connect to the devices on the same network (the same subnet)
 - Set Active Input Handling to **"Both"** (the Unity 6 default) or "Input System Package". The samples' key controls (Space / R / F, etc.) and `HapbeatKeyDispatcher` read input through the Input System package (`com.unity.inputsystem` 1.0.0 or later). Without the package, the key controls do not respond

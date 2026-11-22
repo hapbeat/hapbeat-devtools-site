@@ -20,7 +20,7 @@ Each Kit Event row has a 3-button radio to select a mode.
 
 The manifest has no mode field; the mode is determined by which dictionary (bucket) the Event is in.
 
-Click the **"Mode info"** button in the Kit header to open a modal summarizing the behavior of each mode and "what flows over the wire."
+Click the **"Mode help"** button in the Events header to open a modal summarizing the behavior of each mode and "what flows over the wire."
 
 ## How to Switch
 
@@ -28,7 +28,7 @@ Click the **"Mode info"** button in the Kit header to open a modal summarizing t
 2. Click the mode pill on the right side of the row (`> FIRE` / `♪ CLIP` / `>♪ BOTH`).
 3. Press **Save Folder** or **Deploy** — the WAV destination (`install-clips/` ↔ `stream-clips/`) is automatically restructured.
 
-Use the **"Bulk edit…"** select in the Kit header to switch all Events in the Kit to `FIRE` / `CLIP` / `BOTH` at once.
+Use the **"Change all…"** select in the Events header to switch all Events in the Kit to `FIRE` / `CLIP` / `BOTH` at once.
 
 ## BOTH Mode Behavior
 
@@ -43,7 +43,7 @@ stream_events: {
 }
 ```
 
-Because both buckets share the same name, the SDK only needs to call a single Event ID and can choose either the FIRE or CLIP transport depending on the situation. WAVs are written to both locations (`install-clips/` and `stream-clips/`).
+Both buckets list the same Event ID, so the SDK decides which entry to use. The Python SDK and the JS SDK use the clip side (`stream_events`) when you call that id. The Unity SDK chooses FIRE or CLIP with the EventMap's `Mode`. WAVs are written to both locations (`install-clips/` and `stream-clips/`).
 
 > 💡 BOTH is a **convenience feature for the development phase**. For production releases, it is generally recommended to commit each Event to a single transport (to conserve resources and ensure predictable behavior).
 
@@ -62,7 +62,7 @@ Input WAV sample rate and bit depth do not matter — floating-point, 24/32-bit,
 
 ### FIRE is limited by Kit partition capacity
 
-WAVs under `install-clips/` are written to the device's clip storage area. The capacity gauge in the Kit panel shows the selected device's used and free space and the Kit's estimated size. Deploy is not possible if the Kit does not fit (CLIP clips are not stored on the device, so they are not counted). For long files, either:
+WAVs under `install-clips/` are written to the device's clip storage area. The capacity gauge in the Kit panel shows the used and free space of the device you deploy to and the Kit's estimated size (with several devices, the one with the least free space). Deploy is not possible if the Kit does not fit. CLIP clips are not stored on the device, so they are not counted. For details, see [Kit tab](/en/docs/tools/studio/kit-tab/). For long files, either:
 
 - Split them into shorter clips, or
 - Switch the mode to CLIP to use streaming instead.
@@ -74,5 +74,5 @@ When testing CLIP playback from Studio, Helper must be connected and the device 
 ## Related Links
 
 - [](/en/docs/concepts/fire-vs-clip/) — Decision criteria for mode selection (concepts)
-- [Build and Distribute a Kit](./kit-design/) — How to assemble a Kit in Studio
+- [Build and Distribute a Kit](/en/docs/tools/studio/kit-design/) — How to assemble a Kit in Studio
 - [](/en/docs/concepts/event-id-and-kit/) — the spec of the two dictionaries (buckets), `events` and `stream_events`

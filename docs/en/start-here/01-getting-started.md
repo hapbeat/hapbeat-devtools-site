@@ -3,8 +3,16 @@ title: Getting Started
 kind: tutorial
 sidebar:
   order: 1
-description: The fastest path to your first haptic output with Hapbeat. Install Helper → open Studio → configure Wi-Fi → play a sample clip.
+description: The fastest path to your first haptic output with Hapbeat. Install Helper → open Studio → configure Wi-Fi → play a sample clip to verify it works.
 ---
+
+:::tip[If you use an AI coding agent]
+To have your AI understand the Studio and Helper used in this procedure, enter the prompt below.
+
+```text
+I am using Hapbeat Studio and hapbeat-helper. Read and follow https://raw.githubusercontent.com/hapbeat/hapbeat-studio/master/AGENTS.md and https://raw.githubusercontent.com/hapbeat/hapbeat-helper/master/AGENTS.md.
+```
+:::
 
 This page walks you through **playing vibration from a wireless Hapbeat (Duo WL / Band WL) via Studio over Wi-Fi UDP**.
 
@@ -23,7 +31,7 @@ The Hapbeat SDK has two flows: the **Setup & Design flow** (Studio + Helper) and
 ### Game / App Runtime Flow
 
 - SDKs such as the **Unity SDK** send haptic events from Quest / PC / smartphone to Hapbeat over Wi-Fi UDP (unicast to discovered devices by default; it falls back to broadcast only while no device has been discovered yet).
-- Simply bind events like `onClick` or `OnCollisionEnter` to haptics — no extra configuration needed at runtime.
+- Haptics work simply by binding events such as `onClick` or `OnCollisionEnter` to them.
 - Studio and Helper are **not required** during app execution.
 
 ### What You Need
@@ -41,7 +49,7 @@ The Hapbeat SDK has two flows: the **Setup & Design flow** (Studio + Helper) and
 ## Step 1 — Install Helper
 
 :::tip[If you would rather not install Python (Windows)]
-Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/docs/tools/studio/desktop-app/).
+Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/en/docs/tools/studio/desktop-app/).
 :::
 
 Open Command Prompt / PowerShell (Windows) or Terminal (macOS) and run the commands below. **The working directory does not matter.**
@@ -69,7 +77,7 @@ hapbeat-helper start
 For detailed OS-specific instructions and troubleshooting, see **[](/en/docs/tools/helper/getting-started/)**.
 
 :::tip[Auto-start (run in background)]
-You can configure Helper to start automatically at login so you never need to run the command manually.
+You can configure Helper to start automatically when your PC starts, so you never need to run the command manually.
 See [](/en/docs/tools/helper/getting-started/) for details.
 :::
 
@@ -132,7 +140,7 @@ Studio only reads from and writes to the working directory you selected here. No
 :::caution[Noticeable delay between playback and vibration]
 The delay between triggering a waveform and feeling the vibration should be a few milliseconds — **vibration should arrive almost simultaneously with the click**. This is the normal behavior.
 
-If you experience a clear 0.5–several second delay, or vibration occasionally fails to arrive, **this is not normal**. This can happen in specific situations such as after the PC wakes from sleep while Helper is running. To recover:
+If you experience a clear 0.5–several second delay, or vibration occasionally fails to arrive, **this is not normal**. This can happen in specific situations such as after the PC wakes from sleep while Helper is running. The cause is still under investigation, but you can recover with the steps below:
 
 1. Stop Helper with `hapbeat-helper stop` (in the Studio desktop app, click "Connection" at the top right and choose "Restart Helper")
 2. Restart it (`hapbeat-helper start`; if you use auto-start, `hapbeat-helper install-service`)
@@ -151,7 +159,7 @@ Your Hapbeat playback environment is ready. Next, trigger vibration from your ap
 The fastest guide to installing the SDK in a new Unity project and playing vibration from a sample scene.
 :::
 
-For Unreal SDK, Creative Kit, and other upcoming integrations, see [](/en/docs/support/coming-soon/).
+If you use Unreal Engine, see [](/en/docs/sdk-integration/unreal-sdk/getting-started/). For Creative Kit and others, see [](/en/docs/support/coming-soon/).
 
 ## Further Reading
 

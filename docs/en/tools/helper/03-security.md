@@ -50,7 +50,7 @@ Even without Helper running, **anyone on the same Wi-Fi LAN as a Hapbeat device*
 | TCP 7701 authentication | None | Any device on the same LAN can send commands to the Hapbeat TCP 7701 port |
 | Wi-Fi password protection | **Write-only** | Passwords can only be written — they are never returned to any caller after storage (API-key style). `list_wifi_profiles` returns only the SSID and a `has_pass` flag |
 | Haptic actuation | Possible | Anyone can send arbitrary vibration packets (UDP 7700). A third party could maliciously trigger vibrations |
-| Firmware flashing | Requires physical access | OTA is delivered over TCP 7701, but the device can also be flashed via USB Serial. Someone with physical access to a PC running Helper could flash arbitrary firmware |
+| Firmware flashing | Requires physical access | OTA is delivered over TCP 7701, but **the device can also be flashed via USB Serial**. Someone with physical access to a PC running Helper could flash arbitrary firmware |
 
 ### 3) Recommended usage
 
@@ -59,8 +59,8 @@ Even without Helper running, **anyone on the same Wi-Fi LAN as a Hapbeat device*
 | Home / personal dev machine | ✅ OK | ✅ OK |
 | Trusted office LAN | ✅ OK | ✅ OK |
 | **Public Wi-Fi (café, hotel)** | ✅ OK (no data-leak path through Helper) | ⚠️ A third party could prank-trigger haptics, but Wi-Fi passwords and other credentials are not exposed |
-| Shared PC / kiosk / exhibition booth | ⚠️ Physical access enables arbitrary firmware flashing. Avoid leaving Helper resident | ⚠️ Do not leave Hapbeat in a state where it can be physically accessed by strangers |
-| Mobile tethering / hotspot | ✅ OK | ✅ OK |
+| Shared PC / kiosk / exhibition booth | ⚠️ Physical access enables arbitrary firmware flashing. Avoid leaving Helper resident | ⚠️ Do not exhibit Hapbeat in a state where it can be detached and taken away |
+| Mobile tethering | ✅ OK | ✅ OK |
 
 Practical guidelines:
 - ✅ For everyday development, use `install-service` to keep Helper resident for a seamless experience.
@@ -106,5 +106,5 @@ GUI inspection:
 
 | Symptom | Fix |
 |---|---|
-| Defender / Firewall showed a warning after installing Helper | This is normal behavior for LAN communication. Allowing **Private network** access only is sufficient (`Public` is not needed) |
+| Defender / Firewall showed a warning after installing Helper | This is normal behavior for LAN communication. Allowing `Private network` access only is sufficient (`Public` is not needed) |
 | Want to see which SSIDs are saved on the Hapbeat device | In Studio, go to the **Manage** tab → select the device → Settings → Wi-Fi settings and click "⟳ Refresh list" to list SSIDs. Individual profiles can also be removed from the same section with "Remove" (passwords are never displayed) |

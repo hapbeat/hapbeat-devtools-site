@@ -25,7 +25,7 @@ runtime / bundler and automatically picks the correct build.
 
 ## Why three builds are needed
 
-Hapbeat devices receive **UDP** on the LAN and self-filter on the in-packet target,
+Hapbeat devices receive **UDP** on the LAN and self-filter on the in-packet target
 (details in [](/en/docs/concepts/group-player-addressing/)). Node can send UDP directly with
 `node:dgram` and React Native with `react-native-udp`, but **the browser sandbox does not
 permit raw UDP**.
@@ -180,8 +180,8 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 ### Platform permission notes
 
 - **Android**: the `INTERNET` permission is granted by default, and broadcast send works out
-  of the box. Receiving discovery PONGs may need a multicast lock on some networks. AP /
-  client isolation can block broadcast.
+  of the box. Receiving discovery PONGs may need a multicast lock on some networks. On a
+  network with AP / client isolation enabled, broadcasts do not reach the device.
 - **iOS 14+**: requires the Local Network permission
   (add `NSLocalNetworkUsageDescription` to `Info.plist`).
 

@@ -303,7 +303,7 @@ pipx uninstall hapbeat-helper
 |---|---|
 | `start` exits immediately | Run `status` to see if port 7703 is taken by another process, or if an auto-start Helper is already running |
 | `status` shows unreachable | Check `service-status` for running state / Windows: `netstat -ano \| findstr :7703` to confirm listening |
-| `logs` shows "log file does not exist" | Auto-start has not started (`service-status` to confirm) / Foreground `start` output is not written to the log file |
+| `logs` shows "log file does not exist" | Auto-start has not started (`service-status` to confirm) / On Windows, output from a foreground `start` is not written to `logs` (it goes to stdout only) |
 | The "Helper" dot at the top right of Studio does not turn green | Helper is not running, or port 7703 is blocked by a firewall |
 | Helper does not come back after `stop` on macOS | The auto-start registration remains, so Helper starts on the next login. To start it right now, run `install-service` |
 

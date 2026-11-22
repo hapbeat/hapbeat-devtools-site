@@ -18,7 +18,7 @@ For the Trigger family see [](/en/docs/sdk-integration/unity-sdk/triggers/), and
 
 ## Hapbeat Address Override Panel
 
-Adding a single one to a GameObject generates a runtime UI with Player -/+ , Group -/+ , Play, Apply and Exit. You do not need to build a UI hierarchy in the scene. For its purpose and design background, see [](/en/docs/sdk-integration/unity-sdk/targeting/#override-targeting).
+Adding a single one to a GameObject generates a runtime UI with Player -/+ , Group -/+ , Play, Apply and Exit. You do not need to build a UI hierarchy in the scene. For its purpose and design background, see [](/en/docs/sdk-integration/unity-sdk/targeting/#select-an-address-override).
 
 ### Main settings
 

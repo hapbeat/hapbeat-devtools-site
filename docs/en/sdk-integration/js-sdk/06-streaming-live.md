@@ -80,7 +80,7 @@ chunks, and you get a continuous tone with no boundary clicks.
 
 ## Mixing with other sources
 
-When it goes to the same device as another clip, `streamPcm`, or a different `openStream`, the SDK mixes them and sends the result. A live source ends only the part you stop with `close()` or `stop()`.
+When it goes to the same device as another clip, `streamPcm`, or a different `openStream`, the SDK mixes them and sends the result. Calling `close()` or `stop()` on a live source ends only that source.
 
 ## Worked example: continuously presenting a directional tone from a game loop
 

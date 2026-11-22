@@ -59,23 +59,40 @@ const SOURCES = DOCS_SOURCES;
 // SDK ごとに複製したくない説明は、Concepts のページを正本にして build 時に
 // 埋め込む。出力側には start/end marker も残すため、正本を編集したときに既に
 // 取り込まれた SDK ページも差分だけ更新できる。
+// locale ごとに正本を持つ（EN のページには EN の正本を差し込む）。
 const SHARED_DOCS = {
   'targeting-overview': {
-    source: path.join(ROOT, 'docs', 'ja', 'concepts', '05-targeting.md'),
-    heading: 'ターゲティングの概要',
+    ja: {
+      source: path.join(ROOT, 'docs', 'ja', 'concepts', '05-targeting.md'),
+      heading: 'ターゲティングの概要',
+      note: '共通ガイド「<a href="/docs/concepts/targeting/" target="_blank" rel="noopener noreferrer">ターゲティング</a>」と同じ内容を表示しています。',
+    },
+    en: {
+      source: path.join(ROOT, 'docs', 'en', 'concepts', '05-targeting.md'),
+      heading: 'Targeting overview',
+      note: 'This shows the same content as the shared guide "<a href="/en/docs/concepts/targeting/" target="_blank" rel="noopener noreferrer">Targeting</a>".',
+    },
   },
 };
 function stripFrontmatter(raw) {
   return raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').trim();
 }
 
+// 取り込み先のパスから locale を決める（EN_TARGET の下は en、それ以外は ja）。
+function localeOf(filePath) {
+  const rel = path.relative(EN_TARGET, path.resolve(filePath));
+  return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? 'en' : 'ja';
+}
+
 async function expandSharedDocIncludes(filePath) {
   if (!filePath.endsWith('.md') && !filePath.endsWith('.mdx')) return;
   let content = await readFile(filePath, 'utf8');
   let changed = false;
+  const locale = localeOf(filePath);
 
-  for (const [key, shared] of Object.entries(SHARED_DOCS)) {
-    if (!existsSync(shared.source)) continue;
+  for (const [key, byLocale] of Object.entries(SHARED_DOCS)) {
+    const shared = byLocale[locale];
+    if (!shared || !existsSync(shared.source)) continue;
     const overview = stripFrontmatter(await readFile(shared.source, 'utf8'));
     const expanded = [
       `<!-- hapbeat:shared:start ${key} -->`,
@@ -83,7 +100,7 @@ async function expandSharedDocIncludes(filePath) {
       '',
       overview,
       '',
-      `<small>共通ガイド「<a href="/docs/concepts/targeting/" target="_blank" rel="noopener noreferrer">${shared.heading.replace('の概要', '')}</a>」と同じ内容を表示しています。</small>`,
+      `<small>${shared.note}</small>`,
       '<div class="hb-shared-doc-end" data-hb-shared-doc-end="' + key + '" aria-hidden="true"></div>',
       '',
       `<!-- hapbeat:shared:end ${key} -->`,
@@ -91,9 +108,10 @@ async function expandSharedDocIncludes(filePath) {
       '---',
     ].join('\n');
     const existing = new RegExp(`<!-- hapbeat:shared:start ${key} -->[\\s\\S]*?<!-- hapbeat:shared:end ${key} -->`, 'g');
+    // 置換文字列の $ を特殊文字として解釈させないよう、関数で返す。
     const next = content
-      .replace(existing, expanded)
-      .replace(new RegExp(`<!-- hapbeat:include ${key} -->`, 'g'), expanded);
+      .replace(existing, () => expanded)
+      .replace(new RegExp(`<!-- hapbeat:include ${key} -->`, 'g'), () => expanded);
     if (next !== content) { content = next; changed = true; }
   }
 
@@ -106,6 +124,11 @@ async function walkAndExpandSharedDocIncludes(dir) {
     if (entry.isDirectory()) await walkAndExpandSharedDocIncludes(filePath);
     else if (entry.isFile()) await expandSharedDocIncludes(filePath);
   }
+}
+
+function isSharedDocSource(filePath) {
+  return Object.values(SHARED_DOCS).some(byLocale =>
+    Object.values(byLocale).some(shared => path.resolve(filePath) === path.resolve(shared.source)));
 }
 
 // 各リポジトリの CHANGELOG.md を docs ポータルに公開する設定。
@@ -431,7 +454,8 @@ async function normalizeMarkdownFrontmatter(filePath, { orderFromPrefix = null }
   let bodyWithoutLeadingH1 = body.replace(/^(?:[ \t]*\n)*#\s+[^\n]+\n+/, '');
   if (filePath.replace(/\\/g, '/').includes('/unreal-sdk/')) {
     const { rewriteUnrealDocLinks } = await import('./unreal-doc-links.mjs');
-    bodyWithoutLeadingH1 = rewriteUnrealDocLinks(bodyWithoutLeadingH1);
+    // EN の写し（en/docs/ の下）は EN のページへ向ける。
+    bodyWithoutLeadingH1 = rewriteUnrealDocLinks(bodyWithoutLeadingH1, { locale: localeOf(filePath) });
   }
   if (bodyWithoutLeadingH1 !== body) changed = true;
 
@@ -506,6 +530,7 @@ async function main() {
     await resetDir(EN_TARGET);  // en/docs/ のみ wipe (en/index.mdx 等の手書き top-level は温存)
     await cp(enDocs, EN_TARGET, { recursive: true });
     await walkAndNormalize(EN_TARGET);
+    await walkAndExpandSharedDocIncludes(EN_TARGET);
     console.log('  ok: docs/en/ → en/docs/ (EN locale)');
   }
 
@@ -531,7 +556,10 @@ async function main() {
     await walkAndNormalize(dest);
     await walkAndExpandSharedDocIncludes(dest);
     const englishDest = path.join(EN_TARGET, src.short);
-    if (await isDir(englishDest)) await walkAndNormalize(englishDest);
+    if (await isDir(englishDest)) {
+      await walkAndNormalize(englishDest);
+      await walkAndExpandSharedDocIncludes(englishDest);
+    }
     // (auto-gen index.md は無効化。/docs/<section>/ は 404 で OK の方針)
   }
 
@@ -627,8 +655,9 @@ async function startWatch() {
         try {
           await syncOneFile(filePath, srcDir, destBase);
           // 共通正本の更新時は、それを参照する全 SDK ページを再展開する。
-          if (path.resolve(filePath) === path.resolve(SHARED_DOCS['targeting-overview'].source)) {
+          if (isSharedDocSource(filePath)) {
             await walkAndExpandSharedDocIncludes(TARGET_PARENT);
+            await walkAndExpandSharedDocIncludes(EN_TARGET);
           }
           console.log(`[fetch-docs] ${event}: ${path.relative(ROOT, filePath)}`);
         } catch (e) {

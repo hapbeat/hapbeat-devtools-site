@@ -1,130 +1,279 @@
 ---
 title: Set Up MQTT Alerts
 kind: tutorial
-description: Connect three nodes — sensor, broker, and Hapbeat receiver — over MQTT to build a facility alert that always gets noticed, in the shortest path.
+description: Connect three nodes — sensor, broker, and Hapbeat receiver — over MQTT to build a facility alert that always gets noticed, in the shortest path. Written for people new to the Hapbeat SDK.
 sidebar:
   order: 7
+  label: MQTT Alert Setup
 ---
 
-When a sensor detects a color (state), it triggers a Hapbeat (wearable device) over MQTT to vibrate and **loop until stopped with a button** — the shortest path to a facility alert for hospitals and care settings where the wearer "must be notified."
+When a sensor detects a color (state), it triggers a Hapbeat (wearable device) over MQTT to vibrate and **loop until stopped with a button** — the shortest path to a setup for hospitals and care facilities where the wearer "must be notified."
 
-This setup consists of three nodes.
+This page is written for **people who are new to the Hapbeat SDK**, including non-engineers. No programming is required. The work is a one-time Helper install in a **PC terminal (PowerShell on Windows / Terminal on macOS)**; after that, everything is done in the browser with a USB cable.
+
+## Architecture
+
+You bring up and connect three nodes, one after another.
 
 ```mermaid
+%%{init: {'flowchart': {'useMaxWidth': false, 'htmlLabels': true, 'nodeSpacing': 80, 'rankSpacing': 80}}}%%
 flowchart LR
-    S["🎨 Sensor<br/>(M5 ATOM Lite)"] -->|publish<br/>default-topic/play| B["📡 Broker<br/>(M5 AtomS3)"]
-    B -->|subscribe<br/>default-topic/play| R["📳 Hapbeat receiver<br/>(Band / Necklace)"]
-    R -.->|long-press button to stop = ack| R
+    S["🎨 Sensor<br/>M5 ATOM Lite"] -->|publish<br/>default-topic| B["📡 Broker<br/>M5 AtomS3"]
+    B -->|subscribe<br/>default-topic| R["📳 Receiver<br/>Hapbeat"]
 ```
 
-| Role | Hardware | Firmware type (Studio) | Job |
+| Node | Hardware | Type tag in Studio | Job |
 |---|---|---|---|
-| **Sensor** | M5 ATOM Lite + color sensor | Peripheral → Sensor transmitter | Detects a color and publishes to `<topic>/play` |
-| **Broker** | M5 AtomS3 | Peripheral → Broker | The MQTT broker itself (relay). Advertises via mDNS |
-| **Receiver (Hapbeat)** | Band / Necklace | Hapbeat | Subscribes to `<topic>/play`; vibrates, shows OLED, alerts |
-
-> 💡 First complete [initial setup (serial connect → firmware flash → Wi-Fi)](/en/docs/tools/studio/initial-setup/) for all three nodes, then proceed to the MQTT configuration on this page. They must be on the same Wi-Fi (same LAN).
+| <span style="white-space:nowrap">🎨 Sensor</span> | M5 ATOM Lite + color sensor | `SENDER` | Detects a color and publishes over MQTT |
+| <span style="white-space:nowrap">📡 Broker</span> | M5 AtomS3 | `BROKER` | The MQTT server itself (relays between the 3 nodes); advertises itself via mDNS |
+| <span style="white-space:nowrap">📳 Receiver</span> | Hapbeat (Band / Necklace) | `RECEIVER` | Vibrates, shows the alert text on the OLED, and stops with a button |
 
 ## What You Need
 
-- **Sensor** (M5 ATOM Lite + color sensor) × 1
-- **Broker** (M5 AtomS3) × 1
 - **Hapbeat receiver** (Band / Necklace) × 1 or more
-- **USB cable** (data-capable), **PC** (Chrome / Edge), **2.4 GHz Wi-Fi**
-- **`hapbeat-helper`** running (see [initial setup](/en/docs/tools/studio/initial-setup/))
-- A **Kit** for the receiver (alert events, e.g. `urgent` / `calm` in `alert-kit`)
+- **Broker** (M5 AtomS3) × 1
+- **Sensor** (M5 ATOM Lite + color sensor) × 1
+- **PC** (Windows / macOS, Chrome or Edge)
+- **USB-C cable** (data-capable — charge-only cables do not work)
+- **2.4 GHz Wi-Fi LAN** — all four parties, **including the PC used for setup** (3 nodes + PC), must be on the same LAN
+
+:::note[Shipping state]
+All devices **ship with firmware already flashed**. You do not need to flash firmware over USB Serial before checking operation (see [Re-flash the firmware](#re-flash-the-firmware)).
+:::
 
 ## Overall Flow
 
-1. Configure the **broker** first (setting it up early makes later auto-discovery easy)
-2. Configure the **receiver (Hapbeat)** (auto-detect broker → subscribe topics → alert behavior)
-3. Configure the **sensor** (auto-detect broker → color → event mapping)
-4. **Test end to end** (detect a color → receiver vibrates → stop with the button)
+Follow this page from top to bottom and you go from a clean environment straight through to a working check.
 
-For each node, you "connect over USB, configure, then move it onto Wi-Fi and unplug USB." Connect by **pressing ＋ in the left "USB Serial" section, then pressing the card's ⚙ Settings to open a configuration connection**. Do not check the ☑ (checking it moves on to the firmware flashing steps). The broker and sensor already have their firmware at shipment, so you do not need to choose a node type; press "Open Wi-Fi setup →" and add the SSID and password in the **Wi-Fi** tab (candidates from ⟳ Scan can be selected).
+1. **[Step A](#step-a-connect-the-hapbeat-receiver-to-wi-fi)** — Connect the Hapbeat receiver to Wi-Fi (separate page: Getting Started Steps 1–4)
+2. **[Step B](#step-b-prepare-the-hapbeat-receiver-for-mqtt)** — Replace the Hapbeat's display for MQTT and deploy a Kit
+3. **[Step C](#step-c-prepare-the-broker)** — Connect the broker to Wi-Fi
+4. **[Step D](#step-d-prepare-the-sensor)** — Put the sensor on Wi-Fi and map color → event
+5. **[Step E](#step-e-verify-operation)** — Check that all 3 nodes are connected → hold up a color and confirm vibration
 
 ---
 
-## Part 1: Configure the Broker
+## Step A: Connect the Hapbeat receiver to Wi-Fi
 
-1. Connect the broker (AtomS3) over USB and onboard it per [initial setup](/en/docs/tools/studio/initial-setup/).
-   - For "Node type" during flashing, choose **Peripheral** → **Broker**.
-   - Configure Wi-Fi to put it on the LAN.
-2. Select the broker in the Manage tab and open the **MQTT tab**.
-3. **Broker settings**:
-   - Leave the **fixed host octet** (default `10`) and **port** (default `1883`) as is.
-   - Press **Update** (a port change takes effect after a restart).
-4. The broker begins advertising itself via mDNS (`_mqtt._tcp`). Its LCD shows status (connected client count, last publish).
+First, confirm that the Hapbeat vibrates on its own. For this part, follow the **common setup guide**.
 
-> The broker is the **MQTT broker itself** (it does not connect to an external broker — it becomes one). The sensor and receiver below auto-detect it.
+➡ **Go through Step 1 to Step 4 of <a href="/en/docs/start-here/getting-started/" target="_blank" rel="noopener noreferrer">Getting Started</a>** (it opens in a new tab; when you finish, come back to this tab and go to Step B).
 
-## Part 2: Configure the Receiver (Hapbeat)
+There you do the following:
 
-1. Connect the receiver (Band / Necklace) over USB and onboard it. For firmware type, choose **Hapbeat** (default) → pick your variant. Configure Wi-Fi.
-2. Confirm a **Kit** is installed (a Kit containing alert events, e.g. `alert-kit`). You can flash it from the Kit tab.
-3. Open the **MQTT tab** and configure three groups.
-   - **Broker settings**: turn **ON** "Auto-detect broker" (default) and **Apply**. After a few seconds it shows `● Broker connected` (to specify manually, turn auto-detect OFF and enter host/port).
-   - **TOPIC (receive topics)**: check the topics to subscribe to. Checking the default **`default-topic`** receives `default-topic/play`. To separate by floor/ward, add a topic manually and select it. **Apply** (the receiver auto-reboots to apply).
-   - **Alert behavior**:
-     - **Mode** = "Loop (stop with button)" (default). It keeps vibrating until the user stops it (hospital use). Choose "Single" for a one-shot.
-     - **Stop long-press** (default `1000` ms) = to prevent accidental stops, the user **releases the button first, then holds it for ~1 second** to stop (ack).
-     - **Apply** (takes effect immediately, no reboot).
-4. (Optional) **Restricted alert mode**: plays only colors flagged "critical." Assign the `limit_toggle` action to a button to toggle restricted ⇄ all on the device. The OLED can show the current mode (restricted/all).
+1. **Step 1** — Install `hapbeat-helper` on the PC (`pipx install hapbeat-helper`)
+2. **Step 2** — Open Hapbeat Studio in the browser ([https://studio.hapbeat.com/](https://studio.hapbeat.com/))
+3. **Step 3** — Connect the Hapbeat over USB and connect it to Wi-Fi (follow the instructions on the Studio screen)
+4. **Step 4** — Play a library waveform and confirm that the Hapbeat vibrates
 
-> The receiver's OLED layout is best authored in the **Display editor**. For a quick start, load the [`ui-config.json` sample](#sample-config-files) via "UI tab → Load → Write to device."
+:::tip[How you know you're done]
+You are done when the Hapbeat itself vibrates. Come back to this page with the Hapbeat shown as **online** in Studio's left sidebar.
 
-## Part 3: Configure the Sensor
+When you are back, go on to **[Step B](#step-b-prepare-the-hapbeat-receiver-for-mqtt)**. You may unplug the USB cable (from here on you work over Wi-Fi).
+:::
 
-1. Connect the sensor (ATOM Lite) over USB and onboard it. Firmware type is **Peripheral** → **Sensor transmitter**. Configure Wi-Fi.
-2. **MQTT tab → Broker settings**: turn **ON** "Auto-detect broker" and **Apply** (it detects the broker from Part 1).
-3. In the **Sensor tab**, create "color → event" mappings.
-   - Three color templates (`red` / `blue` / `yellow`) are listed by default. Click a color's card to expand it and edit it.
-   - Watch the on-screen **live values**, hold the target object you want to detect against the sensor, and tune that color's **Color thresholds** (min / max). Pressing **Capture current value** fills in the current value ± the capture range (default 20).
-   - One card = one color. Main fields per color:
-     - **Key**: color label (e.g. `red`)
-     - **Event**: an event in the receiver's Kit (e.g. `alert-kit.urgent`)
-     - **Target**: destination address (empty = all receivers)
-     - **Gain**: intensity (slider, 0–100%)
-     - **Receiver display**: text shown on the receiver's OLED (`\n` for a line break; e.g. `<red> alert \n occured`)
-     - **Critical**: when ON, this color plays even when the receiver is in restricted mode
-     - **Destination**: where to publish. The sensor's **Send topic** (for the whole sensor) is chosen in the Sensor tab, after registering topics in the sensor's MQTT tab. To change it per color, check **Send to individual topic(s)** on that color's card (multi-select supported)
-   - Press **Save to device** to write it to the sensor.
-4. If tuning thresholds is tedious, import the [`sensor-mapping.json` sample](#sample-config-files) via **Load JSON** and fine-tune while watching the live values.
+---
 
-## Part 4: Test End to End
+## Step B: Prepare the Hapbeat receiver for MQTT
 
-1. Unplug USB from all three nodes so they are on Wi-Fi (same LAN). Helper auto-detects them via mDNS and they appear online in the left sidebar.
-2. Hold a **red object** against the sensor.
-3. Expected behavior:
-   - The sensor detects `red` → publishes to `default-topic/play`
-   - The broker relays it (its LCD publish count increases)
-   - The receiver receives it → plays `alert-kit.urgent` from the Kit, shows `<red> alert / occured` on the OLED, and **loops until the button stops it**
-   - **Release the button, then hold ~1 second** on the receiver → the alert stops (ack)
-4. The **MQTT flow** (MQTT tab) in Studio visualizes the source, topic, and last event. Check that the devices sit in the three columns (SENDER / BROKER / RECEIVER) with solid frames and that no gray dashed frame remains (a red broker frame means it is stopped).
+The Hapbeat now vibrates after Getting Started, so next you put **alert-specific visuals (OLED display) and a Kit (vibration waveforms)** on it.
+
+### B-1. Replace the OLED display with the MQTT alert layout
+
+The default display written in Getting Started does not include the MQTT connection status. Replace it with the MQTT alert sample JSON.
+
+1. Click <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> to download it (for Band WL; for Necklace, see [Sample Config Files](#sample-config-files))
+2. Open Studio's **UI tab** (the `UI / Display etc.` tab at the top of the screen)
+3. Press the **Load** button in the control bar and select the JSON you just downloaded
+4. When **"Layout loaded."** appears at the bottom right of the preview, the import is done
+5. Confirm that the device name to the left of the control bar's **Write to device** button is this Hapbeat (if not, click it and choose)
+6. Click **Write to device**
+7. The Hapbeat's OLED shows **`MQTT [NG]`** (NG because the broker is not connected yet; it changes to `[OK]` later)
+
+In this sample, the Hapbeat's buttons are assigned the following behavior:
+
+- **Left button**: switches the display to another page only while held (returns when released)
+- **Center button**: unassigned
+- **Right button**: short press = toggle restricted-receive mode ⇄ receive all colors / long press = LED ON/OFF
+- **While an alert is sounding**: release any button once, then **hold it for about 1 second** to stop (ack)
+
+### B-2. Create an alert Kit and deploy it to the Hapbeat
+
+The vibration waveforms the Hapbeat plays are stored on the device in units called **Kits**. Here you create one small Kit and put it on the device.
+
+1. Open the **Kit tab** (the `Kit / Vibration Clips` tab at the top of the screen)
+2. First, **choose a work folder** (a guide appears; an empty folder to hold the clip WAVs and Kit data is fine). Once chosen, the sample vibration clips are shown. For details, see the work-folder section of the [Kit tab](/en/docs/tools/studio/kit-tab/) page
+3. Enter a Kit name in the input at the top of the right pane (Kit panel) (e.g. `alert-kit`) → press the **Create** button
+4. In the left pane (Library panel), choose **80 Hz** and **160 Hz** from the **sine-tones** category and add each to the Kit with the clip's **+ Kit** button
+   - Rename the clips on the Kit side: **80 Hz → `urgent`** / **160 Hz → `calm`** (lower frequencies feel stronger, so urgent = 80 Hz / calm = 160 Hz is recommended)
+5. Start with the **Amp slider at around 50%**
+
+:::caution[Start with modest intensity]
+Strong low-frequency vibration draws a large current on battery power, which can trigger the protection circuit and **power the device off** (it recovers on USB power). Start with **80 Hz / 160 Hz at Amp 50%** and raise it a little at a time if it is not enough. The battery level indicator is only a guide (see the [Q&A cases](/en/docs/support/faq/)).
+:::
+
+6. Click the **Deploy** button at the bottom of the Kit panel → it is written to the Hapbeat through Helper
+
+:::note[Save Folder and Deploy]
+Deploy does "save locally + send to the device" at the same time. To write only to a local folder, use the **Save Folder** button. For details, see <a href="/en/docs/tools/studio/kit-design/" target="_blank" rel="noopener noreferrer">Create and distribute a Kit</a>.
+:::
+
+### B-3. Confirm the Kit is installed and note the Event ID
+
+Confirm that the Hapbeat vibrates and check the Event ID you will use to fire it.
+
+1. Open the **Manage tab** (the `Manage / Config` tab at the top of the screen)
+2. Select the target Hapbeat in the left sidebar
+3. Click the **Kit sub-tab** in the right pane
+4. Press the **⟳ Load list** button at the top
+5. After a few seconds the Kit card appears (you should see the `alert-kit` you deployed in Step B-2)
+6. Click an Event row in the card → if the **Hapbeat vibrates**, it works
+7. **Note the Event ID of each Event row** (e.g. `alert-kit.urgent`), or copy it to the clipboard with the **⎘ (Copy Event ID)** button to the right of the row
+
+:::tip[You paste the Event ID into the sensor in Step D]
+You will paste the Event ID you noted into the sensor in **Step D-2 (color → event mapping)**. The format is `<kit-name>.<clip-name>`. Examples: `alert-kit.urgent` / `alert-kit.calm`.
+:::
+
+At this point the Hapbeat on its own is ready.
+
+---
+
+## Step C: Prepare the broker
+
+The broker (M5 AtomS3) is the MQTT server. It works with **just the Wi-Fi setting**.
+
+1. Connect the broker (AtomS3) to the PC over USB
+2. Switch to Studio's **Manage tab**
+3. In the left sidebar's **USB Serial** section, press **＋** to add the AtomS3 (in the browser's COM port selection dialog, choose the AtomS3's port)
+4. Press the card's **⚙ Settings** to open a configuration connection (do not check the ☑; checking it moves on to the firmware flashing steps). The firmware is installed at shipment, so you do not need to choose the broker type
+5. Press **"Open Wi-Fi setup →"**, then add the SSID and password in the **Wi-Fi** tab and connect (you can pick from the ⟳ Scan candidates)
+6. The AtomS3's LCD shows its running status (connected client count, last publish)
+
+:::note[No special MQTT settings are needed on the broker]
+Once connected to Wi-Fi, the broker automatically starts as an MQTT server and begins advertising itself via mDNS (`_mqtt._tcp`). If you need to adjust the host name or port, see [Adjust broker host and port](#adjust-broker-host-and-port).
+:::
+
+※ If you want to free the PC's port, you may unplug the broker's USB connection from the PC and move it to another USB adapter or power strip.
+
+---
+
+## Step D: Prepare the sensor
+
+### D-1. Connect the sensor to Wi-Fi
+
+1. Connect the sensor (ATOM Lite) to the PC over USB
+2. In Studio's **Manage tab** → left sidebar **USB Serial** section → press **＋** to add it
+3. Press the card's **⚙ Settings** to open a configuration connection (do not check the ☑; the sensor transmitter type is also set by the shipped firmware)
+4. Press **"Open Wi-Fi setup →"**, then connect to the same SSID in the **Wi-Fi** tab
+5. After a short wait, the sensor appears as **online** in the left sidebar (Wi-Fi section)
+
+### D-2. Map color → event
+
+1. Select the sensor in the left sidebar
+2. Open the **Sensor tab** in the right pane
+3. By default, **3 color templates (`red` / `blue` / `yellow`)** are listed. Click each color's card to expand it and edit the following
+   - **Key**: the color label (change it if needed)
+   - **Event**: paste the **Event ID you noted in Step B-3** (e.g. `alert-kit.urgent`)
+   - **Gain**: intensity (slider, 0–100%)
+   - **Receiver display**: text shown on the receiver's OLED (`\n` for a line break; e.g. `<red> alert \n occured`)
+4. **Tune the thresholds** — hold the object whose color you want to detect against the sensor and, while watching the live values, adjust each color's **Color thresholds** (min / max). Pressing **Capture current value** fills in the current value ± the "Capture ±" range (default 20)
+5. Press the **Save to device** button at the bottom → it is written to the sensor
+
+:::note[If the templates do not appear]
+If the 3-color templates do not appear, for example on a unit that previously saved a different mapping, you can restore them from the sample JSON. Download <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> and import it with the **⤒ Load JSON** button at the top of the Sensor tab.
+:::
+
+---
+
+## Step E: Verify operation
+
+### E-1. Check that the 3 nodes are connected in the MQTT flow
+
+1. Make sure all 3 nodes are connected to Wi-Fi and powered on
+2. In Studio's **Manage tab**, select any node → open the **MQTT sub-tab**
+3. In the 3 columns of the **MQTT flow** (SENDER / BROKER / RECEIVER), confirm that the devices sit in solid frames and no gray dashed frame remains (a red broker frame means it is stopped)
+4. If the Hapbeat's OLED has changed to **`MQTT [OK]`**, the receiver has connected to the broker correctly
+
+### E-2. Hold up a color and confirm vibration
+
+1. Hold a **red object** against the sensor
+2. Expected behavior:
+   - The sensor detects `red` → publishes over MQTT
+   - The publish count on the broker's LCD increases
+   - **The receiver (Hapbeat) vibrates** + text appears on the OLED + it loops
+3. To stop it, **release the Hapbeat's button once, then hold it for about 1 second** (to prevent accidental presses, it is "release → hold ~1 s", not an immediate ack)
+
+🎉 If it works up to here, the minimum MQTT alert setup is complete.
+
+---
+
+## Additional Settings (Optional)
+
+These are items to adjust only when you need them, after the basic operation check.
+
+### Name the device
+
+When you run several Hapbeats, giving each a name makes them easy to tell apart.
+
+- Manage tab → select the target device → **Settings sub-tab** → **Device identity** → edit the name → **Change**
+
+### Use different topics
+
+By default, one topic (`default-topic`) is shared, but if you use a separate topic per floor or department, only specific Hapbeats can be made to sound the alert.
+
+- **Sensor side**: register a topic in the sensor transmitter's **MQTT tab** → choose it in the **Sensor tab** under **Send topic** (for the whole sensor). To vary it per color, check "Send to individual topic(s)" on that color's card
+- **Receiver side**: target Hapbeat's **MQTT sub-tab** → check the topics to subscribe to under **Receive topic**
+
+### Change how the alert sounds
+
+- Hapbeat's **MQTT sub-tab** → **Alert behavior**
+  - **Behavior**: "Loop (hold button to stop)" (default) / "Once"
+  - **Stop hold time**: default 1000 ms (long, to prevent accidental stops)
+
+### Restricted-receive mode (react only to important colors)
+
+You can switch to a mode in which only colors flagged "critical" sound.
+
+- If you assign the `limit_toggle` action to a Hapbeat button, you can switch **restricted ⇄ all** with the device button
+- Only colors with **Critical** turned ON in the sensor's rows sound when the receiver is in restricted mode
+
+### Adjust broker host and port
+
+Normally unnecessary, but if you want to avoid host conflicts, for example when several brokers coexist:
+
+- Broker's **MQTT sub-tab** → **Fixed host octet** (default `10`) / **Port** (default `1883`) → **Update** (a port change takes effect after a restart)
+
+### Re-flash the firmware
+
+The firmware is flashed at shipment, but if you want a different version or a different board, you can flash it over USB Serial.
+
+- **Manage tab** → select the target device → **Firmware sub-tab**
+- Type tab (DuoWL / BandWL / Peripheral) → Hardware Version → choose the firmware and version → **Serial write** button
+- For details, see the <a href="/en/docs/tools/studio/initial-setup/" target="_blank" rel="noopener noreferrer">initial setup page</a>
 
 ---
 
 ## Sample Config Files
 
-Ready-to-try templates are distributed. Download, edit, and load them in Studio.
+Ready-to-try templates are distributed. Click to download.
 
-- **Sensor mapping**: <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> (two-color example: `red`=urgent/critical, `blue`=calm; click to download)
-  → Import via **Load JSON** in the Sensor tab, then fine-tune the color thresholds while watching live values. Change `event_id` to match your receiver's Kit.
-- **Receiver display layout**: <a href="/samples/mqtt-alert/ui-config.json" download><code>ui-config.json</code></a> (example showing name, connection state, battery, restricted-mode indicator; click to download)
-  → **UI tab → Load → Write to device**. For serious work, edit in the Display editor.
-- **Band WL example (with MQTT status)**: <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> (for Band WL: volume, battery bar, restricted-mode, plus **MQTT broker status `[OK]`/`[NG]`**; click to download)
-  → **UI tab → Load → Write to device**. The `mqtt_status` element shows `[OK]` only while properly connected to the broker.
+- **Sensor mapping**: <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> (a two-color example: `red`=urgent/critical, `blue`=calm)
+  → Import it with **⤒ Load JSON** in the Sensor tab, then fine-tune the RGB thresholds while watching the live values. Change `event_id` to match your receiver's Kit
+- **Receiver display layout (general)**: <a href="/samples/mqtt-alert/ui-config.json" download><code>ui-config.json</code></a> (an example showing name, connection state, battery, and restricted-mode indicator)
+  → **UI tab → Load → Write to device**
+- **Band WL example (with MQTT status)**: <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> (for Band WL; an example showing the MQTT connection status `[OK]` / `[NG]`)
+  → **UI tab → Load → Write to device**
 
-> ⚠️ Samples are in a format Studio 1.0 can load. `event_id` is not tied to the distribution — replace it with your own Kit's event names.
+> ⚠️ The samples are in a format Studio 1.0 can load. `event_id` is not tied to the distribution, so replace it with your own Kit's event names.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| Receiver never shows `Broker connected` | Same LAN? / Is the broker running and advertising via mDNS (LCD)? / Turn auto-detect OFF and enter host/port manually |
-| Sensor detects but receiver does not fire | Do the sensor's **Send topic** and the receiver's **subscribe topic** match (both default to `default-topic`)? / Does `event_id` exist in the receiver's Kit? / Does `target` match the receiver's address (empty = all)? |
-| Stops too quickly / never stops | Is Alert behavior set to "Loop"? / "Stop long-press" duration / Release the button **first**, then hold |
-| Some colors don't play in restricted mode | Is that color's **critical** flag ON? Non-critical colors do not play in restricted mode |
+| The Hapbeat's OLED never shows `MQTT [OK]` | Are all 3 nodes on the same Wi-Fi? / Is the broker running and advertising via mDNS (check on the AtomS3 LCD)? / Is "Auto-discover broker" ON in the receiver's **MQTT sub-tab** (or enter the host and port manually)? |
+| Holding up the sensor does not fire the receiver | Do the sensor's **Send topic** and the receiver's **subscribe topic** match (both default to `default-topic`)? / Does `event_id` exist in the receiver's Kit (is it the value you checked in Step B-3)? / Is `target` empty (empty = all receivers)? |
+| The receiver stops too quickly / never stops | Is Alert behavior set to "Loop"? / The stop hold time / Hold the button **after releasing it once** |
+| Some colors don't play in restricted mode | Is that color's **Critical** ON? Colors that are not critical do not play in restricted mode |
 | The same color fires too often | Lengthen that color's **Resend interval** (while the color continues, the same event is resent at this interval; default 4000 ms) |
 
 Implementation note: The sensor/receiver/broker config UI is `src/components/devices/NodeConfigSections.tsx` (`MqttConfigSection` / `SensorMappingSection` / `BrokerConfigSection`). For command specs, see the contracts `specs/serial-config.md` (`set_broker_host` / `set_recv_topics` / `set_alert_mode` / `set_sensor_mapping`) and `specs/mqtt-transport.md` (broker discovery, payload, alert lifecycle).

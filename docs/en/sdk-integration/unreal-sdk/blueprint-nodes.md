@@ -96,6 +96,7 @@ Store the return value from `Play Event (Hapbeat)` for a Stream Clip entry, or f
 | --- | --- | --- |
 | `Apply Stream Gain Modulation (Hapbeat)` | `Modulator` | Multiplies authored baseline Gain. The Gain actually sent is `clamp(baseline × Modulator, 0, 1)`. `0` is silent, `1` is authored Gain. A Clip whose baseline is below 1 can be made stronger with a multiplier above `1`, but the final value is capped at `1`. |
 | `Set Stream Pan (Hapbeat)` | `New Pan` | Sets `-1` left, `0` center, or `+1` right. Mono Clips are made stereo before sending, so this can change during playback. |
+| `Set Stream Playback Rate (Hapbeat)` | `New Rate` | Sets playback speed from `0.25` to `4`. `1` keeps the authored speed; `0.8` turns a 100 Hz Clip into 80 Hz (frequency and length both change with the speed). The PC resamples it, so no device or communication-spec support is needed. Read the current value with `Get Stream Playback Rate (Hapbeat)`. |
 | `Set Stream Loop (Hapbeat)` | `Loop` | Changes loop on the playing stream. |
 | `Get Stream Loop (Hapbeat)` | none | Returns current loop setting. |
 | `Stop Stream Playback (Hapbeat)` | none | Stops only this handle's stream. |
@@ -104,7 +105,7 @@ Store the return value from `Play Event (Hapbeat)` for a Stream Clip entry, or f
 | `Is Stream Playback Active (Hapbeat)` | none | True while stream chunks are being sent. |
 | `Is Stream Playback Stopped (Hapbeat)` | none | True after a stop request or after a one-shot finishes. |
 | `Get Stream Playback Status (Hapbeat)` | none | Returns a state such as `Active`, `Deferred`, or `Stopped`. |
-| `Get Stream Deferred Reason (Hapbeat)` | none | Returns `None` or `NoResolvedEndpoint`; it is not a delay duration. |
+| `Get Stream Deferred Reason (Hapbeat)` | none | Returns the reason the stream is waiting for a destination (`None` / `NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded`); it is not a delay duration. |
 
 Store a separate return value per simultaneously playing source. Z4 stores one loop handle and updates that handle's Gain / Pan from sliders.
 
@@ -135,7 +136,7 @@ Store a separate return value per simultaneously playing source. Z4 stores one l
 
 - `Tick Mode`: `Absolute Position` uses fixed marks; `Accumulated Motion` sums each movement.
 - `Tick Threshold`: input delta required for one tick. `0.1` means one tick per 0.1.
-- `Axis`: X / Y used with Vector2D input.
+- `Axis`: `X` / `Y` used with Vector2D input, or `Magnitude`, the length of the vector.
 - `bEmitOnInitialValue`: whether the first input produces a tick.
 
 | Node | Input | Result / use |
@@ -167,6 +168,7 @@ Use `Get Game Instance Subsystem` to get `Hapbeat Subsystem`. Use it only when e
 | Node / event | Value | Use |
 | --- | --- | --- |
 | `Ping (Hapbeat)` | none | Discovers reachable devices and requests PONG. |
+| `Reacquire Stream Ownership (Hapbeat)` | none | When another app starts streaming to the same device, this SDK's stream stays `Deferred` (a warning appears in `LogHapbeat`). After the other app stops, call this node from a user action (such as a retry button) to take the stream back. The SDK does not take it back by itself (it is called automatically only when the app returns to the foreground). |
 | `On Connected (Hapbeat)` | none | Fires when responsive device count changes from 0 to 1 or more. |
 | `On Disconnected (Hapbeat)` | none | Fires when responsive device count changes from 1 or more to 0. |
 | `On Error (Hapbeat)` | `Message` | Fires when a device returns an ERROR packet. |
@@ -187,9 +189,9 @@ Target is a logical filter for device addressing. Usually create it by editing a
 | --- | --- | --- |
 | `Build Target (Hapbeat)` | `Player`, `Position`, `Group` | Builds `player_1/pos_chest/group_2`; empty when all are unspecified. Use to assemble from UI or game state. |
 | `Parse Target (Hapbeat)` | Target string | Outputs `Player`, `Position`, `Group`; missing numeric axes are `-1`, Position is empty. Use to return a Target to separate UI fields. |
-| `Resolve Target (Hapbeat)` | authored `Target`, override `Player` / `Group` | Replaces only specified axes. Use to show or verify the effective Target under Address Override; Target is unchanged when both overrides are `-1`. |
+| `Resolve Target (Hapbeat)` | authored `Target`, override `Player` / `Group` | Replaces only the specified axes. Use to show or verify the effective Target before sending, by the same rule as Address Override; Target is unchanged when both overrides are `-1`. |
 | `Apply Address Placeholders (Hapbeat)` | app name with `<p>` / `<g>`, override `Player` / `Group` | Replaces placeholders with effective numbers; inactive axes become `-`. Use to display HMD numbers on the device OLED at connection. |
-| `Does Address Match (Hapbeat)` | resolved `Target`, PONG `Device Address` | Returns whether a device matches Target. Empty Target matches every device. |
+| `Does Address Match (Hapbeat)` | resolved `Target`, `Device Address` obtained from PONG | Returns whether a device matches Target. Use for a custom device list or a destination-diagnostics UI. Empty Target matches every device. |
 
 ## 8. Address Override nodes
 
@@ -263,7 +265,7 @@ Normally use the Event Map Editor entry picker; call these from an Event Graph o
 
 ## Node declaration index
 
-All public `BlueprintCallable` / `BlueprintPure` functions. Nodes with the same title are distinguished by owning class. Argument types, defaults, and return types match their declarations. Non-const reference arguments are output pins; `WorldContextObject` is normally populated automatically. Component member functions take that component as Target. See the functional sections above for use and operational constraints.
+All public `BlueprintCallable` / `BlueprintPure` functions. Nodes with the same title are distinguished by owning class. Argument names, default values, and return types follow their declarations; argument types, the owning header, and whether a node is Callable (with exec pins) or Pure (no exec pins) are in the declarations in the linked headers. Non-const reference arguments are output pins; `WorldContextObject` is normally populated automatically. Component member functions take that component as Target. See the functional sections above for use and operational constraints.
 
 | Node | Owner | Declaration |
 | --- | --- | --- |
@@ -282,6 +284,8 @@ All public `BlueprintCallable` / `BlueprintPure` functions. Nodes with the same 
 | `Apply Stream Gain Modulation (Hapbeat)` | `UHapbeatStreamPlayback` | `ApplyGainModulation(Modulator)` |
 | `Set Stream Pan (Hapbeat)` | `UHapbeatStreamPlayback` | `SetPan(NewPan)` |
 | `Set Stream Loop (Hapbeat)` | `UHapbeatStreamPlayback` | `SetLoop(bNewLoop)` |
+| `Set Stream Playback Rate (Hapbeat)` | `UHapbeatStreamPlayback` | `SetPlaybackRate(NewRate)` |
+| `Get Stream Playback Rate (Hapbeat)` | `UHapbeatStreamPlayback` | `GetPlaybackRate() -> float` |
 | `Get Stream Loop (Hapbeat)` | `UHapbeatStreamPlayback` | `GetLoop() -> bool` |
 | `Stop Stream Playback (Hapbeat)` | `UHapbeatStreamPlayback` | `Stop()` |
 | `Get Stream Gain (Hapbeat)` | `UHapbeatStreamPlayback` | `GetGain() -> float` |
@@ -295,6 +299,7 @@ All public `BlueprintCallable` / `BlueprintPure` functions. Nodes with the same 
 | `Stop Event (Hapbeat)` | `UHapbeatSubsystem` | `Stop(EventId, Target = TEXT(""))` |
 | `Stop All Events (Hapbeat)` | `UHapbeatSubsystem` | `StopAll(Target = TEXT(""))` |
 | `Ping (Hapbeat)` | `UHapbeatSubsystem` | `Ping()` |
+| `Reacquire Stream Ownership (Hapbeat)` | `UHapbeatSubsystem` | `ReacquireStreamOwnership()` |
 | `Play Stream Clip (Hapbeat)` | `UHapbeatSubsystem` | `StreamClip(Clip, BaselineGain = 1.0f, InitialGain = 1.0f, Target = TEXT(""), bLoop = false, InitialPan = 0.0f) -> UHapbeatStreamPlayback*` |
 | `Stop Streams (Hapbeat)` | `UHapbeatSubsystem` | `StopStream()` |
 | `Set Address Override (Hapbeat)` | `UHapbeatSubsystem` | `SetAddressOverride(Player, InGroup, bPersist = false)` |
@@ -304,6 +309,7 @@ All public `BlueprintCallable` / `BlueprintPure` functions. Nodes with the same 
 | `Is Connected (Hapbeat)` | `UHapbeatSubsystem` | `IsConnected() -> bool` |
 | `Get Alive Device Count (Hapbeat)` | `UHapbeatSubsystem` | `GetAliveDeviceCount() -> int32` |
 | `Is Device Alive (Hapbeat)` | `UHapbeatSubsystem` | `IsAlive() -> bool` |
+| `Get Stream Endpoints (Hapbeat)` | `UHapbeatSubsystem` | `GetStreamEndpoints() -> TArray<FHapbeatStreamEndpointInfo>` |
 | `Is Streaming (Hapbeat)` | `UHapbeatSubsystem` | `IsStreaming() -> bool` |
 | `Get Active Stream Playback (Hapbeat)` | `UHapbeatSubsystem` | `GetActivePlayback() -> UHapbeatStreamPlayback*` |
 | `Build Target (Hapbeat)` | `UHapbeatTargetLibrary` | `BuildTarget(Player = -1, Position = TEXT(""), Group = -1) -> FString` |

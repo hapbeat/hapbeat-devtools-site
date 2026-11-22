@@ -6,6 +6,14 @@ sidebar:
   order: 1
 ---
 
+:::tip[For AI coding agent users]
+To have your AI understand the Hapbeat Unity SDK, enter the following prompt.
+
+```text
+I'm using the Hapbeat Unity SDK. Read https://raw.githubusercontent.com/hapbeat/hapbeat-unity-sdk/master/AGENTS.md and follow its specs and best practices.
+```
+:::
+
 This guide takes you from a **new Unity project** through SDK installation and the Basic Example sample until you feel your first vibration from a Hapbeat device.
 
 For adding the SDK to an existing project, see [](/en/docs/sdk-integration/unity-sdk/integration/).
@@ -18,7 +26,7 @@ For adding the SDK to an existing project, see [](/en/docs/sdk-integration/unity
 
 > Skip this step if a supported version of the Editor is already installed.
 
-**Supported versions**: Unity 6000.0 or later (verified: 6000.3.12f1, 6000.3.15f1, 6000.0.59f2). If you have no preference, 6000.3.12f1 is what the Hapbeat demos are built with.
+**Supported versions**: Unity 6000.0 or later (verified: 6000.3.12f1, 6000.3.15f1, 6000.0.59f2). If you have no preference, we recommend 6000.3.12f1, which is what the Hapbeat demos are built with.
 
 Install a supported version from [Unity Hub](https://unity.com/download).
 

@@ -8,7 +8,7 @@ description: A practical workflow for retrofitting Hapbeat haptic feedback onto 
 
 The Hapbeat SDK's straightforward structure — GameObjects / Triggers / EventMap — **works well with AI coding assistants (Claude Code / Cursor / Codex / GitHub Copilot Workspace, etc.)**.
 
-This page presents a four-step workflow for having an AI read an existing scene, design the haptic feedback, and implement it — along with recommended prompts for each step.
+This page presents a four-step workflow for having an AI read a "blank" scene and design and implement haptic feedback for it — along with recommended prompts for each step.
 
 > This is a cleaned-up version of the workflow the SDK author used with Claude Code when implementing the `Showcase` sample and the XRI Hand Demo wiring command (`Hapbeat → Samples → Augment XRI Hand Demo`).
 
@@ -107,7 +107,7 @@ Each entry follows this schema:
 - gain: 0.0–2.0 (use 0.5 as a starting point during touch design; the sent value is multiplied with the Kit's clip_gain and capped at 1)
 - target: destination haptic device (empty string = all devices / "player_1" / "*/pos_neck" / "player_1/pos_chest", etc.)
 
-Reference: read the spec at https://devtools.hapbeat.com/docs/sdk-integration/unity-sdk/event-map/
+Reference: read the spec at https://devtools.hapbeat.com/en/docs/sdk-integration/unity-sdk/event-map/
 before deciding.
 
 Output as a C# array literal for embedding in an Editor script:
@@ -245,7 +245,7 @@ The most efficient time to add Hapbeat is once the skeleton of the game (things 
 
 ### Make Editor scripts re-runnable
 
-Include idempotency in the requirements for any Augmentor you have generated in Step 4. Explicitly asking the AI to "check with `GetComponent<Trigger>()` before `AddComponent` and skip if it already exists" is safer.
+Include idempotency (running it twice does not create duplicates) in the requirements for any Augmentor you have generated in Step 4. Explicitly asking the AI to "check with `GetComponent<Trigger>()` before `AddComponent` and skip if it already exists" is safer.
 
 ### Always require Undo
 

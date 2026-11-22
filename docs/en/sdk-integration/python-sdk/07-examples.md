@@ -59,7 +59,7 @@ when copying".
 The examples show this separation in stages.
 
 - minimal.py — the smallest form, writing `gain` directly in code.
-- clip_project/ — the clip gain (clip_gain) and mode go into the **kit** (`connect(kit=...)`).
+- clip_project/ — the material strength (clip_gain) and mode go into the **kit** (`connect(kit=...)`).
 - osc_remote/ — target and gain (multiplier) go into the **haptic file**
   (`connect(haptics=...)`).
 
@@ -79,6 +79,6 @@ For details, see [](/en/docs/sdk-integration/python-sdk/project-structure/) and
   the device's address.
 - **The clip audio sounds wrong** — prepare clip WAVs as mono or stereo PCM16 (the
   SDK resamples anything other than 16 kHz, but matching 16 kHz avoids degradation).
-- **gain isn't what you expect** — gain is the app gain, and the value sent is `clamp(clip_gain × haptic-file gain × gain, 0, 1)` (without an EventMap, `clip_gain` and the haptic file's gain are both 1). The one
+- **gain isn't what you expect** — gain is the app-side multiplier, and the value sent is `clamp(clip_gain × haptic-file gain × gain, 0, 1)` (without an EventMap, `clip_gain` and the haptic file's gain are both 1). The one
   exception is `haptic_pad.py`'s `--master`, which is a multiplier applied to
   each pad, so be careful.
