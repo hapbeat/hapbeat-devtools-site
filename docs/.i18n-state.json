@@ -2,85 +2,175 @@
   "version": 1,
   "note": "i18n sync baseline. Each EN page records the JA-source git blob sha it was translated from. A future i18n-sync skill compares the current JA blob sha (git ls-tree) to source_sha; if it differs (or the EN file is missing) it re-translates that page (feeding old-JA@source_sha + new-JA + current-EN, updating only what changed) and advances source_sha. Only pages translated so far are listed; EN sections without an entry (concepts/unity-sdk/tools/hardware, hand-translated 2026-05-30) need a baseline set when the skill is built.",
   "pages": {
+    "docs/en/concepts/01-architecture.md": {
+      "source": "docs/ja/concepts/01-architecture.md",
+      "source_sha": "9b7511113274510cf03911c9ab2ad6a6d7081b8c",
+      "translated_at": "2026-11-22T16:22:37.170Z"
+    },
+    "docs/en/concepts/02-communication-model.md": {
+      "source": "docs/ja/concepts/02-communication-model.md",
+      "source_sha": "4d8bb1005c37f9cb98081e620299bbd99261836d",
+      "translated_at": "2026-11-22T16:22:37.302Z"
+    },
+    "docs/en/concepts/03-gain-architecture.md": {
+      "source": "docs/ja/concepts/03-gain-architecture.md",
+      "source_sha": "8cf941d5ab4ad4d284360d2e619d2f4965208af5",
+      "translated_at": "2026-11-22T16:22:37.437Z"
+    },
+    "docs/en/concepts/04-group-player-addressing.md": {
+      "source": "docs/ja/concepts/04-group-player-addressing.md",
+      "source_sha": "d3acce086dd060123920078f97e3c9b33a33194a",
+      "translated_at": "2026-11-22T16:22:37.569Z"
+    },
+    "docs/en/concepts/05-event-id-and-kit.md": {
+      "source": "docs/ja/concepts/05-event-id-and-kit.md",
+      "source_sha": "246b4c5182371314a70481351e9297914056f44a",
+      "translated_at": "2026-11-22T16:22:37.697Z"
+    },
+    "docs/en/concepts/05-targeting.md": {
+      "source": "docs/ja/concepts/05-targeting.md",
+      "source_sha": "ca63bee3167c4a904e362540e2c341871c83db20",
+      "translated_at": "2026-11-22T16:22:37.834Z"
+    },
+    "docs/en/concepts/06-fire-vs-clip.md": {
+      "source": "docs/ja/concepts/06-fire-vs-clip.md",
+      "source_sha": "768fae6effecf5378db20ff0596d361b5f2fa618",
+      "translated_at": "2026-11-22T16:22:37.969Z"
+    },
+    "docs/en/concepts/07-glossary.md": {
+      "source": "docs/ja/concepts/07-glossary.md",
+      "source_sha": "3e519666e0420c35a24550c2edaf6722776880a9",
+      "translated_at": "2026-11-22T16:22:38.107Z"
+    },
+    "docs/en/hardware/01-overview.md": {
+      "source": "docs/ja/hardware/01-overview.md",
+      "source_sha": "f5112c1b1541fe8cd5c38581597d26ae66ea85a2",
+      "translated_at": "2026-11-22T16:22:38.248Z"
+    },
+    "docs/en/hardware/02-care.md": {
+      "source": "docs/ja/hardware/02-care.md",
+      "source_sha": "963964483150972a9a45afe35980fb804811cd11",
+      "translated_at": "2026-11-22T16:22:38.384Z"
+    },
+    "docs/en/hardware/03-specifications.md": {
+      "source": "docs/ja/hardware/03-specifications.md",
+      "source_sha": "7b9855dca92c29d2c16af348b1550b14696ea19d",
+      "translated_at": "2026-11-22T16:22:38.527Z"
+    },
+    "docs/en/hardware/04-troubleshooting.md": {
+      "source": "docs/ja/hardware/04-troubleshooting.md",
+      "source_sha": "81219ade70880f55c297cc66aaf07f6fa7d38734",
+      "translated_at": "2026-11-22T16:22:38.666Z"
+    },
+    "docs/en/sdk-integration/arduino-sdk/01-getting-started.md": {
+      "source": "docs/ja/sdk-integration/arduino-sdk/01-getting-started.md",
+      "source_sha": "5e181b78393bd665d80dabcc0e3b0e8b6e87f7cd",
+      "translated_at": "2026-11-22T16:22:39.552Z"
+    },
+    "docs/en/sdk-integration/arduino-sdk/02-command-vs-sine.md": {
+      "source": "docs/ja/sdk-integration/arduino-sdk/02-command-vs-sine.md",
+      "source_sha": "5252db5d6d89563f2479a9fb4ea71297b9312b61",
+      "translated_at": "2026-11-22T16:22:39.716Z"
+    },
+    "docs/en/sdk-integration/arduino-sdk/03-streaming.md": {
+      "source": "docs/ja/sdk-integration/arduino-sdk/03-streaming.md",
+      "source_sha": "7e51e96c25beb4b9d40e6463be48d6e75ecd03d1",
+      "translated_at": "2026-11-22T16:22:39.871Z"
+    },
+    "docs/en/sdk-integration/arduino-sdk/04-discovery.md": {
+      "source": "docs/ja/sdk-integration/arduino-sdk/04-discovery.md",
+      "source_sha": "315363f0e38b51609b74fc8133018685cfafc3d4",
+      "translated_at": "2026-11-22T16:22:40.011Z"
+    },
+    "docs/en/sdk-integration/arduino-sdk/05-api-reference.md": {
+      "source": "docs/ja/sdk-integration/arduino-sdk/05-api-reference.md",
+      "source_sha": "b4741c46e6d6c75154f55d83b113ee6bacf5ab26",
+      "translated_at": "2026-11-22T16:22:40.157Z"
+    },
+    "docs/en/sdk-integration/arduino-sdk/06-other-frameworks.md": {
+      "source": "docs/ja/sdk-integration/arduino-sdk/06-other-frameworks.md",
+      "source_sha": "cf57492c5e4f6c101eb0a4953ad5045494b252c5",
+      "translated_at": "2026-11-22T16:22:40.303Z"
+    },
     "docs/en/sdk-integration/js-sdk/01-getting-started.md": {
       "source": "docs/ja/sdk-integration/js-sdk/01-getting-started.md",
-      "source_sha": "cfabb0a898863fc71051177d5eb3d53d8968ecce",
-      "translated_at": "2026-11-01T05:03:56.654Z"
+      "source_sha": "a57a43ea6fe956c806ac24d9b29fa7f57fe68e96",
+      "translated_at": "2026-11-22T16:22:33.043Z"
     },
     "docs/en/sdk-integration/js-sdk/02-transports.md": {
       "source": "docs/ja/sdk-integration/js-sdk/02-transports.md",
-      "source_sha": "06a5d3a01ae1b4257de5e6314db39cc5012db877",
-      "translated_at": "2026-08-02T14:34:48.657Z"
+      "source_sha": "6bb53318ba7a0b71a879a0f0f6ff8bd93b0149d1",
+      "translated_at": "2026-11-22T16:22:33.258Z"
     },
     "docs/en/sdk-integration/js-sdk/03-command-vs-clip.md": {
       "source": "docs/ja/sdk-integration/js-sdk/03-command-vs-clip.md",
-      "source_sha": "ffd8c7fd30463ea7540e991767a4d5dbb4b09e18",
-      "translated_at": "2026-11-01T05:03:56.889Z"
+      "source_sha": "8fb7463a57e087eed7144276b6ad5e3c5f0a3e3d",
+      "translated_at": "2026-11-22T16:22:33.475Z"
     },
     "docs/en/sdk-integration/js-sdk/04-project-structure.md": {
       "source": "docs/ja/sdk-integration/js-sdk/04-project-structure.md",
-      "source_sha": "5c5b7505f1ca113cee28c8d080e3b225c5917899",
-      "translated_at": "2026-11-01T05:03:57.132Z"
+      "source_sha": "d3a689f7d0d150092af531ab8a2c9ea175ee0891",
+      "translated_at": "2026-11-22T16:22:33.645Z"
     },
     "docs/en/sdk-integration/js-sdk/05-streaming-clips.md": {
       "source": "docs/ja/sdk-integration/js-sdk/05-streaming-clips.md",
-      "source_sha": "2cd559c04ead9b429cdbc20ed1b3186d58b27c11",
-      "translated_at": "2026-11-01T05:03:57.371Z"
+      "source_sha": "58d4eb26f5d4e260f9afc2c082303364e4ae4e5b",
+      "translated_at": "2026-11-22T16:22:33.844Z"
     },
     "docs/en/sdk-integration/js-sdk/06-streaming-live.md": {
       "source": "docs/ja/sdk-integration/js-sdk/06-streaming-live.md",
-      "source_sha": "d14b19ec0609ef8efd28b99458944748940bfe77",
-      "translated_at": "2026-11-01T05:03:57.606Z"
+      "source_sha": "00da1fa8f3ecda49f8f924092475201256a31715",
+      "translated_at": "2026-11-22T16:22:34.012Z"
     },
     "docs/en/sdk-integration/js-sdk/07-event-map.md": {
       "source": "docs/ja/sdk-integration/js-sdk/07-event-map.md",
-      "source_sha": "3a0a732b2f9d4d52c6d8f0462cf5160904e3a7f3",
-      "translated_at": "2026-11-01T05:03:57.837Z"
+      "source_sha": "ac81147b9c7fb433a3876ff112d9c887ad7df56c",
+      "translated_at": "2026-11-22T16:22:34.190Z"
     },
     "docs/en/sdk-integration/js-sdk/08-examples.md": {
       "source": "docs/ja/sdk-integration/js-sdk/08-examples.md",
-      "source_sha": "16bf55191b1abb11875cea85f5d5bd7d21b7dce3",
-      "translated_at": "2026-11-01T05:03:58.098Z"
+      "source_sha": "b73bcd199f418a33b3ca8f3864e6efce7d92bb26",
+      "translated_at": "2026-11-22T16:22:34.343Z"
     },
     "docs/en/sdk-integration/python-sdk/01-getting-started.md": {
       "source": "docs/ja/sdk-integration/python-sdk/01-getting-started.md",
-      "source_sha": "93a65b6ebfa3cf73a09513d3be790329e3f769da",
-      "translated_at": "2026-11-01T05:03:58.328Z"
+      "source_sha": "2b13471e69f1f60e1ffb3b5e8e19d29736e95545",
+      "translated_at": "2026-11-22T16:22:34.512Z"
     },
     "docs/en/sdk-integration/python-sdk/02-command-vs-clip.md": {
       "source": "docs/ja/sdk-integration/python-sdk/02-command-vs-clip.md",
-      "source_sha": "8732c41c4eddd2993a9e18c19bf3078ac77b97e1",
-      "translated_at": "2026-11-01T05:03:58.561Z"
+      "source_sha": "6c4b9805486af242b7f2d72f501a596a023361f9",
+      "translated_at": "2026-11-22T16:22:34.669Z"
     },
     "docs/en/sdk-integration/python-sdk/03-project-structure.md": {
       "source": "docs/ja/sdk-integration/python-sdk/03-project-structure.md",
-      "source_sha": "8f4317906ee24ff6397ac21a2237b6f8210d69e0",
-      "translated_at": "2026-11-01T05:03:58.794Z"
+      "source_sha": "1aa318115a3e6830003431e3a47514721bf6cbd5",
+      "translated_at": "2026-11-22T16:22:34.835Z"
     },
     "docs/en/sdk-integration/python-sdk/04-streaming.md": {
       "source": "docs/ja/sdk-integration/python-sdk/04-streaming.md",
-      "source_sha": "1d3d9d4f6521c54f0038acba08534de20a1588db",
-      "translated_at": "2026-11-01T05:03:59.160Z"
+      "source_sha": "51b16a6ca326f9c2de9c5a54675a4c47bf6c1b07",
+      "translated_at": "2026-11-22T16:22:34.981Z"
     },
     "docs/en/sdk-integration/python-sdk/05-event-map.md": {
       "source": "docs/ja/sdk-integration/python-sdk/05-event-map.md",
-      "source_sha": "56f2dd12bd033ea86a9bed07573d57c3bad44e30",
-      "translated_at": "2026-11-01T05:03:59.412Z"
+      "source_sha": "5f156223f589ed5708f5c4922d30f523e1d1496e",
+      "translated_at": "2026-11-22T16:22:35.123Z"
     },
     "docs/en/sdk-integration/python-sdk/06-osc.md": {
       "source": "docs/ja/sdk-integration/python-sdk/06-osc.md",
-      "source_sha": "ec412991f1ebb5aad67759769e11dc9ca6fe5b2f",
-      "translated_at": "2026-11-01T05:03:59.657Z"
+      "source_sha": "08ebe18ac0ce658ec53d9e96090f60c798f6e4dc",
+      "translated_at": "2026-11-22T16:22:35.269Z"
     },
     "docs/en/sdk-integration/python-sdk/07-examples.md": {
       "source": "docs/ja/sdk-integration/python-sdk/07-examples.md",
-      "source_sha": "bc9bd35582d41dbde1049ef11bd2fe6fb809b64a",
-      "translated_at": "2026-11-01T05:03:59.901Z"
+      "source_sha": "5bb10eab92ee7c5894b783c52bd036cb947eaaef",
+      "translated_at": "2026-11-22T16:22:35.419Z"
     },
     "docs/en/sdk-integration/unity-sdk/01-getting-started.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/01-getting-started.md",
-      "source_sha": "09a1a89fcb40f8b3385756789055646322b5bcac",
-      "translated_at": "2026-11-01T05:04:00.145Z"
+      "source_sha": "9eca7fde8f33f9f9b4bfb3928b5460fd40a7997e",
+      "translated_at": "2026-11-22T16:22:35.557Z"
     },
     "docs/en/sdk-integration/unity-sdk/02-integration.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/02-integration.md",
@@ -89,38 +179,43 @@
     },
     "docs/en/sdk-integration/unity-sdk/03-ai-assisted-workflow.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/03-ai-assisted-workflow.md",
-      "source_sha": "763c5e739fc31ba9a9016ac83d9f79d2a65e790d",
-      "translated_at": "2026-10-14T15:19:12.807Z"
+      "source_sha": "fc752f8658491af0a955bffd396df1f110119ab6",
+      "translated_at": "2026-11-22T16:22:35.696Z"
     },
     "docs/en/sdk-integration/unity-sdk/04-centralized-vs-distributed.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/04-centralized-vs-distributed.md",
-      "source_sha": "4ffe92d6672fa1f1eb3aa31ddc2788a6791a808f",
-      "translated_at": "2026-10-14T15:19:13.211Z"
+      "source_sha": "f5f5e29d524d6b506ff99cd87bb5241aba479d33",
+      "translated_at": "2026-11-22T16:22:35.848Z"
     },
     "docs/en/sdk-integration/unity-sdk/05-fire-vs-clip.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/05-fire-vs-clip.md",
       "source_sha": "15d38f7d86faa6e755b4b4e9b2b63fbc83605c86",
       "translated_at": "2026-11-01T05:04:00.630Z"
     },
+    "docs/en/sdk-integration/unity-sdk/06-targeting.md": {
+      "source": "docs/ja/sdk-integration/unity-sdk/06-targeting.md",
+      "source_sha": "6d4a75c2af033d199c19e1574f4d4a226304cae4",
+      "translated_at": "2026-11-22T16:22:40.448Z"
+    },
     "docs/en/sdk-integration/unity-sdk/08-editor-menus.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/08-editor-menus.md",
-      "source_sha": "c38dc6b578b1313d0b16e6c6e16f41a38c6f1672",
-      "translated_at": "2026-10-14T15:19:14.208Z"
+      "source_sha": "73687efbe951329ff8b0817e056356c2bcfbb1aa",
+      "translated_at": "2026-11-22T16:22:35.985Z"
     },
     "docs/en/sdk-integration/unity-sdk/09-event-map.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/09-event-map.md",
-      "source_sha": "30bf1aa1a78a360b64dea5c65332f7ea7822f036",
-      "translated_at": "2026-11-01T05:04:00.864Z"
+      "source_sha": "2178b8c2a5a6c2e796be650a0b4167af62ced7ce",
+      "translated_at": "2026-11-22T16:22:36.136Z"
     },
     "docs/en/sdk-integration/unity-sdk/10-installation.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/10-installation.md",
-      "source_sha": "2a9eb4a7d13c2504399e5c87eb25a6a30a8fce49",
-      "translated_at": "2026-11-05T18:24:50.308Z"
+      "source_sha": "76f019822e4017f5b1789650b42f9daae0aea41d",
+      "translated_at": "2026-11-22T16:22:36.281Z"
     },
     "docs/en/sdk-integration/unity-sdk/11-parameter-binding.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/11-parameter-binding.md",
-      "source_sha": "20176c74b11d97f7c9a69425bda67a84c3f933e8",
-      "translated_at": "2026-11-01T05:04:01.398Z"
+      "source_sha": "c27a44c7a8cf1e04271414a00d23f8f7b3a166cd",
+      "translated_at": "2026-11-22T16:22:36.427Z"
     },
     "docs/en/sdk-integration/unity-sdk/12-triggers.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/12-triggers.md",
@@ -132,10 +227,20 @@
       "source_sha": "b620e131945ad99bba360f37f2073601bc6d3d83",
       "translated_at": "2026-11-05T18:24:50.566Z"
     },
+    "docs/en/sdk-integration/unity-sdk/14-xri-handdemo-apk.md": {
+      "source": "docs/ja/sdk-integration/unity-sdk/14-xri-handdemo-apk.md",
+      "source_sha": "49f41fcd6fab69f44540a1bcd385fa65cd5262ad",
+      "translated_at": "2026-11-22T16:22:40.590Z"
+    },
     "docs/en/sdk-integration/unity-sdk/15-vr-config-example.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/15-vr-config-example.md",
       "source_sha": "f9ef5ac827977b847df6a7ead8c6bcfa301d723e",
       "translated_at": "2026-10-14T15:19:16.428Z"
+    },
+    "docs/en/sdk-integration/unity-sdk/16-components.md": {
+      "source": "docs/ja/sdk-integration/unity-sdk/16-components.md",
+      "source_sha": "2f30bded480c8e15a539f453c6e5926cf6080bda",
+      "translated_at": "2026-11-22T16:22:40.725Z"
     },
     "docs/en/sdk-integration/unity-sdk/17-streaming.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/17-streaming.md",
@@ -149,23 +254,118 @@
     },
     "docs/en/sdk-integration/unity-sdk/19-script-api.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/19-script-api.md",
-      "source_sha": "78e331b8df30c96b807fc294e9c7c961e5c93e99",
-      "translated_at": "2026-11-01T05:04:02.474Z"
+      "source_sha": "cc105768e10e845baea259a0cf1c0684079f06ec",
+      "translated_at": "2026-11-22T16:22:36.597Z"
     },
     "docs/en/sdk-integration/unity-sdk/showcase/01-overview.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/showcase/01-overview.md",
-      "source_sha": "349d769eec24858468730ef4f5761ae532a22ec1",
-      "translated_at": "2026-11-01T05:04:02.741Z"
+      "source_sha": "069c40adf7f9332d700874c1d070b5f2e7d93e34",
+      "translated_at": "2026-11-22T16:22:36.749Z"
     },
     "docs/en/sdk-integration/unity-sdk/showcase/02-zones.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/showcase/02-zones.md",
-      "source_sha": "53b3d1295e0a0cdb608142201c8a77b042c91fd5",
-      "translated_at": "2026-11-05T18:08:21.289Z"
+      "source_sha": "3dbb9580f73ff7ef0f3bfb645726e81a030e30b7",
+      "translated_at": "2026-11-22T16:22:36.899Z"
+    },
+    "docs/en/start-here/01-getting-started.md": {
+      "source": "docs/ja/start-here/01-getting-started.md",
+      "source_sha": "1b19fc1397b7f4dd74f8e3527a278bf72921c01f",
+      "translated_at": "2026-11-22T16:22:38.811Z"
+    },
+    "docs/en/support/01-contact.md": {
+      "source": "docs/ja/support/01-contact.md",
+      "source_sha": "6c06d9df6962c27ff7db00f8a82bb504fcc6f0e2",
+      "translated_at": "2026-11-22T16:22:38.952Z"
+    },
+    "docs/en/support/02-faq.mdx": {
+      "source": "docs/ja/support/02-faq.mdx",
+      "source_sha": "a0793a8b0669990520c4992a84a6a7c60bc5f3db",
+      "translated_at": "2026-11-22T16:22:39.125Z"
+    },
+    "docs/en/support/03-coming-soon.md": {
+      "source": "docs/ja/support/03-coming-soon.md",
+      "source_sha": "6dee7e62534c9413188ac0e94d0da94c3935e2cb",
+      "translated_at": "2026-11-22T16:22:39.262Z"
+    },
+    "docs/en/support/04-changelog.mdx": {
+      "source": "docs/ja/support/04-changelog.mdx",
+      "source_sha": "4db2be5e7b03e5106225d25fbb8b5488efe734e2",
+      "translated_at": "2026-11-22T16:22:39.412Z"
+    },
+    "docs/en/tools/helper/01-getting-started.md": {
+      "source": "docs/ja/tools/helper/01-getting-started.md",
+      "source_sha": "1c5f735ddd11813f81fedbb7c58efb77bae42805",
+      "translated_at": "2026-11-22T16:22:40.873Z"
+    },
+    "docs/en/tools/helper/02-cli-reference.md": {
+      "source": "docs/ja/tools/helper/02-cli-reference.md",
+      "source_sha": "c347e5c1782f50eb1749ab7bf7800ccdd3753296",
+      "translated_at": "2026-11-22T16:22:41.016Z"
+    },
+    "docs/en/tools/helper/03-security.md": {
+      "source": "docs/ja/tools/helper/03-security.md",
+      "source_sha": "2a9d41cf02f047b5cdbf2f1855d3b1db809e42c6",
+      "translated_at": "2026-11-22T16:22:41.159Z"
+    },
+    "docs/en/tools/studio/01-initial-setup.md": {
+      "source": "docs/ja/tools/studio/01-initial-setup.md",
+      "source_sha": "852b8b4ad029708346e108d9f1f3da66fabe97f6",
+      "translated_at": "2026-11-22T16:22:41.303Z"
+    },
+    "docs/en/tools/studio/02-getting-started.md": {
+      "source": "docs/ja/tools/studio/02-getting-started.md",
+      "source_sha": "9c7bab56a9604b10ec32e2b4080a7444438e906f",
+      "translated_at": "2026-11-22T16:22:41.446Z"
+    },
+    "docs/en/tools/studio/03-kit-design.md": {
+      "source": "docs/ja/tools/studio/03-kit-design.md",
+      "source_sha": "b0e2e71b53387ca4c7f34e854e6935340e0d9962",
+      "translated_at": "2026-11-22T16:22:41.581Z"
+    },
+    "docs/en/tools/studio/04-shortcuts.md": {
+      "source": "docs/ja/tools/studio/04-shortcuts.md",
+      "source_sha": "12a8e7998d230505d965cfdce08f3413a378f38e",
+      "translated_at": "2026-11-22T16:22:41.721Z"
+    },
+    "docs/en/tools/studio/05-ui-overview.md": {
+      "source": "docs/ja/tools/studio/05-ui-overview.md",
+      "source_sha": "147207f325f2798609d18d581a34c20a46d02987",
+      "translated_at": "2026-11-22T16:22:41.871Z"
+    },
+    "docs/en/tools/studio/06-modes.md": {
+      "source": "docs/ja/tools/studio/06-modes.md",
+      "source_sha": "af46e67f31b948cbec3d4eb2da5da335617bf3a5",
+      "translated_at": "2026-11-22T16:22:42.014Z"
+    },
+    "docs/en/tools/studio/07-mqtt-alerts.md": {
+      "source": "docs/ja/tools/studio/07-mqtt-alerts.md",
+      "source_sha": "01c454c17ec21a3c8b5f24f7a72c78a7f8ab16f4",
+      "translated_at": "2026-11-22T16:22:42.163Z"
+    },
+    "docs/en/tools/studio/08-kit-tab.md": {
+      "source": "docs/ja/tools/studio/08-kit-tab.md",
+      "source_sha": "aa44915f463b795bf155f52b05a5362d92df1967",
+      "translated_at": "2026-11-22T16:22:42.311Z"
+    },
+    "docs/en/tools/studio/09-ui-tab.md": {
+      "source": "docs/ja/tools/studio/09-ui-tab.md",
+      "source_sha": "f0c141daeeb3627f876283f4b9ab56d45aaa766b",
+      "translated_at": "2026-11-22T16:22:42.458Z"
+    },
+    "docs/en/tools/studio/10-manage-tab.md": {
+      "source": "docs/ja/tools/studio/10-manage-tab.md",
+      "source_sha": "58f132183c558b149b5120cb6133d5566f9bfdaa",
+      "translated_at": "2026-11-22T16:22:42.601Z"
     },
     "docs/en/tools/studio/11-editor-scene-beta.md": {
       "source": "docs/ja/tools/studio/11-editor-scene-beta.md",
-      "source_sha": "34a2f7bc5af879631c8fd4782d290aff71ae8702",
-      "translated_at": "2026-11-03T02:27:45.000Z"
+      "source_sha": "c7dde33019f81c42f78cc5358944d9c66eced859",
+      "translated_at": "2026-11-22T16:22:37.028Z"
+    },
+    "docs/en/tools/studio/12-desktop-app.md": {
+      "source": "docs/ja/tools/studio/12-desktop-app.md",
+      "source_sha": "d2ed7f7bbfe7d36531156d446e6770e04de9eb01",
+      "translated_at": "2026-11-22T16:22:42.743Z"
     }
   }
 }
