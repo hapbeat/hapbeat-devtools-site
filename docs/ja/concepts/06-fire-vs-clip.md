@@ -3,7 +3,7 @@ title: Fire と Clip の違い
 kind: explanation
 description: 触覚イベントの送信モード「Fire (command)」と「Clip (stream)」の本質的な違いと、どちらをどのケースで選ぶか。
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Hapbeat の触覚は、Event ごとに **Fire** か **Clip** のどちらで送るかを選択します。同じ触覚体験を実現する道筋が複数あるので、**遅延・帯域・柔軟性のトレードオフ** を踏まえて選ぶことになります。このページは「どちらを選ぶか」の判断材料を 1 か所にまとめます。
@@ -29,7 +29,7 @@ manifest 上では Event が **どちらの bucket に入っているか** で�
 | wire 上を流れるもの | Event ID + パラメータの **数バイト** | PCM chunk (`STREAM_BEGIN` / `STREAM_DATA` / `STREAM_END`) |
 | 遅延 | 数 ms / 安定 | 数十 ms / 環境依存 |
 | 長さ | 数 ms 〜 数秒 (Kit パーティション容量内) | 任意 (数十秒・ループ可) |
-| 動的制御 | `gain` のみ (発火ごとに固定) | 再生中に `gain` / pan を変調可能 |
+| 動的制御 | `gain` と `pan`（発火ごとに固定） | 再生中に `gain` / `pan` を変調可能 |
 | 停止の即時性 | 即時 | 既送 buffer 分は再生されきる |
 | 無線帯域消費 | ごく小 | 連続消費 |
 
@@ -90,7 +90,7 @@ SDK 側に置いた AudioClip 等を PCM データに変換し、`STREAM_BEGIN` 
 
 | モード | gain 適用タイミング |
 |---|---|
-| Fire | デバイス側でコマンド受信時に 1 回 |
+| Fire | 送る側が発火ごとに 1 回 `clip_gain × app_gain`（0〜1 に頭打ち）を求めて PLAY の `gain` に載せ、デバイスはその値で再生する |
 | Clip | SDK / Helper 側で PCM chunk 1 つごとに掛け合わせ → ストリーミング |
 
 このため Clip は **再生中に gain を変えると次の chunk から反映** されます (連続変調に向く)。Fire の途中で強度を動的に変えることはできません (新しい発火 = 新しいコマンドが必要)。
@@ -105,7 +105,7 @@ SDK 側に置いた AudioClip 等を PCM データに変換し、`STREAM_BEGIN` 
 
 ## Helper の役割 (補足)
 
-Clip のストリーミング自体は **SDK が直接デバイスに UDP を送信** すれば成立します。Helper は必須ではなく、Studio の再生テストや SDK 開発時のホスト側中継として使う **任意のツール** です。実行時の最小構成は SDK + Hapbeat デバイスだけです。
+Clip のストリーミング自体は **SDK が直接デバイスに UDP を送信** すれば成立します。Helper は、Studio の再生テストや SDK 開発時のホスト側中継として使う **任意のツール** です（ブラウザ上の JS SDK だけは、ブラウザが UDP を直接送れないため Helper を経由します）。実行時の最小構成は SDK + Hapbeat デバイスだけです。
 
 ## 関連リンク
 

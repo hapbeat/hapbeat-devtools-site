@@ -28,7 +28,7 @@ hapbeat-helper                  ← この CLI
    Hapbeat デバイス (同一 LAN)
 ```
 
-> Studio 右上の「Helper」の丸が緑にならない場合は、Helper が起動していないかポート 7703 が塞がっています（マウスを載せると「hapbeat-helper v〜（クリックで管理）」と出ます。赤い丸のときは、押すとセットアップ方法が開きます）。
+> Studio 右上の「Helper」の丸が緑にならない場合は、Helper が起動していないかポート 7703 が塞がっています（マウスを載せると「hapbeat-helper v〜（クリックで管理）」と出ます。灰色の丸のときは、押すとセットアップ方法が開きます。Helper が古いときは丸が橙になります）。
 
 :::tip[Python を入れたくない場合（Windows）]
 Helper を内蔵した Hapbeat Studio デスクトップアプリを利用できます。[ダウンロードページ](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest)から `HapbeatStudio-Setup-<ver>.exe` を実行してください。詳細は [](/docs/tools/studio/desktop-app/)。
@@ -84,7 +84,7 @@ pipx install hapbeat-helper
 hapbeat-helper version
 ```
 
-> 起動時に macOS Firewall ダイアログが出たら **「許可」** を選んでください（Helper が UDP/TCP/mDNS を listen するため必要）。
+> 起動時に macOS Firewall ダイアログが出たら **「許可」** を選んでください（Helper が UDP 7700 と mDNS でデバイスからの通信を受け取るため必要）。
 
 ### Windows
 
@@ -179,7 +179,7 @@ Press Ctrl+C to stop.
 
 ## 動作確認
 
-ブラウザで <https://studio.hapbeat.com/> を開きます。Studio 右上の「Helper」の丸が **緑** になっていれば接続成功です（マウスを載せると「hapbeat-helper v〜（クリックで管理）」と出ます）。赤い丸のときは、押すとセットアップ方法が開きます。
+ブラウザで <https://studio.hapbeat.com/> を開きます。Studio 右上の「Helper」の丸が **緑** になっていれば接続成功です（マウスを載せると「hapbeat-helper v〜（クリックで管理）」と出ます）。灰色の丸のときは、押すとセットアップ方法が開きます。
 
 コマンドライン側の単体確認は以下のいずれかで行えます:
 
@@ -304,7 +304,7 @@ pipx uninstall hapbeat-helper
 | ポート 7700 または 7703 が既に使われている | Helper が二重起動していないか確認。`hapbeat-helper service-status` で動作中なら `hapbeat-helper stop` してから再起動。それ以外のプロセスが占有している場合は macOS: `lsof -i :7703` / Windows: `netstat -ano \| findstr :7703` で PID を特定し、そのアプリを終了してください |
 | **Windows: ログイン後に Helper が自動起動しない** | Windows 11 24H2+ では VBScript がデフォルト無効のため、古い VBS shim はスタートアップフォルダに存在しても実行されません。`hapbeat-helper uninstall-service` → `hapbeat-helper install-service` を実行し直すと Task Scheduler 方式に切り替わります |
 | **Windows: `pipx uninstall` / `pipx upgrade` が `PermissionError` で失敗する** | 自動起動で常駐している helper プロセスが `.pyd` を握っているのが原因。アップデート前に必ず `hapbeat-helper stop` を実行してください。stop を忘れた後のリカバリは「[アップデート → stop を忘れて upgrade / uninstall した場合](#hapbeat-helper-stop-を忘れて-upgrade--uninstall-した場合)」を参照 |
-| **macOS 14 (Sonoma) 以上で Wi-Fi scan が空** | `airport -s` が廃止されたため、Helper は代わりに `system_profiler` で SSID を取得します。それでも一覧が空のときは、Studio の Wi-Fi 設定で SSID を**手入力**で追加してください（パスワードは正常に設定できます） |
+| **macOS 14 (Sonoma) 以上で Wi-Fi scan が空** | macOS 14 以降は `airport -s` が使えないことがあるため、Helper はその結果が空のときに `system_profiler` で SSID を取得します。それでも一覧が空のときは、Studio の Wi-Fi 設定で SSID を**手入力**で追加してください（パスワードは正常に設定できます） |
 | Mac で USB Serial 書き込みが動かない | デバイス名が `/dev/cu.usbmodem*` 系で出ているか確認 (`ls /dev/cu.*`)。出ない場合はデータ通信対応の USB-C ケーブルか確認 (充電専用ケーブルは不可) |
 | macOS で `Ctrl+C` が効かない | `install-service` で登録した Helper はバックグラウンドで動いており、ターミナルにフォアグラウンドプロセスが存在しません。`hapbeat-helper stop` で停止してください |
 | macOS で `hapbeat-helper stop` してもすぐ再起動してしまった（旧バージョン） | 旧バージョンは `kickstart -k`（SIGTERM→即 respawn）を使っていました。最新版は `bootout` で正しく停止します。`pipx upgrade hapbeat-helper` でアップデートしてください |

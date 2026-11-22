@@ -88,7 +88,7 @@ OS 別の詳細手順やトラブルシューティングは **[](/docs/tools/he
 
 ブラウザで [https://studio.hapbeat.com/](https://studio.hapbeat.com/) を開きます。
 
-画面右上の **「Helper」** の丸が緑になっていることを確認してください（赤い丸のときは、押すとセットアップ方法が開きます）。緑にならない場合は Helper が起動していないか、ポート 7703 が塞がれています（[](/docs/tools/helper/getting-started/#トラブルシューティング)）。
+画面右上の **「Helper」** の丸が緑になっていることを確認してください（灰色の丸のときは、押すとセットアップ方法が開きます）。緑にならない場合は Helper が起動していないか、ポート 7703 が塞がれています（[](/docs/tools/helper/getting-started/#トラブルシューティング)）。
 
 :::note[Chrome / Edge のみ対応]
 Safari や Firefox では Web Serial / File System Access API が使えないため、デバイスへの書き込みができません。Chrome または Edge をお使いください。

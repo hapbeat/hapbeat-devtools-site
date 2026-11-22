@@ -28,8 +28,8 @@ description: Hapbeat Studio の Kit タブ（Vibration Clips）の網羅リフ�
 
 Kit タブは 2 ペイン構成です。
 
-- **Library パネル**: WAV 素材の一覧（左 / 上）
-- **Kit Editor パネル**: 選択中 Kit に含まれる Event の一覧（右 / 下）
+- **Library パネル**: WAV 素材の一覧（左 / 上。画面上の見出しは「Clips」）
+- **Kit Editor パネル**: 選択中 Kit に含まれる Event の一覧（右 / 下。画面上の見出しは「Kits」）
 
 ツールバー左端の **view mode トグル** で 2 つの配置を切り替えます。
 
@@ -72,7 +72,7 @@ Kit タブは 2 ペイン構成です。
 
 WAV 触覚素材ファイルの一覧です。作業フォルダから自動 import されます。
 
-### 作業フォルダチップ（📁）
+### 作業フォルダチップ（📂）
 
 WAV 素材を置くフォルダ（作業フォルダ）を指定します。ここから Studio が `clips/` / メタデータを読み書きします。
 
@@ -108,7 +108,7 @@ Library 側の Amp（`libraryClipGain`）を一括で保存 / 読込します。
 | **Amp スライダー** | 素材の強さ（`clip_gain`、0〜100%、5% ステップ）。数値クリックで直接入力 |
 | **+ Kit** | 選択中（アクティブ）Kit に追加。アクティブ Kit が無いと無効 |
 | **Edit** | 詳細モーダル（Name / Note / Group / Tags の編集、Swap、Archive） |
-| **× Archive** | クリップを `clips/archive/` に退避（Studio から非表示・確認なし・ファイルを戻せば復活） |
+| **× Archive** | クリップを `clips/_archive/` に退避（Studio から非表示・確認なし・ファイルを戻せば復活） |
 | **⇅ Swap** | クリップ名 ↔ Note を入れ替え（素材ファイル名を一時退避してリネームしたいとき）。Note が空だと無効 |
 
 `i`（info toggle）が ON のときは、カード下部に **長さ / チャンネル（Mono/Stereo）/ サンプルレート / ファイルサイズ / Note** が表示されます。
@@ -124,7 +124,7 @@ Library 側の Amp（`libraryClipGain`）を一括で保存 / 読込します。
 - **Group**（整理用ラベル。例 `impacts`）
 - **Tags**（チップ形式。Enter で追加、`×` で削除）
 - **⇅ Swap**（Name ↔ Note。Name 側は拡張子除去 + 英数字 sanitize）
-- **Archive**（確認ダイアログ後に `clips/archive/` へ退避）
+- **Archive**（確認ダイアログ後に `clips/_archive/` へ退避）
 
 ---
 
@@ -178,6 +178,7 @@ Kit が空き容量に入らないと赤く警告し、Deploy ボタンは押せ
 4. **モード選択レール** — FIRE / CLIP / BOTH（Event ごと）
 
 - **Events（N）** と Kit 容量を表示（容量は FIRE モードのクリップのみが対象）
+- **重複の警告**: 同じ Event ID が Kit 内に 2 つ以上あると、Events の上に警告が出ます。この状態で Save Folder / Deploy を押すとダイアログが出て止まるので、Event の Name を変えて重複をなくしてください
 - **Sort セレクト**: 名前 / 長さ / 追加順（各昇順・降順）で並び替えます（「更新日時」も選べますが、Event には日付が無いため並びは変わりません）。選択は `hapbeat-studio-kit-sort` に永続化
 - **モード説明**（`?`）: 各再生モードのデバイス側挙動を比較するモーダルを開く（正確な仕様は [Mode を切り替える](/docs/tools/studio/modes/)）
 - **一括変更…** セレクト: Kit 内全 Event を `> FIRE` / `♪ CLIP` / `>♪ BOTH` のいずれかに一括切替
@@ -222,7 +223,7 @@ Kit 詳細の下部に 2 つのボタンが並びます（手順は [Kit を作�
 
 | ボタン | 動作 | 必要なもの |
 |---|---|---|
-| **Save Folder** | `manifest.json` + WAV を Kit フォルダに書き出す（デバイスには送らない） | 作業フォルダ / Kit フォルダ |
+| **Save Folder** | `manifest.json` + WAV を Kit フォルダに書き出す（デバイスには送らない） | 作業フォルダ / Kit フォルダ、Event が 1 つ以上、有効な Kit 名（Deploy も同じ） |
 | **Deploy** | 同じビルドを行い、その zip を Helper 経由でデバイスに転送 | + Helper + オンラインの再生デバイス |
 
 - 音声が前回保存から変わっていない Event は WAV 再エンコードがキャッシュで skip されます（Amp 調整だけなら高速）

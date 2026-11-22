@@ -22,15 +22,15 @@ flowchart LR
     B -->|subscribe<br/>default-topic| R["📳 受信機<br/>Hapbeat"]
 ```
 
-| ノード | ハードウェア | Studio 上の種別タグ | 役割 |
+| ノード | ハードウェア | MQTT 通信フローの列名 | 役割 |
 |---|---|---|---|
 | <span style="white-space:nowrap">🎨 センサー</span> | M5 ATOM Lite + 色センサー | `SENDER` | 色を検知して MQTT publish |
 | <span style="white-space:nowrap">📡 ブローカー</span> | M5 AtomS3 | `BROKER` | MQTT サーバー本体（3 ノード間の中継）・mDNS で自分を広告 |
-| <span style="white-space:nowrap">📳 受信機</span> | Hapbeat (Band / Necklace) | `RECEIVER` | 振動を出す・OLED にアラート文字を表示・ボタンで停止 |
+| <span style="white-space:nowrap">📳 受信機</span> | Hapbeat (Band WL / Duo WL) | `RECEIVER` | 振動を出す・OLED にアラート文字を表示・ボタンで停止 |
 
 ## 用意するもの
 
-- **Hapbeat 受信機** (Band / Necklace) 1 台以上
+- **Hapbeat 受信機** (Band WL / Duo WL) 1 台以上
 - **ブローカー機** (M5 AtomS3) 1 台
 - **センサー機** (M5 ATOM Lite + 色センサー) 1 台
 - **PC** (Windows / macOS、Chrome または Edge)
@@ -82,17 +82,17 @@ Getting Started で振動が出る状態になったので、次にこの Hapbea
 
 Getting Started で書き込んだ既定の表示には MQTT 接続状態の表示が含まれていません。MQTT アラート用のサンプル JSON で差し替えます。
 
-1. <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> をクリックしてダウンロード（Band WL 用。Necklace の方は [サンプル設定ファイル](#サンプル設定ファイル) を参照）
+1. <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a> をクリックしてダウンロード（Band WL 用）
 2. Studio の **UI タブ** を開く（画面上部の `UI / Display etc.` タブ）
 3. コントロールバーの **読込** ボタンを押して、先ほどダウンロードした JSON を選択
-4. プレビュー右下に **「レイアウトを読み込みました」** と出れば取り込み完了
+4. コントロールバーの **デバイスに書込** ボタンのすぐ近くに **「レイアウトを読み込みました」** と約 2 秒だけ出れば、取り込み完了です（見逃したときは、プレビューが JSON の配置に変わっていれば取り込めています）
 5. コントロールバーの **デバイスに書込** ボタン左隣のデバイス名が、この Hapbeat になっていることを確認（違えばクリックして選ぶ）
 6. **デバイスに書込** をクリック
-7. Hapbeat の OLED に **`MQTT [NG]`** という表示が出る（まだブローカー未接続なので NG。後で `[OK]` に変わります）
+7. Hapbeat の OLED の 1 行目の右端に **`[NG]`** と表示されます（まだブローカーに未接続なので NG。後で **`[OK]`** に変わります）。左側には、受信制限の状態（初期は **全て再生**）が出ます。
 
 このサンプルでは、Hapbeat 本体のボタンに次の挙動を割り当てています:
 
-- **左ボタン**: 押している間だけ別ページに表示切替（離すと元に戻る）
+- **左ボタン**: 短押し = OLED 表示の ON/OFF を切替 / 押し続けている間だけ ON/OFF を反転（離すと元に戻る）
 - **中央ボタン**: 未割当
 - **右ボタン**: 短押し = 受信制限モード ⇄ 全色受信を切替 / 長押し = LED ON/OFF
 - **アラート鳴動中**: 任意のボタンを **一度離してから約 1 秒長押し** で停止 (ack)
@@ -180,7 +180,7 @@ Hapbeat から振動が出ることと、発火に使う Event ID を確認し�
 5. 最下部の **デバイスに保存** ボタンを押す → センサーに書き込み
 
 :::note[テンプレートが出てこない場合]
-過去に別マッピングを保存した個体などで 3 色テンプレートが表示されない場合は、サンプル JSON で復元できます。<a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> をダウンロードし、センサー タブ上部の **⤒ JSON 読込** ボタンで取り込んでください。
+過去に別マッピングを保存した個体などで 3 色テンプレートが表示されない場合は、サンプル JSON で赤・青の 2 色の設定を取り込めます（黄色は含まれないので、要るときは **＋ 検知色を追加** で足してください）。<a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a> をダウンロードしたら、センサー タブ最下部の **⤒ JSON 読込** ボタン（**⤓ JSON 保存**・**デバイスに保存** と同じ行）で取り込み、続けて **デバイスに保存** を押してください。
 :::
 
 ---
@@ -192,7 +192,7 @@ Hapbeat から振動が出ることと、発火に使う Event ID を確認し�
 1. 3 ノードすべてが Wi-Fi に接続され、電源 ON の状態にする
 2. Studio の **Manage タブ** → 任意のノードを選択 → **MQTT サブタブ** を開く
 3. **MQTT 通信フロー** の 3 つの列（SENDER / BROKER / RECEIVER）に機器が実線の枠で並び、灰色の破線の枠が無いことを確認（ブローカーの枠が赤いときは停止中）
-4. Hapbeat の OLED が **`MQTT [OK]`** に変わっていれば、受信機がブローカーに正常接続できています
+4. Hapbeat の OLED の右上が **`[OK]`** に変わっていれば、受信機がブローカーに正常接続できています
 
 ### E-2. センサーをかざして振動するか確認
 
@@ -247,7 +247,7 @@ Hapbeat から振動が出ることと、発火に使う Event ID を確認し�
 
 出荷時にファームは書き込み済みですが、別バージョンや別基板に変えたい場合は USB Serial 経由で書き込みできます。
 
-- **Manage タブ** → 対象デバイスを選択 → **Firmware サブタブ**
+- **Manage タブ** → 対象デバイスを選択 → **ファームウェア サブタブ**
 - 種別タブ（DuoWL / BandWL / 周辺機器）→ Hardware Version → ファームとバージョンを選択 → **Serial 書き込み** ボタン
 - 詳細は <a href="/docs/tools/studio/initial-setup/" target="_blank" rel="noopener noreferrer">初期設定ページ</a>
 
@@ -259,7 +259,7 @@ Hapbeat から振動が出ることと、発火に使う Event ID を確認し�
 
 - **センサーマッピング**: <a href="/samples/mqtt-alert/sensor-mapping.json" download><code>sensor-mapping.json</code></a>（`red`=urgent/critical、`blue`=calm の 2 色例）
   → センサー タブの **⤒ JSON 読込** で取り込み、ライブ値を見て RGB しきい値を微調整。`event_id` は受信機の Kit に合わせて変更
-- **受信機の表示レイアウト（汎用）**: <a href="/samples/mqtt-alert/ui-config.json" download><code>ui-config.json</code></a>（名前・接続状態・電池・制限モード表示の例）
+- **受信機の表示レイアウト（Band WL 向け）**: <a href="/samples/mqtt-alert/ui-config.json" download><code>ui-config.json</code></a>（名前・アプリ接続状態・電池・制限モード表示の例）
   → **UI タブ → 読込 → デバイスに書込**
 - **Band WL の例（MQTT 状態表示つき）**: <a href="/samples/mqtt-alert/ui-config-band-v2.json" download><code>ui-config-band-v2.json</code></a>（Band WL 向け。MQTT 接続状態 `[OK]` / `[NG]` 表示の例）
   → **UI タブ → 読込 → デバイスに書込**
@@ -270,7 +270,7 @@ Hapbeat から振動が出ることと、発火に使う Event ID を確認し�
 
 | 症状 | 対処 |
 |---|---|
-| Hapbeat の OLED が `MQTT [OK]` にならない | 3 ノードとも同じ Wi-Fi か確認 / ブローカー機が起動して mDNS 広告しているか（AtomS3 LCD で確認） / 受信機の **MQTT サブタブ** で「ブローカー自動検出」が ON か（または手動でホスト・ポート入力） |
+| Hapbeat の OLED の右上が `[OK]` にならない | 3 ノードとも同じ Wi-Fi か確認 / ブローカー機が起動して mDNS 広告しているか（AtomS3 LCD で確認） / 受信機の **MQTT サブタブ** で「ブローカー自動検出」が ON か（または手動でホスト・ポート入力） |
 | センサーをかざしても受信機が鳴らない | センサーの **送信 topic** と受信機の **購読 topic** が一致しているか（既定はどちらも `default-topic`） / `event_id` が受信機の Kit に存在するか（Step B-3 で確認した値か） / `target` を空にしているか（空 = 全受信機） |
 | 受信機がすぐ止まる / 止まらない | アラート動作が「ループ」になっているか / 停止の長押し時間 / ボタンは **一度離してから** 長押し |
 | 制限モードで鳴らない色がある | その色の **重要（critical）** が ON か。critical 以外は制限モードでは鳴りません |

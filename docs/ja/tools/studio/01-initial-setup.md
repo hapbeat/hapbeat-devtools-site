@@ -48,10 +48,10 @@ Helper を内蔵した Hapbeat Studio デスクトップアプリを利用でき
 :::
 
 1. ブラウザで Studio を開く: <https://studio.hapbeat.com/>
-2. `hapbeat-helper` が起動していることを確認。初回は `hapbeat-helper install-service` で自動起動を登録（推奨）、または `hapbeat-helper start` で手動起動。Studio 上部の **「Helper」** の左の点が **緑** になっていれば OK です（赤の場合は未接続）。
-   - 緑のときにクリックすると、Helper 管理のモーダルが開きます（「Helper 接続中（v…）」の表示、デバイス検出の再初期化、停止・自動起動の解除・アンインストールのコマンド）
-   - 赤のときにクリックすると、インストール手順のモーダルが開きます
-3. **Manage タブ** をクリック。サイドバーにデバイスが何も無い状態だと右側にウィザードが表示されます。
+2. `hapbeat-helper` が起動していることを確認。初回は `hapbeat-helper install-service` で自動起動を登録（推奨）、または `hapbeat-helper start` で手動起動。Studio 上部の **「Helper」** の左の点が **緑** になっていれば OK です（未接続のときは灰色です。Helper が古いときは橙になります）。
+   - 緑・橙のときにクリックすると、Helper 管理のモーダルが開きます（「Helper 接続中（v…）」の表示、デバイス検出の再初期化、停止・自動起動の解除・アンインストールのコマンド）
+   - 灰色（未接続）のときにクリックすると、インストール手順のモーダルが開きます
+3. **Manage タブ** をクリック。選択中のデバイスが無いと、右側にウィザードが表示されます。すでに Wi-Fi 経由で別のデバイスが見えていて右側にその詳細が出ているときは、左サイドバーでそのデバイスのチェックを外すとウィザードが表示されます。
 
 ## Step 1: デバイスを選ぶ
 
@@ -61,7 +61,7 @@ Helper を内蔵した Hapbeat Studio デスクトップアプリを利用でき
 2. 左サイドバー「USB Serial」欄の **＋ ボタン** を押し、COM ポート選択ダイアログで Hapbeat のポートを選びます。
    - 一度許可した COM ポートは以降そのまま再利用されます。
    - 複数の Hapbeat はそれぞれ別のカードとして並びます（`#1` `#2` …）。
-3. 追加されたカードの **チェックボックス ☑** を入れます（書き込み対象の選択です。この時点では接続しません）。
+3. ファームウェアを書き込む場合は、追加されたカードの **チェックボックス ☑** を入れます（書き込み対象の選択です。この時点では接続しません）。すでにファームウェアが入っていて設定だけしたい場合は、☑ を入れずに次の「進み方」へ進みます。
 
 ### 進み方
 
@@ -80,8 +80,8 @@ Helper を内蔵した Hapbeat Studio デスクトップアプリを利用でき
 ### Step 2 でうまくいかない時
 
 - `status 201` (`ESP_TOO_MUCH_DATA`) で止まる: 別の USB ポート / ケーブル / ハブを試してください。
-- 「Web Serial API がサポートされていません」: Chrome / Edge を使ってください (Firefox / Safari は非対応)。
-- 何度書いてもカードの「⚙ 設定」で接続できない: デバイスのリセットボタン (押下 5 秒以上) を試してから、再度接続してください。
+- 「このブラウザは Web Serial API をサポートしていません」（またはファームウェア書き込み欄の「このブラウザは Web Serial API 非対応です」）と出る: Chrome / Edge を使ってください (Firefox / Safari は非対応)。
+- 何度書いてもカードの「⚙ 設定」で接続できない: デバイスの電源を OFF → ON し、別の USB ケーブル・USB ポートで、もう一度「⚙ 設定」を押してください。
 
 ## Step 3: Wi-Fi 設定
 
@@ -108,7 +108,7 @@ Step 3 のウィザードで **「Wi-Fi 設定タブへ進む →」** を押し
 | Helper の点が緑にならない | `pipx install hapbeat-helper` 実行 → ターミナルで `hapbeat-helper start` を起動 |
 | Step 1 で COM ポートが出てこない | USB ケーブルが充電専用ではなくデータ通信対応か確認 / 別の USB ポートを試す |
 | `status 201` で書き込み失敗 | 別の USB ポート / 別の USB ケーブル / 別の USB ハブを試す |
-| Wi-Fi が繋がらない (`ssid not found`) | 5 GHz 専用 SSID は不可、2.4 GHz 対応の SSID を選択 |
+| Wi-Fi に繋がらない（Wi-Fi タブの「現在」が「未接続」のまま） | SSID とパスワードを確かめる。5 GHz 専用 SSID は不可なので、2.4 GHz 対応の SSID を選択 |
 | サイドバーに出てこない | 数十秒待つ / Helper を再起動 / Hapbeat の電源を一度切って入れ直す |
 
 実装ノート: ウィザード本体は `src/components/devices/OnboardingWizard.tsx`。Studio 内のシリアル接続は **すべて** 単一マスターストア `src/stores/serialMaster.ts` 経由で行います (Web Serial API は port を 1 owner しか持てないため Studio 全体で 1 master)。下層の Serial 通信レイヤーは `src/utils/serialConfig.ts` (line-based JSON プロトコル) と `src/utils/serialFlasher.ts` (esptool-js ラッパ) を参照。

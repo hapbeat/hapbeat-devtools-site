@@ -195,6 +195,8 @@ hapbeat-helper config show
 | Windows | `%APPDATA%\hapbeat-helper\config.toml` |
 | macOS | `~/.config/hapbeat-helper/config.toml` |
 
+設定ファイルは任意で、`config.toml` に次のキーを書けます（無ければ既定）。`materials_dir`＝素材台帳の保存先（既定 `~/HapbeatMaterials`）、`materials_watch_downloads = true`＝ダウンロード フォルダ（`~/Downloads`）の音声を自動で台帳に取り込む（既定はオフ）。ファイルが無いときは `(no config file yet — defaults are in use)` と表示されます。
+
 ---
 
 ### `ota`

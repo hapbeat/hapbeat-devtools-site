@@ -29,7 +29,7 @@ Studio は WAV 素材を **作業フォルダ** で管理し、Kit のビルド�
 
 Kit パネルの **入力欄 + Create** で Kit 名を入力（例: `my-game-kit`）。
 
-Kit 名は **フォルダ名 + manifest.name + Event ID の prefix の 3 か所** で同じ文字列が使われます。命名規則は `^[a-z][a-z0-9-]*$` (英小文字始まり / 英数字とハイフン)。違反文字は入力時点で除去されます。
+Kit 名は **フォルダ名 + manifest.name + Event ID の prefix の 3 か所** で同じ文字列が使われます。命名規則は `^[a-z][a-z0-9-]*$` (英小文字始まり / 英数字とハイフン)。違反文字は自動で除去され、大文字は小文字になります。作成欄では Create（Enter）を押したときに、作成後の Name 欄では入力した時点で除去されます。
 
 ## 3. クリップを追加
 
@@ -47,7 +47,7 @@ Library のクリップカードの **`+ Kit` ボタン**、または選択し�
 | **Swap** | クリップ名 ↔ Note を入れ替え (素材ファイル名を一時退避してリネームしたいときに便利) |
 | **×** | Kit から削除 (元の Library クリップは消えない) |
 
-Kit ヘッダーの **一括変更…** セレクトで、Kit 内全 Event を `FIRE / CLIP / BOTH` 一括切替もできます。
+Events ヘッダーの **一括変更…** セレクトで、Kit 内全 Event を `FIRE / CLIP / BOTH` 一括切替もできます。
 
 ## 4. Save Folder と Deploy
 
@@ -55,10 +55,10 @@ Kit パネル下部にボタンが 2 つ並びます。
 
 | ボタン | 動作 | 必要なもの |
 |---|---|---|
-| **Save Folder** | `manifest.json` + WAV を Kit フォルダに書き出す。デバイスには送らない | Library / Kit Folder のみ |
+| **Save Folder** | `<Kit名>-manifest.json` と WAV を Kit フォルダに書き出す。デバイスには送らない | Library / Kit Folder のみ |
 | **Deploy** | Save Folder と同じビルドを行い、その zip を Helper 経由でデバイスに転送 | + Helper + デバイス |
 
-Deploy が押せないときは、ボタン横のステータスに理由が出ます（フォルダ未選択、Kit 名が無効、Helper 未接続、デバイスが見つかりません、容量超過など）。Kit に Event が 1 つも無いときは、Save Folder も Deploy も押せません。デプロイ先は、選択中（未選択ならすべて）のオンラインの再生デバイスだけで、センサやブローカーには送られません。デプロイ中は Kit の編集がロックされます。
+Deploy が押せないときは、ボタン横のステータスに理由が出ます（フォルダ未選択、Kit 名が無効、Helper 未接続、デバイスが見つかりません、容量超過など）。Kit に Event が 1 つも無いときは、Save Folder も Deploy も押せません。デプロイ先は、選択中（未選択ならすべて）のオンラインの再生デバイスだけで、センサやブローカーには送られません。Save Folder で保存している間と、Deploy でビルドして Helper へ渡すまでの間は、Kit の編集がロックされます（デバイスへの転送の進捗が出ている間は編集できます）。
 
 **動作の仕組み**:
 
@@ -68,11 +68,11 @@ Deploy が押せないときは、ボタン横のステータスに理由が出�
 
 **パフォーマンス**: 前回保存以降に音声が変わっていない event は WAV 再エンコードがキャッシュで skip されます。Amp（clip_gain）/ device_wiper を触っただけのケースは manifest 書き換えだけで完了するため高速です。
 
-**Kit メタの自動保存**: Kit 名 / events 配列 / clip_gain などのメタデータ (`kits-meta.json`) は編集アクションごとに自動保存されます。ただし **Kit フォルダ内の WAV / manifest.json は Save Folder か Deploy を押すまで書き換わりません** (2026-05-25 で per-edit auto-flush を廃止)。
+**Kit メタの自動保存**: Kit 名 / events 配列 / clip_gain などのメタデータ (`kits-meta.json`) は編集アクションごとに自動保存されます。ただし **Kit フォルダ内の WAV / `<Kit名>-manifest.json` は Save Folder か Deploy を押すまで書き換わりません** (2026-05-25 で per-edit auto-flush を廃止)。
 
 ## 5. Test Play で確認
 
-Studio で Kit Event を選択して **Space** で再生。Helper + デバイス接続済なら振動を実機で確認、未接続ならブラウザ音声でプレビューします。実機装着時は **← / →** で clip_gain を ±5% ずつ動かしながら詰めるのが速いです。
+Studio で Kit Event を選択して **Space** で再生。Helper + デバイス接続済なら振動を実機で確認、未接続ならブラウザ音声でプレビューします。Helper にデバイスが接続されているときは、Space か再生ボタンで再生した時点の本体音量（device_wiper）が、その Event に記録されます。この値は FIRE の Event だけ manifest に書き出されます（CLIP には書かれません）。実機装着時は **← / →** で clip_gain を ±5% ずつ動かしながら詰めるのが速いです。
 
 ## clip_gain の決め方 (Tips)
 

@@ -20,7 +20,7 @@ Kit Event 行には 3-button radio で mode を選びます。
 
 manifest に mode フィールドは無く、どちらの辞書（bucket）に入っているかで決まります。
 
-Kit ヘッダーの **「モード説明」** ボタンを押すと、それぞれの挙動と「何が wire を流れるか」を 1 画面にまとめたモーダルが開きます。
+Events ヘッダーの **「モード説明」** ボタンを押すと、それぞれの挙動と「何が wire を流れるか」を 1 画面にまとめたモーダルが開きます。
 
 ## 切り替え手順
 
@@ -28,7 +28,7 @@ Kit ヘッダーの **「モード説明」** ボタンを押すと、それぞ�
 2. 行右側の mode pill (`> FIRE` / `♪ CLIP` / `>♪ BOTH`) をクリック
 3. **Save Folder** か **Deploy** を押すと、WAV の置き場 (`install-clips/` ↔ `stream-clips/`) も自動的に再構成されます
 
-Kit ヘッダーの **「一括変更…」** セレクトを使えば、Kit 内全 Event を `FIRE` / `CLIP` / `BOTH` のどれかに一括切り替えできます。
+Events ヘッダーの **「一括変更…」** セレクトを使えば、Kit 内全 Event を `FIRE` / `CLIP` / `BOTH` のどれかに一括切り替えできます。
 
 ## BOTH モードの挙動
 
@@ -43,7 +43,7 @@ stream_events: {
 }
 ```
 
-両 bucket に同名で並ぶため、SDK 側は通常通り 1 つの Event ID を呼ぶだけで、状況に応じて FIRE / CLIP どちらの transport も選べます。WAV は両側 (`install-clips/` と `stream-clips/`) に出力されます。
+両 bucket に同じ Event ID で並ぶので、どちらの entry を使うかは SDK が決めます。Python SDK と JS SDK は、同じ id を呼ぶと clip 側（`stream_events`）を使います。Unity SDK は EventMap の `Mode` で FIRE と CLIP を選びます。WAV は両側 (`install-clips/` と `stream-clips/`) に出力されます。
 
 > 💡 BOTH は **開発段階のための便利機能** です。本番出荷時は基本的に Event ごとに transport を 1 つに決めるのを推奨します (リソース節約と挙動の予測性のため)。
 
@@ -62,7 +62,7 @@ Save Folder / Deploy 時に Studio が以下のフォーマットに変換しま
 
 ### FIRE は Kit パーティション容量に依存
 
-`install-clips/` 配下の WAV はデバイスのクリップ保存領域に書き込まれます。Kit パネルの容量ゲージに、選択中デバイスの使用量・空きと Kit の推定サイズが出ます。入りきらないと Deploy はできません（CLIP のクリップは保存されないので数えません）。長尺ファイルは:
+`install-clips/` 配下の WAV はデバイスのクリップ保存領域に書き込まれます。Kit パネルの容量ゲージに、デプロイ先デバイスの使用量・空きと Kit の推定サイズが出ます（デバイスが複数のときは空きが最も少ない 1 台）。Kit が入りきらないと Deploy はできません。CLIP のクリップは保存されないので数えません。詳しくは [Kit タブ](/docs/tools/studio/kit-tab/) を参照してください。長尺ファイルは:
 
 - 分割して短いクリップにする
 - または mode を CLIP に切り替えてストリーミングにする

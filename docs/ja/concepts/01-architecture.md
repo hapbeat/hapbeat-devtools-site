@@ -15,9 +15,9 @@ sidebar:
 Hapbeat には **2 つの独立したフロー** があります:
 
 - **設定・デザインフロー** — PC で Kit や UI を設計してデバイスに書き込む（Studio + Helper 経由）
-- **実行フロー** — ゲーム / アプリが Hapbeat に触覚を発火する（SDK 直結、Helper 不要）
+- **実行フロー** — ゲーム / アプリが Hapbeat に触覚を発火する（SDK 直結。Helper はブラウザ上の JS SDK でだけ使う）
 
-実行時は **Studio も Helper も不要** です。これが「クラウド必須にしない」「オフラインで動く」設計判断の根本です。
+実行時は **Studio は不要** で、通常は Helper も不要です（ブラウザ上で JS SDK を使う場合だけ、ブラウザが UDP を直接送れないため Helper を経由します）。これが「クラウド必須にしない」「オフラインで動く」設計判断の根本です。
 
 ## コンポーネント一覧
 
@@ -69,7 +69,7 @@ hapbeat-contracts（仕様の起点）
            └─ Hapbeat デバイス（事前に Studio で設定済み）
 ```
 
-セットアップ済みの Hapbeat デバイスと同じ Wi-Fi に PC やスマホ・Quest を繋ぐだけで、SDK が触覚を送れます。Helper や Studio の起動は不要です。
+セットアップ済みの Hapbeat デバイスと同じ Wi-Fi に PC やスマホ・Quest を繋ぐだけで、SDK が触覚を送れます。Studio の起動は不要で、Helper も（ブラウザ上の JS SDK を除いて）不要です。
 
 ## 関連
 

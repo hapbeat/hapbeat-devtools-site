@@ -17,7 +17,7 @@ description: hapbeat-helper を常駐させた時の PC 作業への影響と、
 | CPU | ほぼゼロ | アイドル時は WebSocket / mDNS / UDP listener が select() で待機。Studio 接続中も触覚パケットの中継のみ |
 | メモリ | 30〜60 MB | Python プロセス 1 個分。常駐 Slack/Discord 等よりずっと軽量 |
 | ネットワーク | デバイスとの通信は LAN のみ | UDP 7700 / TCP 7701 / mDNS マルチキャストを **同一 LAN にしか出さない**。インターネットに出るのは更新確認の取得だけ（下記「外部送信」） |
-| ポート占有 | 7700 / 7701 / 7703 | 同一ポートを使う他プロセスと競合する。Helper が二重起動していないか `hapbeat-helper service-status` で確認 |
+| ポート占有 | 7700 / 7703 | UDP 7700 と WebSocket 7703 を待ち受けるため、同じポートを使う他プロセスと競合する（TCP 7701 はデバイス側のポートで、Helper は待ち受けない）。Helper が二重起動していないか `hapbeat-helper service-status` で確認 |
 | ファイアウォール | 初回ダイアログのみ | mac は `Firewall`、Windows は `Defender Firewall`。LAN 通信のため許可推奨 |
 | 電源・スリープ | 影響なし | スリープ中は Python プロセスもスリープ。復帰時に自動再開 |
 | 管理者権限 | 不要 | macOS: ユーザースコープの LaunchAgent / Windows: ユーザースコープのタスクスケジューラータスク |
@@ -32,14 +32,14 @@ Helper は **ローカル devtool** として設計されています。Hapbeat 
 
 | 観点 | 評価 | 補足 |
 |---|---|---|
-| WebSocket 7703 | **localhost (127.0.0.1) のみ bind** | 外部 PC からは接続不可。Studio (Web) と同 PC のブラウザのみが接続できる。`server.py` の `HOST = "localhost"` |
+| WebSocket 7703 | **localhost (127.0.0.1) のみ bind** | 外部 PC からは接続不可。接続できるのは同じ PC 上のブラウザやアプリ。`server.py` の `HOST = "localhost"` |
 | UDP 7700 | LAN 全体に listen | Hapbeat からの応答パケットを受けるため。`udp_listener.py` の `sock.bind(("0.0.0.0", self._port))`。ただし内容は触覚パケット (PLAY/STOP/PONG) のみで、PC 内ファイルや認証情報は流さない |
 | TCP 7701 | クライアント側のみ | Helper 側で listen しない。デバイス側の TCP 7701 へ接続する側 |
-| mDNS | LAN 内マルチキャスト | デバイス検出のため `_hapbeat._udp.local.` を broadcast。LAN 内に Hapbeat 名・IP が公開される |
-| 書き込み権限 | ユーザーホームのみ | macOS: `~/Library/LaunchAgents/`、Windows: タスクスケジューラへのユーザー単位のタスク登録（`HapbeatHelper`）とログ `%LOCALAPPDATA%\hapbeat-helper\`（Startup フォルダは使わない）。OS 保護領域には書き込まない |
-| 外部送信 | 更新の確認のみ | `start` と `version` の実行時に、新しい版の有無を https://devtools.hapbeat.com/releases.json から取得する（1 回、3 秒で打ち切り、失敗しても何も表示しない）。送るのは User-Agent だけで、PC の内容は送らない。自動更新はしない。`--no-update-check` または環境変数 `HAPBEAT_NO_UPDATE_CHECK=1` で無効化できる。テレメトリや、これ以外の LAN 外への送信はしない |
-| コード署名 | 未対応 | `pipx install` で PyPI から取得。サプライチェーン信頼は PyPI と GitHub Releases に依存。気になる場合は `pipx install -e .` でソースからビルド |
-| アンインストール時の残骸 | なし | `uninstall-service` で shim/plist 削除、`pipx uninstall` で venv ごと消える |
+| mDNS | LAN 内マルチキャスト | デバイス検出のため `_hapbeat._udp.local.` を問い合わせる（browse）。Helper 自身は mDNS でサービスを公開しない。デバイス名・IP は、デバイス側が LAN 内に公開している |
+| 書き込み権限 | ユーザーホームのみ | macOS: `~/Library/LaunchAgents/` とログ `~/Library/Logs/hapbeat-helper.log`、Windows: タスクスケジューラへのユーザー単位のタスク登録（`HapbeatHelper`）とログ `%LOCALAPPDATA%\hapbeat-helper\`（Startup フォルダは使わない）。ほかに設定ディレクトリ（Windows: `%APPDATA%\hapbeat-helper\`、macOS: `~/.config/hapbeat-helper/`）の更新確認の記録 `update-check.json` と、素材を取り込んだ場合の素材台帳 `~/HapbeatMaterials`。OS 保護領域には書き込まない |
+| 外部送信 | 更新の確認のみ | `start` と `version` の実行時に、新しい版の有無を https://devtools.hapbeat.com/releases.json から取得する（取得は 24 時間に 1 回まで。3 秒で打ち切り、失敗しても何も表示しない。結果は設定ディレクトリの `update-check.json` に保存）。送るのは User-Agent だけで、PC の内容は送らない。自動更新はしない。`--no-update-check` または環境変数 `HAPBEAT_NO_UPDATE_CHECK=1` で無効化できる。テレメトリや、これ以外の LAN 外への送信はしない |
+| コード署名 | 未対応 | `pipx install` で PyPI から取得。サプライチェーン信頼は PyPI と GitHub のソース（タグ）に依存。気になる場合は `pipx install -e .` でソースからビルド |
+| アンインストール時の残骸 | ログと状態ファイルのみ | `uninstall-service` でタスク（macOS は plist。旧 VBS shim が残っていればそれも）を削除、`pipx uninstall` で venv ごと消える。ログ（Windows: `%LOCALAPPDATA%\hapbeat-helper\`、macOS: `~/Library/Logs/hapbeat-helper.log`）、設定ディレクトリ（更新確認の記録 `update-check.json` と、作った場合は `config.toml`。場所は `hapbeat-helper config show` で確認）、素材台帳（素材を取り込んだ場合の `~/HapbeatMaterials`）は残るので、不要なら手で削除 |
 
 ### 2) Hapbeat 自体のリスク（Helper の有無に関わらず存在）
 

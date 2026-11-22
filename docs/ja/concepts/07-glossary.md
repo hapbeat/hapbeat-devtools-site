@@ -76,8 +76,8 @@ sidebar:
 **SoftAP / STA**
 : Hapbeat が **AP 機能を持つ場合 (SoftAP)** とルーターに **STA として接続する場合**。VR HMD などルーターなし環境では Hapbeat 自身が SoftAP になる。
 
-**targetTime**
-: 「N ms 後に発火」という将来時刻指定。ネットワーク揺らぎを吸収して発火タイミングを安定させる。
+**target_time**
+: 再生を始める時刻の指定（マイクロ秒、デバイスの同期した時計に対する時刻。0 は即時）。PLAY（Fire）に載せる。少し先の時刻を全台に送ると、到着順やネットワークの揺らぎによらず同じ時刻に鳴る。SDK 側の名前は `targetTimeUs`（Unity・JS）/ `target_time_us`（Python）。
 
 ## Kit と manifest
 
@@ -88,7 +88,7 @@ sidebar:
 : Clip (`stream_events` bucket) 用 WAV を入れる Kit 内サブディレクトリ。実行時に **stream として都度送る**。デバイスにはデプロイされない。
 
 **target_device**
-: manifest.json のフィールド。Kit が対象とする基板 (例: `duo_wl_v3` / `neck_wl_v2`) と最低ファームウェアバージョンを記録する。
+: manifest.json の任意のフィールド。Kit が対象とする基板 (例: `duo_wl_v3` / `neck_wl_v2`) と、対応するファームの major の下限（`firmware_version_min`）を記録する。
 
 **device_wiper**
 : Hapbeat デバイスの MCP4018 デジタルポテンショメータの wiper 値 (0..127)。Kit / Event 調整時の音量設定を **再現性のための参照情報** として manifest に記録する。
@@ -97,4 +97,4 @@ sidebar:
 
 - [アーキテクチャ全体像](/docs/concepts/architecture/) — 各コンポーネントの役割と境界
 - [](/docs/concepts/contracts/overview/) — 仕様の正式定義
-- [](/docs/concepts/contracts/overview/) — API / コマンドのリファレンス
+- [](/docs/sdk-integration/unity-sdk/script-api/) — Unity SDK のスクリプト API（他の SDK は各 SDK のページを参照）
