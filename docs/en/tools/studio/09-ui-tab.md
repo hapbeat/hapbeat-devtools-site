@@ -8,13 +8,13 @@ description: "Complete reference for Hapbeat Studio's UI tab: OLED layout, butto
 
 The **UI tab** (*Display etc.*) designs the Hapbeat device's appearance and controls. Edit OLED layout, button assignments, LED colors, Volume, and Hold feedback together, then use **Deploy** to write them to the device.
 
-It applies to Hapbeat devices (`duo_wl` / `band_wl`) and writes `ui-config.json` to device NVS. UI settings are independent per Duo / Band model.
+It applies to Hapbeat devices (`duo_wl` / `band_wl`) and writes `ui-config.json` to device NVS. The OLED page layout and orientation are kept independently per Duo / Band model (LED, Volume, and UI settings are shared).
 
 ## At a glance
 
 ![UI tab overview. Labels: tabs, OLED preview, page management, model switch, layout controls, device deploy, element palette.](@assets/studio/ui-tab-overview.png)
 
-1. **Tabs** — Kit / UI / Manage.
+1. **Tabs** — Editor / Scene / Kit / UI / Manage.
 2. **OLED preview** — layout simulator with left/right button Press and Hold assignments.
 3. **Pages** — page tabs, `+ Page`, and presets.
 4. **Model switch** — Duo WL ⇄ Band WL; each model has its own layout.
@@ -42,14 +42,27 @@ The OLED is edited as a **16-character × 2-line grid** (one character is 8×16 
 | Controllable | volume level, page indicator | Provides user-operable display feedback. |
 | Identification | app name, device name, address | Identifies the device and connected app. |
 | Network / metadata | IP, firmware, custom text | Shows deployment and diagnostic information. |
+| Band only | fixed bias (`pwm_bias_state`, experimental, e.g. `Bias:OFF`), bias value (`pwm_bias_value`, experimental, e.g. `Bias:10%`), average power (`average_power`, e.g. `P~1.2W`, an estimate), estimated runtime (`estimated_runtime`, e.g. `T~245m`, an estimate from the remaining charge) | Shows Band-specific state; each is 8 characters wide (4 in compact). |
 
 The displayed app name is the value from the most recently connected application. It cannot show a separate app name per simultaneous connection; assign the device name or address if persistent identification is needed.
 
 ### Pages and buttons
 
-Create and name multiple OLED pages (for example main, exhibit, debug); select a page tab to edit it. `+ Page` adds a page and presets supply starting layouts.
+Create and name multiple OLED pages (for example main, exhibit, debug); select a page tab to edit it. `+ Page` adds a page and **Presets…** adds a starting layout one page at a time (shared by Duo / Band): **main (neck)**, **main (band)**, **exhibit**, and **debug**. The added page is named main / exhibit / debug (with (2) appended if the name exists). The factory pages are main / exhibit / debug for Duo and main / exhibit for Band.
 
-Each left / right button has independent **Press** and **Hold** actions. Available actions include page navigation, volume control, playback / device controls, and configured UI actions. Use the preview to inspect assignments before deploying.
+Each left / right button has independent **Press** and **Hold** actions. Available actions, by group in the on-screen menu:
+
+| Group | Actions |
+| --- | --- |
+| Page | Prev Page / Next Page / → page name / Toggle Page |
+| Player / Group / Position | Player +1 / Player -1 / Group +1 / Group -1 / Position cycle |
+| Volume (Band only) | Volume + / Volume - |
+| PWM Bias (Band only, experimental) | Fixed bias ON/OFF |
+| HP Audio (Duo only, enabled on DuoWL v4) | HP Volume + / HP Volume - |
+| System | Wi-Fi select |
+| Other | Display ON/OFF / LED ON/OFF / VibMode Var/Fix / alert restricted ⇄ all / haptic EQ LPF ⇄ OFF / — (None) |
+
+For Hold in Tmp mode you can choose "→ page name (tmp)", Display ON/OFF, (Band) Playback bias while held, and — (None). Exec can use all the actions available for Press. Use the preview to inspect assignments before deploying.
 
 ### Control bar
 
@@ -57,13 +70,20 @@ The control bar switches model, page, orientation, and layout import / export. A
 
 ## Deploy to a device
 
-Use **Deploy** to write the selected model's current configuration to selected online devices through Helper. The configuration becomes `ui-config.json` in NVS and survives restart. A failed or offline target is reported per device.
+Use **Deploy** to write the selected model's current configuration to the selected device. The configuration becomes `ui-config.json` in NVS and survives restart. A failed or offline target is reported per device.
+
+- **Prerequisite**: Helper is connected (except when writing to a USB-only device) and the target device is selected with the device pill in the control bar. The selection made in the Manage tab carries over when you switch tabs, and a single Hapbeat connected over Wi-Fi is selected automatically.
+- **Route**: a Wi-Fi (LAN) device is written through Helper with `write_ui_config`. A USB-only device that is not on Wi-Fi is written over USB serial if its firmware supports USB writing (turn on "Settings" for that card in the Manage tab; Helper is not needed in this case). Firmware without USB support needs a Wi-Fi connection.
 
 ## UI settings dialog (OLED / buttons)
 
 ### OLED brightness
 
 Choose OLED brightness from the supported device levels. The factory default is **3 (High)**. Brightness is device configuration, not just preview styling.
+
+### Wearing position cycle (Position cycle)
+
+When a button is assigned "Position cycle", each press switches the wearing position in the order set here. If the current position is not in the list, it goes to the first entry; after the last entry it returns to the first. With an empty list nothing happens. Use "Add position" to add, ↑ / ↓ to reorder, and "Remove" to take one out.
 
 ### Hold timing
 
@@ -101,6 +121,7 @@ Configures controls such as the Band volume knob in Var mode.
 | Hold color / brightness | orange `#FF8800` (255,136,0) / raw 35 (about 14%) |
 | Hold OLED indicator | off |
 | Volume | 10 steps, ascending, fixed level 5 |
+| Position cycle | right wrist → left wrist |
 | Global LED brightness | 5 (moderate for near-face use) |
 | Orientation | Duo normal / Band 180° flipped |
 

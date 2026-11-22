@@ -86,7 +86,7 @@ Without the helper, Web Runtime can still simulate the session relay and incomin
 This editor only makes sense once you have **a Hapbeat device and a game running a matching mod**.
 Open it without a settings file and there is nothing to edit, so the form stays empty.
 
-- The settings file (`hapbeat_settings.json`) is created in your game folder by the mods in <a href="https://github.com/hapbeat/hapbeat-modkit" target="_blank" rel="noopener noreferrer">hapbeat-modkit</a> (`UserData\hapbeat_settings.json` for Pistol Whip, `BepInEx\config\hapbeat_settings.json` for Muck).
+- The settings file (`hapbeat_settings.json`) is created in your game folder by the matching Hapbeat mod (`UserData\hapbeat_settings.json` for Pistol Whip, `BepInEx\config\hapbeat_settings.json` for Muck).
 - The file is read and written directly on your machine — nothing is uploaded. It uses the File System Access API, so **desktop Chrome / Edge** is required.
 - The live event view subscribes to a diagnostics stream the mod serves on `127.0.0.1`. Browsers **can reach `127.0.0.1` even from this HTTPS page**, so if it does not connect, the game side simply is not listening.
 

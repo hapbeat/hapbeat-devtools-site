@@ -20,7 +20,7 @@ hapbeat-helper                  ← this CLI
    Hapbeat device (same LAN)
 ```
 
-> If the Studio does not show "Helper connected" (green badge), Helper is either not running or port 7703 is blocked.
+> If the "Helper" dot at the top right of Studio does not turn green, Helper is either not running or port 7703 is blocked. (Hover over it to see "hapbeat-helper v… (click to manage)". When the dot is red, clicking it opens the setup instructions.)
 
 :::tip[If you would rather not install Python (Windows)]
 Use the Hapbeat Studio desktop app, which has the Helper built in: run `HapbeatStudio-Setup-<ver>.exe` from the [download page](https://github.com/hapbeat/hapbeat-studio-desktop/releases/latest). Details: [](/docs/tools/studio/desktop-app/).
@@ -43,7 +43,7 @@ pipx install hapbeat-helper
 hapbeat-helper install-service
 ```
 
-That's it. Reload Studio and the badge will turn green ("Helper connected").
+That's it. Reload Studio and the "Helper" dot at the top right turns green.
 
 ---
 
@@ -119,11 +119,11 @@ hapbeat-helper install-service
 You will see output like this right away (no re-login needed):
 
 ```
-hapbeat-helper auto-start installed.
-  shim: C:\Users\<you>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\HapbeatHelper.vbs
+hapbeat-helper auto-start installed (Task Scheduler).
+  task: HapbeatHelper
   exe:  C:\pipx\bin\hapbeat-helper.exe
   log:  C:\Users\<you>\AppData\Local\hapbeat-helper\hapbeat-helper.log
-  next logon: Helper starts automatically (hidden).
+  Helper is starting now. No need to log out and back in.
 ```
 
 | OS | Mechanism |
@@ -158,7 +158,7 @@ hapbeat-helper start
 When running successfully, you will see:
 
 ```
-hapbeat-helper 0.1.1 starting on ws://localhost:7703
+hapbeat-helper 1.0.0 starting on ws://localhost:7703
 Press Ctrl+C to stop.
 20:48:09 INFO hapbeat_helper.udp_listener: UDP listener started on 0.0.0.0:7700
 20:48:09 INFO hapbeat_helper.mdns_scanner: mDNS browsing started for _hapbeat._udp.local.
@@ -171,7 +171,7 @@ Keep this terminal open. Press `Ctrl+C` to stop when you are done with Studio.
 
 ## Verifying the connection
 
-Open <https://studio.hapbeat.com/en/> in your browser. If the Helper connection status at the top of Studio shows **green "Helper connected"**, the connection is working.
+Open <https://studio.hapbeat.com/en/> in your browser. If the "Helper" dot at the top right of Studio is **green**, the connection is working (hover over it to see "hapbeat-helper v… (click to manage)"). When the dot is red, clicking it opens the setup instructions.
 
 To verify from the command line:
 
@@ -201,7 +201,7 @@ hapbeat-helper install-service
 hapbeat-helper start
 ```
 
-> **macOS note**: `hapbeat-helper stop` uses `KeepAlive=true`, so sending SIGTERM causes launchd to respawn immediately (effectively a restart). For a clean update, use `hapbeat-helper uninstall-service` → upgrade → `hapbeat-helper install-service`.
+> **macOS note**: `hapbeat-helper stop` unloads the job with `launchctl bootout`, so the process stops immediately and does not respawn (the plist remains, so Helper starts automatically on the next login). To restart it right now, run `hapbeat-helper install-service`. Before updating, you can run `hapbeat-helper stop` → `pipx upgrade hapbeat-helper` → `hapbeat-helper install-service`.
 
 > If Studio's log drawer shows `ERROR: unknown type: <message>`, Helper is out of sync with Studio. Update using the steps above.
 
@@ -290,13 +290,13 @@ pipx uninstall hapbeat-helper
 
 | Symptom | Fix |
 |---|---|
-| Studio does not show "Helper connected" | Run `hapbeat-helper install-service` for auto-start, or run `hapbeat-helper start` in a terminal. Check whether port 7703 is in use by another process (`lsof -i :7703` / Windows: `netstat -ano \| findstr :7703`) |
+| The "Helper" dot at the top right of Studio does not turn green | Run `hapbeat-helper install-service` for auto-start, or run `hapbeat-helper start` in a terminal. Check whether port 7703 is in use by another process (`lsof -i :7703` / Windows: `netstat -ano \| findstr :7703`) |
 | Cannot connect to `ws://localhost:7703` (Firefox) | Go to `about:config` → set `network.websocket.allowInsecureFromHTTPS` to `true`. Not needed in Chrome / Edge |
 | Device does not appear in the sidebar | Confirm Helper and Hapbeat are on the same Wi-Fi LAN. Some hotspot / AP modes block UDP broadcast and mDNS |
 | Port 7700 or 7703 already in use | Check for a duplicate Helper instance. Run `hapbeat-helper service-status`; if running, stop with `hapbeat-helper stop` and restart. If another process owns the port, use `lsof -i :7703` (macOS) or `netstat -ano \| findstr :7703` (Windows) to find its PID and close that app |
 | **Windows: Helper does not auto-start after login** | On Windows 11 24H2+, VBScript is disabled by default, so old VBS shims in the Startup folder do not run. Run `hapbeat-helper uninstall-service` → `hapbeat-helper install-service` to switch to the Task Scheduler method |
 | **Windows: `pipx uninstall` / `pipx upgrade` fails with `PermissionError`** | The auto-start Helper process is locking `.pyd` files. Always run `hapbeat-helper stop` before updating. For recovery after forgetting to stop, see the "[Forgot to stop before upgrade / uninstall](#if-you-forgot-to-stop-before-upgrade--uninstall)" section above |
-| **macOS 14 (Sonoma) or later: Wi-Fi scan returns nothing** | `airport -s` has been deprecated, so Helper's SSID auto-detection may not work. Enter the SSID **manually** in Studio's Wi-Fi settings (the password field works normally) |
+| **macOS 14 (Sonoma) or later: Wi-Fi scan returns nothing** | `airport -s` has been removed, so Helper now gets the SSID with `system_profiler` instead. If the list is still empty, enter the SSID **manually** in Studio's Wi-Fi settings (the password field works normally) |
 | USB Serial write does not work on Mac | Confirm the device appears as `/dev/cu.usbmodem*` (`ls /dev/cu.*`). If it does not appear, check that your USB-C cable supports data transfer (charge-only cables will not work) |
 | `Ctrl+C` has no effect on macOS | The Helper registered with `install-service` runs in the background; there is no foreground process in your terminal. Use `hapbeat-helper stop` to stop it |
 | `hapbeat-helper stop` on macOS caused an immediate restart (old version) | Old versions used `kickstart -k` (SIGTERM → immediate respawn). The current version uses `bootout` for a proper stop. Run `pipx upgrade hapbeat-helper` to update |

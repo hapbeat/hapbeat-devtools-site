@@ -109,7 +109,7 @@ When you call `play(id)`, the SDK looks up the `eventMap` you passed at connect 
 2. Inspects that id's `EventDef.streaming` to **branch between command and clip**.
    - `streaming: false` → sends a PLAY instruction (the device plays the clip).
    - `streaming: true` → loads the `clip` WAV via `clipBase` + `clipLoader` and streams it
-     over UDP as 16 kHz mono PCM16 (the value sent is applied to the source PCM).
+     over UDP as 16 kHz stereo PCM16 (the value sent is applied to the source PCM).
 - If you don't pass an `eventMap`, every event is treated as command mode and `clip_gain` is
   treated as `1.0` (value sent = `clamp(gain, 0, 1)`).
 
@@ -124,11 +124,11 @@ The JS `EventMap` is **manifest-only**. The following features that the Python S
 - **No `target` / `mode` field** — `EventDef` carries no targeting. The command vs. clip
   decision is made by the `streaming` flag alone.
 - **No `kit_dir` resolution** — clip WAVs are resolved not by `kit_dir` but by the
-  connection options `clipBase` (Node: a directory path / Browser: a URL prefix) and
+  connection options `clipBase` (Node: a directory path / Browser and React Native: a URL prefix) and
   `clipLoader`.
-- **No loop-driven auto-stop** — `loop: true` is only retained as manifest-derived
-  metadata; the JS `EventMap` itself does no stop control. To stop, call `stop(id)` /
-  `stopAll()` explicitly.
+- **No loop auto-stop** — a clip-mode event with `loop: true` is repeated by the SDK
+  from the WAV and keeps playing until you call `stop(id)` / `stopAll()` (the `EventMap`
+  itself does no stop control). For command mode, looping is left to playback on the device.
 
 ## Next reads
 

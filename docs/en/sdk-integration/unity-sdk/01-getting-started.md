@@ -46,6 +46,7 @@ https://github.com/Hapbeat/hapbeat-unity-sdk.git
 
 | Sample | Recommended | Contents |
 |---|---|---|
+| **QuickStart (no Kit)** | Start here (optional) | No Kit and no Studio deployment needed. Scene A needs no code (a Collision Trigger on a falling cube); Scene B fires with a single `Fire()` line from your own script. URP |
 | **Basic Example** | **Required** | Minimal sample used in this tutorial (keyboard-driven event firing) |
 | **Showcase** | **Strongly recommended** (optional) | An implementation catalog covering haptic wiring patterns across 5 zones in a single scene. Highly useful as a reference when integrating — import it alongside Basic Example |
 
@@ -128,11 +129,11 @@ Also note that the Hapbeat SDK uses a **multiplicative gain structure**. The cli
 
 Audio output latency differs for each combination of PC, speakers, and headphones. Because Hapbeat receives UDP directly, depending on the environment **the haptics may be felt before the sound**. This is expected.
 
-1. Open `Hapbeat → Open Settings`
-2. Raise **Haptic Delay (ms)** under **Latency Compensation** gradually from `0`
+1. Enter Play mode, then open `Hapbeat → Open Settings`
+2. Raise **Offset (ms)** under **Sound / Haptics Offset** gradually from `0` (+ = delay the haptics, − = delay the app's sound)
 3. Stop at the value where the sound and haptics line up
 
-This is a common delay added to every fire via a Trigger / the EventMap. To fine-tune only an individual event, use the EventMap entry's **Delay Offset**. The new value is used from the next fire, and fires that were waiting before the adjustment are canceled.
+This value is saved per device (`HapbeatAvSync.OffsetMs`) and acts as a common delay added to every fire via a Trigger / the EventMap. In your app, place a slider in a menu or similar so players can adjust it themselves. To fine-tune only an individual event, use the EventMap entry's **Delay Offset**. The new value is used from the next fire, and fires that were waiting before the adjustment are canceled.
 
 ## Next steps
 

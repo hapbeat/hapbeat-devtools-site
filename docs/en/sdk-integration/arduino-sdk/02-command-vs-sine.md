@@ -16,7 +16,7 @@ needs an audio file on the MCU.
 hb.play("sample-kit.sine_100hz", 0.6f);
 ```
 
-- The waveform lives in the **kit on the Hapbeat**. The MCU sends a ~30-byte trigger.
+- The waveform lives in the **kit on the Hapbeat**. The MCU sends a trigger of a few tens of bytes (longer for longer event ids).
 - Deploy the kit to the device first with [Hapbeat Studio](https://studio.hapbeat.com/en/).
 - Event ids are `<kit-name>.<file-name>` and must exist in the deployed kit.
 - **Good for**: pre-authored haptics (impacts, clicks) played by a fixed id.
@@ -28,8 +28,8 @@ hb.playSine(160.0f, 0.7f, 400);     // frequency, intensity, duration
 ```
 
 - The waveform is **synthesized on the MCU** in real time. No kit, no WAV, no Studio.
-- **Silent on device firmware 0.5.0 and later** (v0.2.0 streams use the older format). Command mode still works.
-- Frequency and intensity are **live parameters** you can vary with input.
+- With library 1.0.0 or later it plays on firmware 0.5.0 and later (Stream Gen 2) as well as 0.4.x and earlier (Gen 1).
+- The handle returned by `playSineSource()` lets you change intensity, pan, and loop while playing, via `setGain()` / `setPan()` / `setLoop()` / `stop()`, and you can play several sines at once (the frequency is fixed at registration and cannot be changed from the handle).
 - **Good for**: the quickest check, sensor/UI-driven expression, no files to prepare.
 
 ## Choosing
@@ -38,8 +38,8 @@ hb.playSine(160.0f, 0.7f, 400);     // frequency, intensity, duration
 |---|---|---|
 | Kit on the Hapbeat | **required** (deploy via Studio) | not needed |
 | Data on the MCU | none (trigger only) | none (synthesized live) |
-| Expressiveness | whatever you authored in the kit | live frequency & intensity |
-| First step | needs a deployed kit | **buzzes as-is (recommended)** |
+| Expressiveness | whatever you authored in the kit | live intensity & pan (frequency fixed at registration) |
+| First step | needs a deployed kit | no kit needed; buzzes once `discover()` finds the device (recommended) |
 
 When in doubt, verify connectivity with **sine** first, then put your authored
 haptics on **command**.

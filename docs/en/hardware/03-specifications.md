@@ -38,7 +38,7 @@ This page summarizes the specifications for each Hapbeat model and the certifica
 | Wi-Fi Standard | IEEE 802.11 b/g/n (2.4 GHz band only — 5 GHz not supported) |
 | Receive Ports | UDP 7700 / TCP 7701 (control / OTA) |
 | Advertise | mDNS `_hapbeat._udp` |
-| ESP-NOW | Channel configuration: synchronized with Bridge |
+| ESP-NOW | Channel: match the transmitter's channel (1 / 6 / 11) |
 | Encryption | WPA2 (STA) / WPA2 or open (SoftAP) |
 
 ## Certification

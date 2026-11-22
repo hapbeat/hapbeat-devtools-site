@@ -164,7 +164,7 @@ Hapbeat->SetAddressOverride(
 
 | Function | Effect |
 | --- | --- |
-| `ApplyGainModulation(Value)` | Multiplies entry baseline Gain by `Value`, clamps it to 0–2, and applies it immediately. |
+| `ApplyGainModulation(Value)` | Multiplies entry baseline Gain by `Value`, clamps the result to 0–1, and applies it immediately (`Value` itself is not clamped, so a Clip whose baseline is below 1 can be made stronger with a `Value` above 1, but the final value is capped at 1). |
 | `SetPan(Value)` | Sets left/right balance from `-1` to `1`. |
 | `SetLoop(bLoop)` | Toggles loop. |
 | `Stop()` | Stops only this handle's source. |
@@ -221,10 +221,10 @@ These read RIFF/WAVE PCM16. `ParseWav` returns false and `OutError` on failure; 
 - `EHapticMode`: `Command` / `StreamClip`.
 - `EHapbeatStreamPlaybackStatus`: `Deferred` / `Active` / `Stopped`.
 - `EHapbeatStreamDeferredReason`: `None` / `NoResolvedEndpoint`; not a delay duration or device error code.
-- `EHapbeatCollisionEvent`: `Hit` / `BeginOverlap`; `EHapbeatGainMode`: `Fixed` / `VelocityScaled`. Velocity is cm/s; normalization is `clamp((speed - VelocityThreshold) / (MaxVelocity - VelocityThreshold), 0, 1)`, linear when no curve is set.
+- `EHapbeatCollisionEvent`: `Hit` / `BeginOverlap`; `EHapbeatGainMode`: `Fixed` / `VelocityScaled`. Velocity is cm/s. With `VelocityScaled`, speeds below `VelocityThreshold` do not fire, and the speed that fires is normalized to `clamp(speed / MaxVelocity, 0, 1)` (`VelocityThreshold` is the lower limit for firing, not the origin of the normalization). Linear when no curve is set.
 - `EHapbeatBindingSource`: `LocalPositionX` / `LocalPositionY` / `LocalPositionZ` (cm), `VelocityMagnitude` / `PositionDeltaMagnitude` (cm/s), `AngularVelocityMagnitude` (deg/s), `External` (`SetValue` input).
 - `EHapbeatBindingCurve`: `Linear` is t, `EaseIn` is t², `EaseOut` is 1−(1−t)², `Exponential` is `(exp(3t)−1)/(exp(3)−1)`, `Custom` uses `CustomCurve` (linear if absent). t is input clamped from InputMin..InputMax to 0..1.
-- `EHapbeatBindingOutput`: `StreamGain` / `StreamPan`. Curve result maps through OutputMin..OutputMax; Gain clamps baseline × output to 0..2, Pan clamps output to −1..1.
+- `EHapbeatBindingOutput`: `StreamGain` / `StreamPan`. Curve result maps through OutputMin..OutputMax; Gain clamps baseline × output to 0..1, Pan clamps output to −1..1.
 - `EHapbeatTickAxis`: `X` / `Y`; `EHapbeatTickMode`: `AbsolutePosition` crosses fixed marks, `AccumulatedMotion` measures motion from its last reference. TickThreshold shares the input's unit. 0 means every value change; one input produces at most 64 ticks. Cooldown can reduce fires.
 
 ## Header references

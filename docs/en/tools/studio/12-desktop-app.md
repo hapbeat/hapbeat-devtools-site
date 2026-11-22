@@ -47,7 +47,7 @@ Every tab works the same as in the web version. The differences are:
 
 ## Offline
 
-Without an internet connection the app opens the version saved at the last online launch (the version in the installer the first time) and says so at launch. Offline, these are not available:
+Without an internet connection the app opens the version saved at the last online launch (the version in the installer the first time) and says so at launch. If the network comes back after an offline launch, open the panel from "Connection" at the top right and press "Load the latest version" in the "Studio screens" section to switch to the latest version (save any unsaved changes first). Offline, these are not available:
 
 - Studio and app updates
 - The firmware list (firmware updates over Wi-Fi or USB)

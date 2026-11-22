@@ -7,8 +7,9 @@ sidebar:
   label: Discovery
 ---
 
-Sending is **unicast** per device by default; broadcast is the fallback only
-while no device has been found yet.
+Sending is **unicast** per device by default. Commands (`play` / `stop` /
+`stopAll`) fall back to broadcast only while no device has been found yet. Streams
+are never broadcast; they are sent only to devices that have been found.
 
 ## Connect and app name
 
@@ -32,9 +33,11 @@ void loop() {
 ```
 
 `discover()` waits out the whole timeout and registers **every** device that
-replies (up to 8). From then on `play` / `stop` / `stopAll` and streaming
-unicast to all of them. If nobody replies, sending falls back to broadcast as
-before.
+replies (up to 8). From then on `play` / `stop` / `stopAll` unicast to all of
+them, and if nobody replies they fall back to broadcast (commands only). Streams
+(`playSineSource` etc.) are never broadcast; they go only to devices that have
+answered with a PONG to `discover()` / `ping()` (until one is found they stay
+`Deferred`). `setBroadcastOnly(true)` affects commands only.
 
 **Why broadcast is slow**: whenever a single power-saving client is associated
 with the AP, the AP buffers group-addressed frames until its next DTIM beacon
@@ -44,16 +47,16 @@ lowest rate. Unicast avoids both.
 
 Devices leave the table if they go quiet for longer than the liveness window
 (15 s default), so call `ping()` every few seconds from `loop()`. Once the table
-empties, sending returns to broadcast automatically.
+empties, commands return to broadcast automatically.
 
 | API | Purpose |
 |---|---|
-| `hb.deviceCount()` | live known devices (0 = sends broadcast) |
+| `hb.deviceCount()` | live known devices (0 = commands go by broadcast, streams are not sent) |
 | `hb.deviceIp()` | first known device IP (single-device sketches) |
-| `hb.setDeviceIp(ip)` | pin an IP (no discovery needed, never expires); `0.0.0.0` clears |
+| `hb.setDeviceIp(ip)` | pin an IP as the command destination (no discovery needed, never expires). Not a stream destination (streams need the address learned from a PONG); `0.0.0.0` clears |
 | `hb.poll()` | consume arrived PONGs (optional — sends do it too) |
 | `hb.setDeviceTimeout(ms)` | liveness window (default 15000) |
-| `hb.setBroadcastOnly(true)` | always broadcast |
+| `hb.setBroadcastOnly(true)` | always broadcast commands (play / stop / stopAll). No effect on streams (they go only to devices that answered with a PONG) |
 
 :::note
 For firing many devices in **lockstep**, broadcast is better: one send reaches

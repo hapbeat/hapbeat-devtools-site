@@ -94,7 +94,7 @@ Store the return value from `Play Event (Hapbeat)` for a Stream Clip entry, or f
 
 | Node | Input | Result / use |
 | --- | --- | --- |
-| `Apply Stream Gain Modulation (Hapbeat)` | `Modulator` | Multiplies authored baseline Gain. `0` is silent, `1` is authored Gain, maximum `2`. |
+| `Apply Stream Gain Modulation (Hapbeat)` | `Modulator` | Multiplies authored baseline Gain. The Gain actually sent is `clamp(baseline × Modulator, 0, 1)`. `0` is silent, `1` is authored Gain. A Clip whose baseline is below 1 can be made stronger with a multiplier above `1`, but the final value is capped at `1`. |
 | `Set Stream Pan (Hapbeat)` | `New Pan` | Sets `-1` left, `0` center, or `+1` right. Mono Clips are made stereo before sending, so this can change during playback. |
 | `Set Stream Loop (Hapbeat)` | `Loop` | Changes loop on the playing stream. |
 | `Get Stream Loop (Hapbeat)` | none | Returns current loop setting. |
@@ -176,6 +176,8 @@ Use `Get Game Instance Subsystem` to get `Hapbeat Subsystem`. Use it only when e
 | `Is Device Alive (Hapbeat)` | bool | Whether at least one device is responding to PONG. |
 | `Is Streaming (Hapbeat)` | bool | Whether at least one endpoint stream session is operating. |
 | `Get Active Stream Playback (Hapbeat)` | handle | Returns the first active source; store a play return value for source-specific control. |
+| `Get Stream Endpoints (Hapbeat)` | array | Returns, per device, the address, IP, port, stream generation (`Unknown` / `Gen1` / `Gen2`), lease state (`None` / `Valid` / `Unavailable` / `Superseded`), and CAPS generation (`-1` = not yet obtained, `0` = none declared). Use it together with `Get Stream Deferred Reason (Hapbeat)` to find out why a stream does not play. |
+| `On Stream Endpoint Changed (Hapbeat)` | device info | Fires when a device's stream generation or lease state changes. |
 
 ## 7. Target nodes
 

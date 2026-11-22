@@ -21,7 +21,9 @@ TouchOSC (phone)  --/hapbeat/play "rain.loop"-->  hapbeat osc-bridge  --UDP-->  
 ## Launch
 
 ```bash
-pip install "hapbeat-python-sdk[osc]"
+pip install "hapbeat-python-sdk[osc]"            # into a venv
+pipx install "hapbeat-python-sdk[osc]"           # CLI only, in an isolated environment
+pipx inject hapbeat-python-sdk python-osc        # add to a CLI already installed with pipx
 
 # Pass a haptic file (recommended): the OSC side branches command/clip, and the
 # destination (target) is resolved from the haptic file by event id alone
@@ -35,7 +37,7 @@ hapbeat osc-bridge --listen 7702 --haptics haptics.json
 
 | Address | Arguments | Effect |
 |---|---|---|
-| `/hapbeat/play` | `event_id` `[target]` `[target_time_us]` `[gain]` | Play an event (target/gain default to the haptic file when omitted) |
+| `/hapbeat/play` | `event_id` `[target]` `[target_time_us]` `[gain]` `[pan]` | Play an event. If target is omitted, the haptic file's target is used. gain is the call multiplier (default 1) and multiplies the haptic file's gain and the kit's clip_gain. pan is -1 (left) to +1 (right), default 0 |
 | `/hapbeat/stop` | `event_id` `[target]` | Stop one event |
 | `/hapbeat/stop-all` | `[target]` | Stop everything |
 | `/hapbeat/ping` | — | Discovery / keep-alive |
@@ -81,8 +83,8 @@ operations, refer to the TouchOSC documentation):
 
 ## Trying it without a phone
 
-A keyboard-driven demo for sending OSC is included for verification (it just
-sends `/hapbeat/*`, so it is equivalent to TouchOSC):
+A keyboard-driven demo for sending OSC is in the repository's `examples/` (it just
+sends `/hapbeat/*`, so it is equivalent to TouchOSC; get the repository and run it from that folder, assuming `pip install "hapbeat-python-sdk[osc]"` is done):
 
 ```bash
 hapbeat osc-bridge --haptics examples/osc_remote/haptics.json   # terminal 1

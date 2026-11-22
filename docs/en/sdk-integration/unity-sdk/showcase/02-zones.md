@@ -175,7 +175,7 @@ In your own project, removing WASD from the UI side is the reliable way.
 
 | Symptom | Cause / fix |
 |---|---|
-| Nothing plays | The Hapbeat device is offline. Check the connection in Studio / Helper |
+| Nothing plays | The Hapbeat device is offline. Check its power and Wi-Fi (you can confirm whether it is online in Studio) |
 | Connected but nothing plays | `[Hapbeat Event Router]` has no `HapbeatManager`, or the Trigger's Event Map is not selected |
 | `entry id '...' not found` warning | The entry the Trigger references was removed from the EventMap. Select it again in the Inspector's Event dropdown |
 | The Z3 loop does not play | The Clip of `Z3_hook_loop` is not assigned, or Loop is OFF |

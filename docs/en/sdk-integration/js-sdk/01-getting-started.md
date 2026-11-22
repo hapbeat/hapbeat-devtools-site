@@ -43,8 +43,8 @@ constraints between transports, see [](/en/docs/sdk-integration/js-sdk/transport
 npm install @hapbeat/sdk
 ```
 
-It is ESM-only (`"type": "module"`). **If you use the Browser path, the helper daemon
-is required.**
+It is ESM-only (`"type": "module"`) and requires Node 18 or later. **If you use the Browser
+path, the helper daemon is required.**
 
 ```bash
 pip install hapbeat-helper   # install once
@@ -77,8 +77,9 @@ await hb.close();
 
 - `connect()` opens a UDP socket and sends keep-alives (a PING every 5 s, plus
   CONNECT_STATUS with the app name) to show the app name (`appName`, up to 16
-  characters) on the device OLED. Sending is **unicast** to devices that answered
-  a PING, and broadcast only while none has replied yet — see
+  characters) on the device OLED. Command sending is **unicast** to devices that answered
+  a PING, and broadcast only while none has replied yet (streams are never broadcast;
+  they go only to devices that have answered) — see
   [](/en/docs/sdk-integration/js-sdk/transports/).
 - `play(eventId, opts)` is a fire-and-forget call that sends a playback instruction. `gain` is
   the app gain (0 or more, default 1) and multiplies the material strength held by the
@@ -105,7 +106,7 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 
 The bundler picks the browser build automatically, and the helper performs the UDP send
 on your behalf. Pass `onConnectionLost` to react when the helper goes down. The browser-specific
-constraints (clip playback reaches every device the helper knows about; `targetTimeUs` is ignored)
+constraints (`targetTimeUs` is ignored and playback is always immediate)
 are summarized in [](/en/docs/sdk-integration/js-sdk/transports/).
 
 It works the same in React. Call `connect()` exactly once (in an effect or a module-level
@@ -114,7 +115,8 @@ singleton), then just call `hb.play(...)` from your event handlers.
 ## Your first event (React Native)
 
 The code is the same in an Android / iOS mobile app, sending **UDP directly without the
-helper** through `react-native-udp` (verified on a physical Android device, RN 0.86 / Hermes).
+helper** through `react-native-udp` (verified on a physical Android device, RN 0.86 / Hermes.
+iOS is expected to work over the same transport, but has not been verified on a physical device).
 
 ```ts
 const hb = await connect({ appName: "MyApp" });
@@ -124,6 +126,22 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 For setup (installing `react-native-udp` / `fast-text-encoding`, the metro.config.js
 resolver, and Android / iOS permissions), see
 [](/en/docs/sdk-integration/js-sdk/transports/).
+
+## Trying it without a kit
+
+No kit needs to be written to the device. Stream a local PCM16 WAV (for example `examples/hit_80hz.wav`
+in the repository; it is not included in the npm package) from your PC or phone to the device.
+
+```ts
+// Node (file path)
+await hb.playClipFile("hit_80hz.wav", { gain: 0.6 });
+
+// Browser (URL relative to the page)
+await hb.playClipUrl("./hit_80hz.wav", { gain: 0.6 });
+
+// React Native (an http(s) URL where the WAV is served)
+await hb.playClipUrl("https://example.com/hit_80hz.wav", { gain: 0.6 });
+```
 
 ## Discovering devices
 

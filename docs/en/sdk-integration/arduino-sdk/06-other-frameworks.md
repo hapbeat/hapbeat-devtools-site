@@ -11,7 +11,7 @@ The library is **two layers**, so you can drive Hapbeat from non-Arduino
 environments **without writing a whole separate SDK**.
 
 - **`HapbeatProtocol.{h,cpp}`** — framework-agnostic C++ (includes only `stdint.h` /
-  `stddef.h` / `string.h`, no dynamic allocation). It just builds the wire bytes.
+  `stddef.h` / `string.h` / `math.h`, no dynamic allocation). It just builds the wire bytes.
 - **`Hapbeat.{h,cpp}`** — the transport layer that uses Arduino's `WiFiUDP`.
 
 :::note
@@ -32,7 +32,7 @@ frameworks in `platformio.ini`:
 platform = espressif32
 framework = arduino, espidf
 board = esp32dev
-lib_deps = hapbeat/arduino@^0.2.0
+lib_deps = hapbeat/arduino@^1.0.0
 ```
 
 Arduino APIs (`WiFiUDP`, etc.) are then available inside the IDF project and the
@@ -87,6 +87,11 @@ Synthesized sine is the same idea: build `buildStreamBegin` → `buildStreamData
 (continuous, running offset) → `buildStreamEnd`, send them on the same socket, and
 keep ~160 ms of lead-buffer pacing (see
 [](/en/docs/sdk-integration/arduino-sdk/streaming/) and the Arduino `Hapbeat.cpp`).
+Note, however, that devices on firmware 0.5.0 or later must be sent Stream Gen 2
+(`buildStreamBeginGen2` and others), and you obtain the lease from the tail of the
+PONG to an extended PING (`buildPingExtended`). See `stream-session.md` in
+contracts and `Hapbeat.cpp` for details. Porting command mode (`buildPlay`) remains
+as easy as before.
 
 ### Mbed / Zephyr / bare-metal
 
@@ -104,7 +109,9 @@ Same shape: build the packet with `HapbeatProtocol`, send to
 
 - **Only the transport (send path) is ported.** The protocol / wire format is
   shared via `HapbeatProtocol`, and the device is unchanged.
-- Send to **broadcast `255.255.255.255:7700`** (all devices), or to a device IP
-  learned via `PING` → `PONG` (`buildPing`) for low-loss **unicast** (one device).
+- Send commands (`buildPlay` etc.) to **broadcast `255.255.255.255:7700`** (all
+  devices), or to a device IP learned via `PING` → `PONG` (`buildPing`) for
+  low-loss **unicast** (one device). Streams go only by unicast to a device (IP,
+  port, address) learned from a PONG; they cannot be sent by broadcast.
 - This is not a separate SDK — it is a **transport port that shares the same
   protocol core** (a future `hapbeat/espidf`, etc. would use the very same core).

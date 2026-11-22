@@ -33,7 +33,7 @@ This page outlines how to assign **sound and haptic materials** to game events (
      args = ["mcp"]
      ```
 
-3. **Open Studio**: open `https://studio.hapbeat.com` in Chrome or Edge and choose the **editor folder** with "Open folder" in the waveform editor. If you choose an empty folder, Studio asks "Make this folder the editor folder?"; answer yes to set it up. Keep this tab open while the agent works.
+3. **Open Studio**: open `https://studio.hapbeat.com` in Chrome or Edge and choose the **editor folder** with "Open work folder" in the waveform editor. If you choose a folder that is not yet an editor folder (it has no `haptic-knowledge/`), Studio asks "Make this folder the editor folder?"; answer "Use as editor folder" to set it up. Keep this tab open while the agent works.
 4. **To use the Scene tab too**: open the **game project** folder with "Project" in the Scene tab. It needs a cue table and a recording (`Saved/HapticViewer/`, made by the project's recording script; see "Where the recording lives" below).
 5. **What the agent does first**: `status` to check that the helper and Studio are connected, and `get_guide` to read the steps and formats. The authoritative format of a trial (AI proposal) is what `get_guide` returns (the items on this page are an outline).
 
@@ -49,7 +49,7 @@ hapbeat MCP を使って、ゲームプロジェクト my-game の footstep（�
 
 | Folder | Contents | Opened from |
 |---|---|---|
-| **Editor folder** | The waveform editor's workspace and records (below). One folder is shared by all projects; projects are kept apart by the clips' "project" name | "Open folder" in the waveform editor |
+| **Editor folder** | The waveform editor's workspace and records (below). One folder is shared by all projects; projects are kept apart by the clips' "project" name | "Open work folder" in the waveform editor |
 | **Game project** | The cue table (each event's sound / haptic), the material WAVs, the recording (full replay and event times) | "Project" in the Scene tab |
 
 - Do not open a game project in the waveform editor: the folder you open there is set up as an editor folder (`.hapbeat-editor/` and others are created).
@@ -59,7 +59,6 @@ hapbeat MCP を使って、ゲームプロジェクト my-game の footstep（�
 
 | Path | Contents |
 |---|---|
-| `materials/<project>/` | Source material as obtained (sound effects, …) |
 | `adjust/<project>/<sound\|haptic>/` | Effect settings of adjusted materials, and the audio before adjusting |
 | `scene-overrides/<project>.json` | Changes made in the Scene tab (reassigned firings, …) |
 | `haptic-knowledge/` | AI proposals and ratings (the knowledge base), shared by all projects |
@@ -69,9 +68,10 @@ hapbeat MCP を使って、ゲームプロジェクト my-game の footstep（�
 
 ### Where the recording lives
 
-The recording is made in the game project's `Saved/HapticViewer/` (Unreal Engine): the full replay (`full_replay.mp4`), a short video per event, firing times and levels (`viewer-data.json`), and where the cue table and WAVs are (`viewer-lib.json`).
+The recording is made in the game project's `Saved/HapticViewer/` (Unreal Engine): the full replay (`full_replay.mp4`), firing times and levels (`viewer-data.json`), and where the cue table and WAVs are (`viewer-lib.json`). There is no video per event; Studio builds each moment as a stretch of the full replay from the firing times.
 
 - It is made by replaying the game at a fixed frame rate (the project's recording script). Recording again gives the same result, so it is not version-controlled (`Saved/` holds Unreal Engine's generated files and is normally excluded from Git).
+- **Video projects** are handled with the same layout (`Saved/HapticViewer/`): footage you want to add haptics to, such as a sports broadcast or a VR demo screen capture, without a game recording. Here `viewer-data.json` is not recording output but an original that people or AI write, so put the JSON under version control and leave the footage out according to rights and size. If you write `chapters` (start, end, name) in `viewer-data.json`, the chapters are listed in the moments panel of the Scene tab, and clicking one or pressing keys 1–9 plays that range (it repeats when loop L is on). The footage's own sound plays with the "Volume" in the video panel while audio is on (M). The video panel also has a presentation view (fullscreen; Esc to leave).
 - The game does not read the recording. It sits in the game project so that the Scene tab reads and writes it from the same folder as the cue table and WAVs.
 
 ## Working with an AI agent (MCP)
@@ -102,7 +102,7 @@ Requests from Studio to the agent (request a sound, remake, go to haptics, reass
 ## AI proposals and ratings
 
 - Give each candidate stars (1–5) and a comment, and comment on the proposal as a whole. Comments are the main information.
-- For events with a scene, the representative stretch of the full replay plays at the event's real firing times. The `scene.context` cues and the events firing at the same moment play along ("Play the events around it" switches this).
+- For events with a scene, the representative stretch of the full replay plays at the event's real firing times. The editor's "Scene video" panel shows the game footage of that moment (open it with "▶ Video" in an AI proposal or in the properties; it can also open in a separate window). The first time, choose the game project folder with "▶ Link the folder (first time only)" (after that, "▶ Allow folder access" is needed once per session). The audition start (how many seconds before the mark) and end (how many seconds after the sound effect ends) can also be set in this panel. The footage is silent; Studio plays the sound from the cue table's materials. The `scene.context` cues and the events firing at the same moment play along ("Play the events around it" switches this).
 - The list can be filtered by **project** and **target (sound / haptic)** at the top of the panel. The choice is remembered, so when the proposals of a new project do not show up, check these filters first.
 - "Save and next" confirms. Candidates rated ★4+ are added automatically to the event's **unstarred candidates** (alternates), and are starred only when the event has no starred material yet. ★3 go to the **reserves**. What you type is saved as a draft automatically.
 
@@ -110,14 +110,16 @@ Requests from Studio to the agent (request a sound, remake, go to haptics, reass
 
 Manage each cue's sound and haptic materials.
 
-- **Starred (played) materials and unstarred candidates**: the game and Studio play only starred materials (`sfx.sounds` / route `clips` in the cue table). The first starred one is the **representative**, used for editor auditions and one-off moments. With several starred, one plays each time (footsteps, …). Unstarred candidates (cue table `alternates`) stay in the event but never play. Click a row's ★ to toggle it (the last ★ cannot be taken off; to silence the event, set it to "None").
+- **Starred (played) materials and unstarred candidates**: the game and Studio play only starred materials (`sfx.sounds` / route `clips` in the cue table). The first starred one is the **representative**, used for editor auditions and one-off moments. With several starred, one plays each time (footsteps, …). Unstarred candidates (cue table `alternates`) stay in the event but never play. Click a row's ★ to toggle it. The last ★ can also be taken off, but then a ▲ appears in the list and the event does not play in the game (it is not a decision). To decide that nothing plays, press "Set to none".
 - **Group or each variant**: for an event with variants (soft / hard, situations, …), the panel shows, per sound and per haptics, whether the parent event (the group) or the variant holds the materials. The side that does not hold them shows no state or buttons, only a faint "Set by the group" / "Set per variant". Switch with "Shared / Separate" in the parent's sound and haptic headings: "Separate" copies the parent's current starred materials to every variant and takes them off the parent (unstarred ones stay in its reserves); "Shared" gathers the variants' materials on the parent (the first variant's starred ones play, the rest stay unstarred). For a situational override (the parent and some variants both hold them), a variant's "Back to (parent)" returns just that variant to the parent's.
 - **Reserves**: editor-side materials not in the cue table (★3 AI candidates, and materials taken off when the event is set to "Undecided"). They can be put back into the event.
-- **Status**: each sound and haptic shows **Undecided / None tentative / None OK / Tentative / OK**. "None OK" means approved with no material. An assigned material starts tentative; approve it once checked. Every cue table change is saved automatically.
-- **Events firing together**: events the recording fires at the same moment (within 0.2 s) are shown together (display only; the cue table is unchanged). Fix them by hand with "Put in a group" / "Take out of its group" in the ⋯ menu. Auditioning one also plays the others.
+- **Status**: each sound and haptic shows **Undecided / None tentative / None ✓ / Tentative / OK** (shortened in the list, for example "none?"). "None ✓" means approved with no material. A sound or haptic for which a request was sent to the agent shows "asked" until the proposal arrives. An assigned material starts tentative; approve it once checked. Every cue table change is saved automatically. Edits in the Scene tab are saved automatically too, and edits that could not be saved before closing are restored and saved again the next time the project is opened (if the same item also changed in the file, Studio's edit wins and the item name is shown in a notice).
+- **Events firing together**: events the recording fires at the same moment (within 0.2 s) are shown together (display only; the cue table is unchanged). Fix them by hand with "Put in a group" / "Take out of its group" in the ⋯ menu. Auditioning one also plays the others. Auditions use "Play the group" (default), which plays every firing of the same group (the cue and its variants) in the representative stretch with each one's representative sound and haptic (the strength is each material's clip_gain; the app multiplier is not applied). With "This row only", the other firings play sound only.
 - **Adjust**: adjust a material in place with effects (LPF, …) and the **strength slider**. Changes go straight to the event's WAV; the original audio and the effects stay in `adjust/` of the editor folder.
 - **Waveform panel**: by default it shows the material file once. Turn on "Place at the firings" to draw the audition at the scene timing (auditions play at the scene timing either way). Sound is drawn in blue, haptics in orange.
+- **Sync point**: the position where sound and haptics are aligned (ms from the start of the file). Drag the dashed line on the waveform or enter a value (1 ms steps); it is saved per material as `syncMs` in the cue table and applies to every event that uses that material (double-click or "Back to auto" returns it to automatic; it is not saved for AI candidates). If unspecified, it is detected automatically (the first position where the amplitude exceeds 1/10 of the peak); it is not written to the cue table until you press "Save auto values", and the game treats it as 0 (the start of the file).
 - Haptic auditions go only to devices at the cue's body positions (neck, wrists, …).
+- **This PC's offset**: corrects the time difference between the sound played on this PC and the haptics on the device, in ms (a positive value delays the haptics, a negative value delays the sound). It is in the waveform panel and in the project panel of the Scene tab. "Adjust…" → "Start" makes the PC click and the selected device give a short vibration every second; move the slider to where they feel simultaneous. It is used only for auditions in Studio and is saved only in this browser; it does not go into the project, the cue table, or the game.
 
 ## Effects: clean-up
 
@@ -130,8 +132,8 @@ Effects for preparing found or generated audio ("Clean-up" in the add-effect men
 
 Check every firing of each cue against the recording.
 
-- **Scene multipliers** (haptic route gain, sound sfx.volume) are edited only here (default 1).
-- Edit **variation** (how materials are picked; strength / pitch / rate jitter) and **variants** (per-situation versions). A variant is either "Multipliers only" (materials inherited from the parent) or "Own materials". A multipliers-only variant can also **change gradually** over a run of firings (shape: linear, late, early, S curve, steep S curve) or **set one by one**.
+- **Strength** panel: the per-event faders for haptics change that event's multiplier (the cue table's route gain, 0–2, default 1). The M / S mute and solo apply to the current session only and are not saved. "Overall (this PC)" is a multiplier (0–2, default 1) applied to all haptics this PC's playback sends; it is saved only in this PC's browser and not written to the project. Turning on "Per-firing editing" lets you raise or lower the strength of the firing selected on the timeline (`events[].gain` in `viewer-data.json`; data made from a game recording is replaced when you record again). "Breakdown" splits the selected firing's strength into the material (clip_gain), the app multiplier, and the sent value. The material's strength is not changed here.
+- Edit **variation** (how materials are picked; strength / pitch / rate jitter) and **variants** (per-situation versions). For an event with variants, "Shared / Separate" in sound and haptics chooses, for each, whether materials are shared with the parent or held per variant (see the Events panel). The side that inherits materials from the parent has "Sound multiplier" and "Haptic multiplier" (0–2, default 1) as "This situation's multipliers", and can also **change gradually** over a run of firings (shape: linear, late, early, S curve, steep S curve; or **set one by one**).
 - **Distance falloff** (`distanceFalloff`): weakens sound and haptics by the distance to the player (×1 at near, the far gain at far). Firings without a recorded distance use ×1.
 - **Pair sounds and haptics** (`paired`): when the sounds differ in length, the haptic with the picked sound's index plays.
 - **Loop cue input → output** (`levelMap`): a function from the value the game gives the loop (the recorded level, e.g. feed speed) — the **input** — to a multiplier — the **output**. It joins (0, intercept) and the points in input order; choose the segment shape from linear, convex, concave, S curve and steep S curve (`linear` / `easeIn` / `easeOut` / `easeInOut` / `sigmoid`). Play to an input, set its output and press "Set point" (nothing is tied to time). Past the last point it continues with the last segment's slope; the output stays within 0–4. Input 0 (the loop is stopped) is always 0; without points the output is the input. The current input and the recording's maximum are shown.
@@ -151,9 +153,11 @@ The cue table (JSON) maps **events → sounds and haptics** and is read by the g
 | Layer | Stored in | Edited in |
 |---|---|---|
 | **Shape** | The WAV (always full scale, peak about −0.5 dBFS) | Effects (Events panel "Adjust") |
-| **Material strength** | Each material's `clip_gain` (0–1) | The strength slider (Events panel "Adjust"); for a haptic clip in the Kit, the Kit tab |
-| **Scene multiplier** | Route gain / sfx.volume (default 1; a part of the app gain `app_gain`) | The Scene tab |
+| **Material strength** | Each material's `clip_gain` (0–1) | The strength slider ("Clip gain" at the top of the waveform panel); "Match other ★" copies it once to the other starred materials of the same event. For a haptic clip in the Kit, the Kit tab |
+| **App multiplier** | Route gain (the event's multiplier) and sfx.volume (0–2, default 1), multiplied by the variant multiplier, distance falloff, input → output, and so on (`app_gain`) | The Scene tab (Strength panel, event panel) |
 
-The final output is **WAV × clip_gain × scene multiplier × device volume** (the sent value `clip_gain × scene multiplier` is capped at 1). For loop cues, the input → output (levelMap) output is applied too. Editor auditions play WAV × clip_gain (no scene multiplier); the Scene tab plays with the scene multipliers too.
+The final output is **WAV × clip_gain × app multiplier × device volume** (the sent value `clip_gain × app multiplier` is capped at 1). For loop cues, the input → output (levelMap) output is applied too. Editor auditions play WAV × clip_gain (no app multiplier); the Scene tab plays with the app multiplier too.
 
 In a project with a Kit, the source of a haptic material's strength is the Kit manifest's `clip_gain`, and the cue table holds a copy (Studio aligns it when it saves the cue table). The strength slider of a haptic clip that is in the Kit is read-only: change the strength in the Kit tab and press **Save Folder**, which brings it to the Scene tab.
+
+Kits and cue tables saved with Studio 0.8 or earlier hold the strength under the old key `intensity`. Convert them to `clip_gain` before opening them in Studio 1.0 (steps in the [changelog](/en/docs/support/changelog/)).

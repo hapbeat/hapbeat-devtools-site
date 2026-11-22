@@ -11,12 +11,11 @@ An Arduino library to drive Hapbeat haptic devices over **Wi-Fi UDP** from an
 ESP32 / M5Stack / ESP8266 / Arduino-compatible Wi-Fi board. Press a button →
 the Hapbeat buzzes, in the fewest steps.
 
-:::caution[Sine streams are silent on device firmware 0.5.0 and later]
-This library (v0.2.0) sends sine streams in the older stream format. Device
-firmware **0.5.0 and later** accepts only the new stream format, so `playSine` /
-`beginSine` / `pumpSine` / `endSine` **produce no vibration** there. `play()`
-(command mode, firing a kit event) still works. On firmware 0.4.x and earlier,
-sine streams work too.
+:::note[Library 1.0.0 or later is required]
+To play sine on devices with firmware 0.5.0 or later, you need library **1.0.0 or
+later** (Stream Gen 2 support). v0.2.0 and earlier can only send the older stream
+format, which is silent on firmware 0.5.0 and later. 1.0.0 checks each device's
+firmware generation and picks Gen 2 / Gen 1 automatically.
 :::
 
 :::tip[For AI coding agents]
@@ -41,14 +40,14 @@ The library itself has **zero dependencies**. Only the examples use M5Unified.
   Include Library → Add .ZIP Library* from a repo ZIP.)
 - **PlatformIO**: add to `lib_deps`
   ```ini
-  lib_deps = hapbeat/arduino@^0.2.0
+  lib_deps = hapbeat/arduino@^1.0.0
   ```
 
 ## First buzz (no kit needed)
 
 The quickest check is the **synthesized sine**. It needs no kit on the Hapbeat —
-if a powered Hapbeat is on the same LAN, it just buzzes. (Not on device firmware
-0.5.0 and later — see the caution above and check with command mode below.)
+if a powered Hapbeat is on the same LAN and found by `discover()`, it buzzes
+without a kit.
 
 ```cpp
 #include <WiFi.h>        // ESP8266: <ESP8266WiFi.h>
@@ -61,6 +60,7 @@ void setup() {
   while (WiFi.status() != WL_CONNECTED) delay(200);
   WiFi.setSleep(false);          // keep the radio awake while streaming
   hb.begin(7700, "MyDevice");    // app name shows on the Hapbeat OLED
+  hb.discover(1500);             // find devices (streams are sent only to devices found)
 }
 
 void loop() {
@@ -71,6 +71,10 @@ void loop() {
 
 When the app name you passed to `hb.begin()` appears on the **Hapbeat OLED**,
 you are connected.
+
+A device drops out of the destination table 15 seconds after its last PONG. Call
+`hb.ping()` from `loop()` every few seconds (see
+[](/en/docs/sdk-integration/arduino-sdk/discovery/)).
 
 ## Fire a kit event (command mode)
 
@@ -88,6 +92,7 @@ kit is deployed (use the kit-free `playSine` to isolate the problem).
 ## What to read next
 
 - [](/en/docs/sdk-integration/arduino-sdk/command-vs-sine/) — command vs sine
+- The examples bundled with the library (Arduino IDE: *File → Examples → Hapbeat*) — M5Stack_Command (A/B fire kit events, C stops), M5Stack_SineStream (kit-free synthesized sine), Verify_Unicast (checks discovery and unicast). All of them show where to put `discover()` and `ping()`.
 - [](/en/docs/sdk-integration/arduino-sdk/streaming/) — continuous, expressive sine
 - [](/en/docs/sdk-integration/arduino-sdk/discovery/) — device discovery & targeting
 - [](/en/docs/sdk-integration/arduino-sdk/api-reference/) — the API surface

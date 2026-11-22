@@ -3,7 +3,7 @@ title: Getting Started
 kind: tutorial
 sidebar:
   order: 1
-description: The fastest path to your first haptic output with Hapbeat. Install Helper → open Studio → configure Wi-Fi → play from the library.
+description: The fastest path to your first haptic output with Hapbeat. Install Helper → open Studio → configure Wi-Fi → play a sample clip.
 ---
 
 This page walks you through **playing vibration from a wireless Hapbeat (Duo WL / Band WL) via Studio over Wi-Fi UDP**.
@@ -29,7 +29,7 @@ The Hapbeat SDK has two flows: the **Setup & Design flow** (Studio + Helper) and
 ### What You Need
 
 - **PC** (Windows / macOS)
-- **Python 3.9 or later** (verify it is installed before proceeding; on Windows without Python, see the tip in Step 1)
+- **Python 3.10 or later** (verify it is installed before proceeding; on Windows without Python, see the tip in Step 1)
   - If not installed, download from: https://www.python.org/downloads/
 - **Chrome or Edge browser** (Web Serial / File System Access APIs required)
 - **USB-C cable** (data-capable — charging-only cables will not work)
@@ -58,6 +58,8 @@ brew install pipx && pipx ensurepath
 pipx install hapbeat-helper
 ```
 
+After running `pipx ensurepath`, reopen your terminal before running `pipx install hapbeat-helper` (reopening applies the PATH change).
+
 After installation, start Helper with:
 
 ```bash
@@ -77,7 +79,7 @@ See [](/en/docs/tools/helper/getting-started/) for details.
 
 Open [https://studio.hapbeat.com/en/](https://studio.hapbeat.com/en/) in your browser.
 
-Confirm that **"Helper connected"** appears in green at the top of the page. If it does not appear, Helper is not running or port 7703 is blocked (see [](/en/docs/tools/helper/getting-started/#troubleshooting)).
+Confirm that the **"Helper"** dot at the top right of the screen is green (if it is a red dot, click it to open the setup instructions). If it does not turn green, Helper is not running or port 7703 is blocked (see [](/en/docs/tools/helper/getting-started/#troubleshooting)).
 
 :::note[Chrome / Edge only]
 Safari and Firefox do not support the Web Serial or File System Access APIs, so device writing is not available. Please use Chrome or Edge.
@@ -92,14 +94,14 @@ Connect Hapbeat to the same Wi-Fi network as your PC and write the display UI.
 1. **Connect Hapbeat to your PC with a USB-C cable.**
 
 2. **Open the Manage tab in Studio and follow the on-screen instructions.**
-   Click [Connect via USB Serial] in Studio to establish a serial connection to Hapbeat. Follow the prompts to join Hapbeat to the same Wi-Fi network as the PC running Studio.
+   In the "USB Serial" section on the left, click "+" to add Hapbeat (a COM port selection dialog opens). If the firmware is already flashed, click "⚙ Settings" on its card to establish a serial connection. Then, on the Wi-Fi settings screen, register the SSID and password of the same Wi-Fi network as the PC running Studio.
 
    <small>If there is no response after connecting via serial, flash the firmware first: [](/en/docs/tools/studio/initial-setup/)</small>
 
 3. **Open the UI tab, select your device, and click "Write to device".**
-   This writes the display UI to Hapbeat. Note: writing is not possible over a serial connection alone.
+   This writes the display UI to Hapbeat. Note: writing while connected over USB is only possible with supported firmware (turn on "Settings" for that card in the Manage tab). If it is not supported, write after connecting to Wi-Fi.
 
-![gs-step3](@assets/getting-started/gs-step3.png)
+![Left: Manage tab initial setup. (1) Add a device with "+" in the USB Serial section. Right: UI tab. (2) Write to device](@assets/getting-started/gs-step3.png)
 
 :::note
 After this step, the USB cable is generally no longer needed. All SDKs assume Hapbeat is connected to Wi-Fi; USB is only used for the initial Wi-Fi setup.
@@ -107,14 +109,14 @@ After this step, the USB cable is generally no longer needed. All SDKs assume Ha
 
 ---
 
-## Step 4 — Play from the Library to Verify
+## Step 4 — Play a Sample Clip to Verify
 
 Confirm that Studio can trigger vibration on Hapbeat over Wi-Fi UDP. You do not need to create or deploy a Kit at this stage.
 
 1. **Choose a work folder** (first time only)
-   Click [Choose work folder] in the guide at the top of the screen and select a folder on your PC (a new empty folder is recommended). The sample vibration clips are copied into it, and it is also where Kits are created and saved later.
+   Open the Kit tab; "First, choose a work folder" appears in the center of the screen. Click "Choose work folder" and select a folder on your PC (a new empty folder is recommended). The sample vibration clips are copied into it, and it is also where Kits are created and saved later.
 
-2. **Select a template waveform from the library in the left panel.**
+2. **Pick one of the sample waveforms in the template folder under "Clips" in the left panel.**
    A list of built-in sample waveforms will appear.
 
 3. **Play it and confirm that Hapbeat vibrates.**
@@ -132,8 +134,8 @@ The delay between triggering a waveform and feeling the vibration should be a fe
 
 If you experience a clear 0.5–several second delay, or vibration occasionally fails to arrive, **this is not normal**. This can happen in specific situations such as after the PC wakes from sleep while Helper is running. To recover:
 
-1. Quit Helper from the system tray (or run `hapbeat-helper stop`)
-2. Restart it (`hapbeat-helper start`)
+1. Stop Helper with `hapbeat-helper stop` (in the Studio desktop app, click "Connection" at the top right and choose "Restart Helper")
+2. Restart it (`hapbeat-helper start`; if you use auto-start, `hapbeat-helper install-service`)
 3. Reload Studio in your browser
 :::
 

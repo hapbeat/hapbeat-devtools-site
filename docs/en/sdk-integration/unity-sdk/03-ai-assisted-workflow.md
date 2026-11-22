@@ -102,10 +102,10 @@ Each entry follows this schema:
   - category: scene/zone name or kit name (e.g. "bowling")
   - eventName: haptic event name (e.g. "ball_landing")
 - mode: Command or StreamClip
-  - Simple on/off is sufficient → Command
-  - Need to control start/stop/duration from Unity, or stream a WAV → StreamClip
-- gain: 0.0–1.0 (use 0.5 as a starting point during touch design)
-- target: haptic device target (empty string = all groups / "neck" / "arm", etc.)
+  - Play a Kit clip already deployed to the device by Event ID (low latency, suited to production; requires a Kit) → Command
+  - Send a Unity AudioClip and play it (no Kit needed), change strength or left/right during playback, or loop it → StreamClip
+- gain: 0.0–2.0 (use 0.5 as a starting point during touch design; the sent value is multiplied with the Kit's clip_gain and capped at 1)
+- target: destination haptic device (empty string = all devices / "player_1" / "*/pos_neck" / "player_1/pos_chest", etc.)
 
 Reference: read the spec at https://devtools.hapbeat.com/docs/sdk-integration/unity-sdk/event-map/
 before deciding.
@@ -230,7 +230,7 @@ AI is good at pattern-matching like "vibrate on collision", but **cannot judge h
 In particular:
 - **Intensity (gain)**: AI assigns high/mid/low mechanically — adjust on real hardware each time
 - **Frequency / cooldown**: candidates that fire too often need a stronger cooldown
-- **Target (device selection)**: choose `arm` / `neck` / all based on the scene context
+- **Target (device selection)**: choose `*/pos_neck` (neck) / `*/pos_r_arm` (right arm) / empty (all devices), etc. based on the scene context
 
 ### "Blank" scenes still need some content
 

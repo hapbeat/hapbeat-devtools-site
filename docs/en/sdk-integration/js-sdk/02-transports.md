@@ -102,8 +102,11 @@ const hb = await connect({
 
 ### Sending is unicast by default
 
-`PLAY` / `STOP` / `STOP_ALL` and streams are **unicast to every device that
+`PLAY` / `STOP` / `STOP_ALL` are **unicast to every device that
 answered a PING**, and broadcast only while none has replied yet (never both).
+Streams (clip / `streamPcm` / `openStream`) are never broadcast; they are sent by
+unicast to each device found via PONG. While no device matches yet, that source is
+`Deferred` (`deferredReason`).
 
 Whenever a single power-saving client is associated with the AP, the AP buffers
 group-addressed frames until its next DTIM beacon (100–300 ms). That is what a
@@ -111,8 +114,9 @@ late one-shot haptic and a periodically stuttering stream come from. Nothing on
 the device can avoid it — the cause is an unrelated client — so the sender
 unicasts instead.
 
-- To fire many devices in **lockstep**, pass `unicast: false` to pin sending to
-  broadcast (one send reaches them all, while unicast goes out device by device).
+- To fire many devices in **lockstep**, pass `unicast: false` to pin how commands are
+  sent to broadcast (one send reaches them all, while unicast goes out device by device;
+  it has no effect on streams).
 - Devices whose address does not match `target` are dropped from the
   destination set. If *every* known device mismatches, commands fall back to
   broadcast — the device applies the same filter on receipt so nothing misfires,
@@ -121,11 +125,15 @@ unicasts instead.
 
 ### Multi-NIC (multi-homed) caveat
 
-If your PC has multiple network interfaces (wired + Wi-Fi, VPN, Docker virtual NICs, etc.),
-a broadcast addressed to `255.255.255.255` may **go out through a different NIC than the
-Hapbeat**. If devices are not found or do not fire, check that the NIC connected to the same
-LAN as the Hapbeat has a route. To send to a specific segment, set `broadcastAddr` to that
-subnet's broadcast address (e.g. `192.168.1.255`).
+If your PC has multiple network interfaces (wired + Wi-Fi, VPN, Docker / WSL2 / Hyper-V
+virtual NICs, etc.), a broadcast addressed to `255.255.255.255` goes out through only one
+NIC, the one with the lowest metric. Node also sends the discovery PING and `CONNECT_STATUS`
+to the broadcast address of each local subnet (e.g. `192.168.1.255`), and pins later
+broadcasts to the subnet that returned a PONG. So devices are normally found automatically
+even with virtual NICs present. If you set `broadcastAddr` explicitly, this automatic handling
+is disabled and only the address you specified is used. React Native cannot enumerate NICs, so
+it sends to `255.255.255.255` only, as before. If devices are still not found, check that a NIC
+is on the same LAN as the Hapbeat and that AP / client isolation is not enabled.
 
 ## React Native — direct UDP (helper-free)
 
@@ -183,7 +191,8 @@ For a complete, runnable example, see [](/en/docs/sdk-integration/js-sdk/example
 
 Because the browser build cannot send UDP, it hands instructions (`play_event` /
 `stream_begin`, etc.) over WebSocket to the local **hapbeat-helper**, and the helper performs
-the UDP broadcast.
+the UDP send on its behalf (the helper decides whether a command goes by unicast or broadcast;
+streams go to the device's IP).
 
 ### Installing and running the helper
 
@@ -212,11 +221,17 @@ const hb = await connect({
   (the helper quits or restarts). An initial connection failure is handled by the reject
   side of `connect()`.
 
+> **Note**: the browser path connects to a hapbeat-helper running on the same PC
+> (`ws://localhost:7703`). It cannot be used from browsers on devices that cannot run the helper
+> (Safari on iPhone / iPad, the Quest browser, etc.). When connecting from a page served over
+> HTTPS, Firefox refuses `ws://` connections by default (set `network.websocket.allowInsecureFromHTTPS`
+> to `true` in `about:config`; Chrome and Edge do not need this).
+
 ## Capability differences between transports
 
 `play` / `stop` / `stopAll` (command mode) behave **the same on all transports**.
-Node and React Native both send UDP directly and match in capability; only the browser
-(via the helper) has some constraints around streaming (clip / live).
+Node and React Native both send UDP directly and match in capability; the browser
+(via the helper) is constrained only in `targetTimeUs`.
 
 | Feature | Node (direct UDP) | React Native (direct UDP) | Browser (helper WS) |
 |---|---|---|---|
@@ -224,8 +239,8 @@ Node and React Native both send UDP directly and match in capability; only the b
 | `target` specification (command) | ✅ device self-filters | ✅ device self-filters | ✅ |
 | `targetTimeUs` (synced playback) | ✅ carried in the packet | ✅ carried in the packet | ⚠️ **ignored** (immediate playback only) |
 | clip / live streaming | ✅ | ✅ | ✅ |
-| per-device targeting of clip / stream | ✅ scoped by in-packet address | ✅ scoped by in-packet address | ⚠️ reaches **every device** the helper knows |
-| send path | ✅ unicast by default (broadcast only until a device is found) | ✅ unicast by default (broadcast only until a device is found) | decided by the helper |
+| per-device targeting of clip / stream | ✅ scoped by in-packet address | ✅ scoped by in-packet address | ✅ scoped by putting the device IP in each endpoint's session |
+| send path | ✅ commands unicast by default (broadcast only until a device is found) / streams only by unicast per device | ✅ commands unicast by default (broadcast only until a device is found) / streams only by unicast per device | decided by the helper |
 | keep-alive | ✅ PING every 5 s (+ `CONNECT_STATUS`) | ✅ PING every 5 s (+ `CONNECT_STATUS`) | — |
 | device discovery `discover()` | ✅ broadcast PING/PONG | ✅ broadcast PING/PONG | ✅ via the helper's `rescan` |
 
@@ -233,9 +248,6 @@ Why the browser-side constraints exist:
 
 - **`targetTimeUs` ignored**: the helper WS level-1 protocol does not expose a scheduled
   playback time and only relays immediate playback.
-- **clip reaches every device**: the helper is designed to resolve stream targets to the IPs
-  of known devices, and per-device clip targeting via an address string (`player_1/chest`,
-  etc.) is currently unsupported. Node clip streaming honors the in-packet address.
 
 These relate to [](/en/docs/sdk-integration/js-sdk/command-vs-clip/) /
 [](/en/docs/sdk-integration/js-sdk/streaming-clips/) /
@@ -259,7 +271,7 @@ These relate to [](/en/docs/sdk-integration/js-sdk/command-vs-clip/) /
 - React Native = direct UDP (requires `react-native-udp` + the `fast-text-encoding` polyfill,
   a `metro.config.js` resolver, polyfill as the first import; no helper needed).
 - Browser = via hapbeat-helper (requires `pip install hapbeat-helper`; constraints on
-  `targetTimeUs` and per-device clip targeting).
+  `targetTimeUs`).
 - Command-mode behavior matches across all paths, so starting with command lets you avoid
   worrying about the difference at first.
 

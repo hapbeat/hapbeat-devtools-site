@@ -18,9 +18,9 @@ Hapbeat Studio is a haptic content design tool that runs entirely client-side in
 
 ## 1. Choose a Work Folder
 
-The first time you open Studio, every tab shows "**First, choose a work folder**" at the top of the screen. The work folder is a folder on your computer that holds the vibration clips (WAV) and Kit data.
+The first time you open the Kit tab, a "**First, choose a work folder**" guide appears in the center of the screen. The work folder is a folder on your computer that holds the vibration clips (WAV) and Kit data.
 
-![The first screen. The guide at the top and ① the Choose work folder button](@assets/studio/getting-started-work-folder.png)
+![The first screen. The guide in the center and ① the Choose work folder button](@assets/studio/getting-started-work-folder.png)
 
 1. Make a new empty folder (for example `Hapbeat` in Documents).
 2. Press ① **Choose work folder** and select that folder.
@@ -34,17 +34,17 @@ If the folder already contains WAV files, Studio loads them as they are. You can
 
 Studio opens the same folder next time. If the browser's permission has expired, it shows "Open your work folder again"; press **Open “(folder name)”** and allow access.
 
-> 💡 You can optionally configure a **Kit folder** separately (via the `+ Kit` chip in the upper-right of the Kit panel). For example, pointing it to `<Project>/Assets/HapbeatSDK/Kits/` in your Unity project lets the Unity SDK read Kits created by Studio directly. If not specified, a Kit folder will be created inside the work folder.
+> 💡 You can optionally configure a **Kit folder** separately (via the `+ Kit` chip next to the Kits heading). For example, pointing it to `<Project>/Assets/HapbeatSDK/Kits/` in your Unity project lets the Unity SDK read Kits created by Studio directly. If not specified, a Kit folder will be created inside the work folder.
 
 ## 2. Create a New Kit
 
 Type a Kit name in the input field at the top of the Kit panel, then click **Create** (or press Enter).
 
-Kit names must match `^[a-z][a-z0-9-]*$` (lowercase letter start, alphanumeric and hyphens only). Invalid characters are automatically rejected as you type.
+A Kit name can contain only lowercase letters, digits, and hyphens, and must start with a lowercase letter (`^[a-z][a-z0-9-]*$`). When you press Create, uppercase letters are converted to lowercase and characters that are not allowed are removed. If you press Create with the field empty, the Kit is created with the name shown faintly in the field.
 
 ## 3. Add Clips to the Kit
 
-Add clips from the Library using the **`+ Kit` button**, or drag them into the Kit panel. With the keyboard, select a clip in the Library and press **Enter** to add it to the active Kit.
+Add a clip card from the Clips panel to the active Kit with its **`+ Kit` button**. With the keyboard, you can also select a clip in the Clips panel and press **Enter** (dragging a clip onto the Kit is not supported).
 
 The Event ID of each added Kit Event is automatically generated in the format `<kit-name>.<clip-name>`.
 

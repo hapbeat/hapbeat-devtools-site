@@ -19,8 +19,8 @@ This page collects **frequently asked questions (FAQ)** and **troubleshooting ca
 - Check that the firmware is flashed and Wi-Fi setup is complete
 - Check that your PC and the device are on the same network
 - Check that UDP and mDNS are not blocked by a firewall
-- Check that Helper is running (the "Helper connected" indicator at the top of Studio)
-- Check the Helper log: `hapbeat-helper log` ([](/en/docs/tools/helper/getting-started/))
+- Check that Helper is running (the "Helper" dot at the top right of Studio is green; if it is red, click it to open the setup instructions)
+- Check the Helper log: `hapbeat-helper logs` (when auto-start is used. [](/en/docs/tools/helper/getting-started/#viewing-logs))
 
 </Faq>
 
@@ -90,22 +90,22 @@ Using the GUI: Adapter settings → IPv4 properties of Wi-Fi → Advanced → un
 <Faq question="A Kit built in Studio cannot be transferred">
 
 - Check that Helper is running and that the WebSocket (`localhost:7703`) is reachable
-- Check the "Helper connected" indicator at the top of Studio
+- Check that the "Helper" dot at the top right of Studio is green (if it is red, click it to open the setup instructions)
 - Check that the target device is online and visible from Studio
 
 </Faq>
 
 <Faq question="No vibration">
 
-- Check that the Kit has been transferred (verify the transfer status for the target device in Studio's Kit tab)
+- Check that the Kit has been transferred (in Studio's Manage tab, select the target device and check with "⟳ Refresh list" under "Installed Kits")
 - Check that the Event ID is correct
 - Check that the device volume is high enough
 
 </Faq>
 
-<Faq question="I asked an AI agent, but no candidates appear in the waveform editor's AI trials">
+<Faq question="I asked an AI agent, but no candidates appear in the waveform editor's AI proposals">
 
-Check the **project** and **type (sound / haptic)** filters at the top of the AI trials panel. The filters are remembered and stay set the next time you open Studio, so if a different project you worked on earlier is still selected when trials for a new project arrive, none of them are listed. Set the filters to "All projects" and "All", or to the trial's project and type, and they appear.
+Check the **project** and **target (All / sound / haptic)** filters at the top of the AI proposals panel. The filters are remembered and stay set the next time you open Studio, so if a different project you worked on earlier is still selected when trials for a new project arrive, none of them are listed. Set the filters to "All projects" and "All", or to the trial's project and target, and they appear.
 
 To check whether the trials reached Studio at all, ask the agent to run the MCP tool `list_trials` (every trial that arrived has a number such as `T107`).
 

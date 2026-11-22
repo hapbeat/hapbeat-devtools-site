@@ -12,11 +12,13 @@ Studio lets you choose the playback mode (`command` / `stream_clip` / both) for 
 
 Each Kit Event row has a 3-button radio to select a mode.
 
-| Studio display | Internal manifest value | Common name | Primary use |
+| Studio display | In the manifest | Common name | Primary use |
 |---|---|---|---|
-| `> FIRE` | `mode: command` | Fire | Short one-shot, production use |
-| `♪ CLIP` | `mode: stream_clip` | Clip | Long content, dynamic modulation, prototyping |
-| `>♪ BOTH` | `mode: command` + `stream_clip` | Both | Testing both transports during development |
+| `> FIRE` | goes in `events` | Fire | Short one-shot, production use |
+| `♪ CLIP` | goes in `stream_events` | Clip | Long content, dynamic modulation, prototyping |
+| `>♪ BOTH` | goes in both | Both | Testing both transports during development |
+
+The manifest has no mode field; the mode is determined by which dictionary (bucket) the Event is in.
 
 Click the **"Mode info"** button in the Kit header to open a modal summarizing the behavior of each mode and "what flows over the wire."
 
@@ -34,10 +36,10 @@ Selecting BOTH outputs **2 entries in the manifest** for the same base eventId.
 
 ```
 events: {
-  "my-game.sword-hit": { mode: "command", clip: "sword-hit.wav", ... }
+  "my-game.sword-hit": { clip: "sword-hit.wav", parameters: { clip_gain: 1.0, ... } }
 },
 stream_events: {
-  "my-game.sword-hit": { mode: "stream_clip", clip: "stream-clips/sword-hit.wav", ... }
+  "my-game.sword-hit": { clip: "sword-hit.wav", parameters: { clip_gain: 1.0, ... } }
 }
 ```
 
@@ -60,7 +62,7 @@ Input WAV sample rate and bit depth do not matter — floating-point, 24/32-bit,
 
 ### FIRE is limited by Kit partition capacity
 
-WAVs under `install-clips/` are flashed to device storage, so they are subject to a capacity limit (on the order of a few MB). Check current usage with the capacity gauge in the Kit header. For long files, either:
+WAVs under `install-clips/` are written to the device's clip storage area. The capacity gauge in the Kit panel shows the selected device's used and free space and the Kit's estimated size. Deploy is not possible if the Kit does not fit (CLIP clips are not stored on the device, so they are not counted). For long files, either:
 
 - Split them into shorter clips, or
 - Switch the mode to CLIP to use streaming instead.
@@ -73,4 +75,4 @@ When testing CLIP playback from Studio, Helper must be connected and the device 
 
 - [](/en/docs/concepts/fire-vs-clip/) — Decision criteria for mode selection (concepts)
 - [Build and Distribute a Kit](./kit-design/) — How to assemble a Kit in Studio
-- [](/en/docs/concepts/event-id-and-kit/) — `events` / `stream_events` dictionaries and the mode field spec
+- [](/en/docs/concepts/event-id-and-kit/) — the spec of the two dictionaries (buckets), `events` and `stream_events`

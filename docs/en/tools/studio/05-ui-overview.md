@@ -3,24 +3,28 @@ title: UI Overview
 kind: reference
 sidebar:
   order: 300
-description: Layout of Studio's Kit, UI, and Manage tabs and their panels.
+description: Layout of Studio's tabs (Editor, Scene, Kit, UI, and Manage) and their panels.
 ---
 
 ## Overall Layout
 
-Studio's functionality is organized across three tabs in the header.
+Studio's functionality is organized across the tabs in the header (Editor, Scene, Kit, UI, and Manage; Editor and Scene are marked BETA, and the desktop app's default layout shows only Kit, UI, and Manage). The selected tab is also kept at the end of the URL (for example `#kit`), so opening or reloading that link starts on the same tab; without a tab in the URL, Studio opens the last-used tab, and then Kit. The ▴ / ▾ at the left end of the tab row collapses the header, which gives the waveform editor and other panels more height (the state is saved).
 
 | Tab | Subtitle | Purpose |
 |------|----------|---------|
+| **Editor** (BETA) | Waveform | Edit waveforms, assign materials to events, AI suggestions ([Waveform Editor and Scene Check](./editor-scene-beta/)) |
+| **Scene** (BETA) | Scene check | Check events against a gameplay recording (same page) |
 | **Kit** | Vibration Clips | Library and Kit Editor, Save Folder / Deploy |
 | **UI** | Display etc. | OLED display layout, LED settings, UI settings |
 | **Manage** | Config | Device discovery, Wi-Fi settings, firmware OTA, Kit deploy management, Streaming Test |
 
-The header right side shows a **Docs link** and a **Helper connection status pill**. The pill states are:
+The header right side shows a **Docs link**, a **language switch** (JA / EN), and a **Helper connection status pill**. The pill states are:
 
-- 🟢 **Helper connected**: green badge. Click to open the [Helper Manage modal](#helper-manage-modal), which shows version info and restart commands.
-- 🟡 **Helper needs update**: shown when the Helper version is below `MIN_HELPER_VERSION` (`0.1.3`). A dismissible amber banner also appears below the header.
-- 🔴 **Helper disconnected**: click to open the onboarding modal (installation instructions + auto-start command).
+- Green dot + **Helper** (connected): click to open the [Helper Manage modal](#helper-manage-modal), which shows version info and restart commands.
+- Yellow dot + **Helper** (needs update): shown when a 0.x Helper is below `0.5.0`. A dismissible amber banner (`Current vX / required v0.5.0+`) also appears below the header; dismissing it lasts only for the session.
+- Red dot + **Helper** (disconnected): click to open the onboarding modal (installation instructions + auto-start command).
+
+While connected, hovering over the pill shows the hapbeat-helper version (in the desktop app the label reads "Connection"). For Helper 1.x, Studio judges by supported features rather than version and only prompts a Helper update for the features that are missing. If the Helper generation is newer than Studio, a "Studio update required" banner appears; reload the page.
 
 ---
 
@@ -65,7 +69,7 @@ A list of Events in the selected Kit.
 
 ### Helper Manage Modal
 
-Opened by clicking the **Helper connected / needs update** badge in the header. Shows Helper version info, OS-specific start commands, and auto-start setup instructions. When an outdated version is detected, the upgrade command (`pipx upgrade hapbeat-helper`) is also displayed in a copy-paste-ready format.
+Opened by clicking the pill with the green or yellow dot in the header. Shows Helper version info, OS-specific start commands, and auto-start setup instructions. When an outdated version is detected, the upgrade command (`pipx upgrade hapbeat-helper`) is also displayed in a copy-paste-ready format.
 
 ---
 
@@ -138,9 +142,9 @@ Each Studio release is preserved at a **permanent URL**, so if a new version has
 | URL | Contents |
 |---|---|
 | `https://studio.hapbeat.com/en/` | Latest (always updated, English) |
-| `https://studio.hapbeat.com/v0.2.0/` etc. | **Immutable snapshot** of each release (frozen, kept permanently) |
+| `https://studio.hapbeat.com/v1.0/` etc. | **Immutable snapshot** of each minor version (frozen, kept permanently) |
 
-The version label next to the title in the header (`v0.2.0 ▾`) is a **dropdown** — pick a version to jump to its permanent URL. Opening the URL directly works too.
+The version label next to the title in the header (`v1.0.0 ▾`) is a **dropdown** — pick a version to jump to its permanent URL. Opening the URL directly works too.
 
 ---
 

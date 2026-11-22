@@ -37,59 +37,71 @@ Hapbeat is a **wireless haptic device** you wear on your body. It contains an ES
 
 ## Band WL
 
-<!-- TODO: replace image and text after device-band-wl-feature.png is added -->
 ![Band WL exterior and part names {.bg-white}](@assets/devices/device-band-wl-feature.png)
 
 A single-channel variant worn on the wrist or ankle. Intended for use with smartphones or lightweight apps.
 
 ## Button Operations
 
-Hapbeat lets you switch Wi-Fi and change Player / Category settings using the physical buttons alone. Assignments can be changed from the Settings tab in Studio; the factory defaults are as follows.
+Hapbeat lets you switch Wi-Fi and change the Player / Group number using the physical buttons alone. Assignments can be changed in the UI tab (button settings) in Studio; the factory defaults are as follows.
 
 ### Duo WL (Necklace, 5 buttons)
 
-| Position | Studio ID | Default Function |
-|---|---|---|
-| Top-left | btn_1 | Category UP |
-| Middle-left | btn_2 | Mode Toggle (Volume ↔ Fix) |
-| Bottom-left | btn_3 | Category DOWN |
-| Top-right | btn_4 | Channel UP (Player) |
-| Bottom-right | btn_5 | Channel DOWN (Player) |
+| Position | Studio ID | Short press | Hold |
+|---|---|---|---|
+| Top-left | btn_1 | Player +1 | Prev Page |
+| Middle-left | btn_2 | VibMode Var/Fix | Wi-Fi select |
+| Bottom-left | btn_3 | Player -1 | LED ON/OFF |
+| Top-right | btn_4 | Group +1 | Next Page |
+| Bottom-right | btn_5 | Group -1 | Display ON/OFF |
 
 Volume is adjusted with the **analog volume knob** on the side of the device.
 
 ### Band WL (3 buttons)
 
-| Position | Studio ID | Volume Mode | Fix Mode |
+| Position | Studio ID | Short press | Hold |
 |---|---|---|---|
-| Left | btn_l | Volume UP | Category NEXT |
-| Center | btn_c | Mode Toggle | Mode Toggle |
-| Right | btn_r | Volume DOWN | Channel NEXT |
+| Left | btn_l | Group -1 | Volume - |
+| Center | btn_c | Toggle Page | Wi-Fi select |
+| Right | btn_r | Group +1 | Volume + |
 
-The center button toggles between **Volume mode / Fix mode** on the Band, swapping the roles of the left and right buttons. The current mode is shown on the OLED.
+Left and right are as seen with the on-screen text readable. If you assign VibMode Var/Fix to a button, you can switch between Var (volume adjustable) and Fix (fixed value), and the current mode can be shown on the OLED.
 
-> Each button supports separate actions for **short press / long press / Hold**. For details and customization, go to Manage → Settings in Studio.
+> Each button supports separate actions for short press and Hold. For details, see the [UI tab](/en/docs/tools/studio/ui-tab/#pages-and-buttons).
 
 ## OLED / LED Indicators
 
-### LED
+### Status LED (Studio factory defaults)
 
 | Indicator | State |
 |---|---|
-| LED solid red | Charging |
-| LED solid green | Fully charged |
-| LED off (power on) | Normal operation |
+| Solid green | Wi-Fi connected, app not connected |
+| Solid blue | App connected |
+| Blinking yellow | Wi-Fi not connected |
+| Solid purple | Volume 0 (no vibration) |
+| Slow blinking orange | Low battery (10% or less) |
+| Fast blinking red | Battery almost empty (5% or less) |
+
+Colors and blink patterns can be changed in the LED settings of Studio's UI tab.
+
+### Charge LED (charging)
+
+| Indicator | State |
+|---|---|
+| Solid red | Charging |
+| Solid green | Fully charged |
 
 ### Key OLED Elements
 
 | Display | Meaning |
 |---|---|
-| `Cat_N` | Current Category number |
-| `CH_N` | Current Channel (Player) number |
-| `Gr:NN` | Group ID (used in multiplayer LAN) |
-| `vNN` | Current Volume level (0–99) |
+| `P:NN` | Player number |
+| `Gr:NN` | Group number (used in multiplayer LAN) |
+| `vol:NN` | Current volume step (0 to number of steps − 1; the number of steps is set in the Volume settings of the UI tab) |
+| `Var` / `Fix` | Volume mode (Var = adjustable with the wheel / buttons, Fix = fixed value) |
+| Wearing position | Abbreviation from the `pos_` vocabulary (e.g. `r_wr`) |
 | App name | Name of the connected app (sent by Unity SDK, etc.) |
-| `BAT` + bar meter | Battery level (5 steps) |
+| `NN%`, or `BAT` + bar | Battery level (the bar has 5 steps) |
 
 For details on the mapping between OLED layout and sender-side addresses, see [](/en/docs/concepts/group-player-addressing/).
 
@@ -104,7 +116,7 @@ To use Hapbeat as a Wi-Fi access point (SoftAP) in environments without a router
 
 While holding, the OLED shows a countdown: `AP in 3...` / `STA in 3...`. Release early to cancel.
 
-- **When AP mode activates**: starts an access point with SSID `Hapbeat-XXXXXX` (XXXXXX = last 6 digits of MAC). Connect your HMD or PC to this SSID. The AP password can be set in Studio or via the `ap set` serial command (if not set, the AP is open).
+- **When AP mode activates**: starts an access point with SSID `Hapbeat-XXXXXX` (XXXXXX = last 6 digits of MAC). Connect your HMD or PC to this SSID. The AP password can be set in Studio's Manage tab → Wi-Fi, in the AP mode section, or by sending `{"cmd":"set_ap_pass","pass":"<8–63 characters>"}` over USB Serial (if not set, the AP is open).
 - **When returning to STA mode**: automatically reconnects to registered Wi-Fi profiles.
 - **If no client connects for 10 minutes**, AP mode times out and automatically returns to STA.
 

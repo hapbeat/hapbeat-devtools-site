@@ -34,7 +34,7 @@ The Kit name is used in **three places simultaneously**: folder name, `manifest.
 
 ## 3. Add Clips
 
-Add clips from the Library using the **`+ Kit` button**, **drag-and-drop**, or by pressing **Enter** on a selected clip to add it to the active Kit.
+Add a clip to the active Kit with the **`+ Kit` button** on its Library card, or by selecting it and pressing **Enter** (dragging a Library clip onto the Kit is not supported). The added Event's Amp starts at the Library's Amp value at that moment.
 
 Each added Kit Event is an **independent copy** of the Library clip (audio bytes included as a snapshot in the Kit). Renaming or archiving a Library clip later has no effect on events already in the Kit.
 
@@ -44,7 +44,7 @@ Each Kit Event card has the following settings:
 |---|---|
 | **clip_gain** (Amp slider) | The material strength (0.0–1.0). Recorded in the manifest's `parameters.clip_gain`; the SDK multiplies it with the app gain (`app_gain`) ([](/en/docs/concepts/gain-architecture/)) |
 | **Mode** | 3-button radio: `> FIRE` / `♪ CLIP` / `>♪ BOTH`. Details: [Switch Modes](./modes/) |
-| **Edit** | Modal to review and edit Note / Event ID |
+| **Edit** | Modal to edit Name / Note and review the Event ID (determined automatically from the Kit name and Name; read-only) |
 | **Swap** | Swap clip name ↔ Note (handy when temporarily staging a source filename before renaming) |
 | **×** | Remove from the Kit (the original Library clip is unaffected) |
 
@@ -58,6 +58,8 @@ Two buttons appear at the bottom of the Kit panel:
 |---|---|---|
 | **Save Folder** | Writes `manifest.json` + WAVs to the Kit folder. Does not send to device | Library / Kit folder only |
 | **Deploy** | Runs the same build as Save Folder, then transfers the zip to the device via Helper | + Helper + device |
+
+When Deploy cannot be pressed, the status next to the button shows the reason (no folder selected, invalid Kit name, Helper not connected, no device found, capacity exceeded, and so on). When the Kit has no Events, neither Save Folder nor Deploy can be pressed. Deploy goes only to online playback devices that are selected (all of them if none is selected), never to sensors or the broker. The Kit is locked for editing while a deploy is in progress.
 
 **How it works**:
 

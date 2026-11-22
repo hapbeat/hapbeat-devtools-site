@@ -17,18 +17,17 @@ Whereas clip / `streamPcm` is "throw a short waveform and you're done," `openStr
 ## Why openStream is needed
 
 Calling a discrete clip or `streamPcm` every frame stands up a fresh
-`STREAM_BEGIN…DATA…END` session each time, which is then torn down (one session = one
-stream). This **per-chunk teardown** causes the device's ring buffer to re-buffer,
+`STREAM_BEGIN…DATA…END` session each time, which is then torn down. This **per-chunk teardown** causes the device's ring buffer to re-buffer,
 producing a "stuttering" break at chunk boundaries.
 
-`openStream` sends `STREAM_BEGIN` **only once**, then appends STREAM_DATA via `write()`, and
+`openStream` declares the start of the session (`STREAM_BEGIN`) **only once**, then appends STREAM_DATA via `write()`, and
 sends `STREAM_END` only on `close()`. Because the session is never torn down, the ring
 buffer stays continuously filled and the signal joins up smoothly.
 
 ```ts
 const live = hb.openStream({ channels: 2, sampleRate: 16000, gain: 1 });
 function frame(pcm /* Uint8Array: synthesized PCM16 chunk */) {
-  live.write(pcm); // STREAM_BEGIN only on the first call; afterwards just append chunks
+  live.write(pcm); // the session start happens only on the first call; afterwards just append chunks
 }
 // …on exit
 live.close();
@@ -39,25 +38,27 @@ live.close();
 ```ts
 openStream(opts?: {
   sampleRate?: number;  // default 16000
-  channels?: number;    // 1 = mono / 2 = stereo (L/R for direction; PLAY has no pan)
+  channels?: number;    // 1 = mono / 2 = stereo (L/R for direction)
   gain?: number;        // app gain (0 or more, default 1.0). The PCM is scaled by clamp(gain, 0, 1)
-  target?: string;      // device-addressing. "" = broadcast
+  pan?: number;         // -1 (left) to +1 (right), default 0
+  target?: string;      // device-addressing. "" = every device found (unicast per device; streams are never broadcast)
 }): LiveStreamHandle
 ```
 
-The returned `LiveStreamHandle`:
+The returned `LiveStreamHandle` extends `StreamPlayback` (`gain` / `pan` / `loop` / `status` / `stop()`).
 
 ```ts
-interface LiveStreamHandle {
-  write(pcm: Uint8Array): void; // send a frame-aligned PCM16 chunk. No-op after close
-  close(): void;                // send STREAM_END. Idempotent
-  readonly closed: boolean;     // whether close has been called
+interface LiveStreamHandle extends StreamPlayback {
+  write(pcm: Uint8Array): boolean; // send a frame-aligned PCM16 chunk. No-op after close
+  close(): void;                   // send STREAM_END. Idempotent
+  readonly closed: boolean;        // whether close has been called
 }
 ```
 
 - The `pcm` passed to `write(pcm)` is **PCM16** (interleaved L/R if `channels: 2`). The SDK
-  does not resample, so pass a waveform that matches `sampleRate` (16 kHz for haptics).
-- `write` / `close` are **fire-and-forget** (returning `void`). No `await` is needed.
+  resamples anything other than 16 kHz (haptics are 16 kHz, so keeping the source at 16 kHz avoids any degradation).
+- `write()` returns a boolean. `false` means the device is not resolved yet, or the queue of about 256 ms
+  is full, and that input was discarded. `close` is fire-and-forget and needs no `await`.
 
 ## Pacing is the caller's responsibility
 
@@ -77,18 +78,9 @@ In practice the ideal is "write one chunk (one frame-period's worth) every frame
 game loop." Match the chunk length to the frame period and carry the `sin` phase across
 chunks, and you get a continuous tone with no boundary clicks.
 
-## One session = one stream
+## Mixing with other sources
 
-There is always **only one** stream session. The open live stream **ends** if any of the
-following happen:
-
-- you call clip-mode `play(streamEventId)`
-- you call `streamPcm(...)`
-- you call a new `openStream(...)`
-
-In other words, a discrete fire (a footstep clip, etc.) interrupting it tears the live
-stream down. If you want to keep continuous mode going, check `handle.closed` after the
-interruption and reopen if needed (that is what "(re)open" does in the example below).
+When it goes to the same device as another clip, `streamPcm`, or a different `openStream`, the SDK mixes them and sends the result. A live source ends only the part you stop with `close()` or `stop()`.
 
 ## Worked example: continuously presenting a directional tone from a game loop
 
@@ -113,7 +105,7 @@ function updateContinuousHaptic() {
   // bearing → L/R balance, distance → amplitude (closer = stronger)
   const { panL, panR, amp } = directionAndDistance(threat);
 
-  // reopen if it was closed by an interrupting fire/footstep
+  // open it if it is not open yet (or if it was closed)
   if (!contStream || contStream.closed) {
     contStream = hb.openStream({ channels: 2, sampleRate: 16000, gain: 1 });
     phase = 0;
@@ -141,17 +133,15 @@ Key points:
 | | clip (`play(streamEventId)`) | `streamPcm(pcm, opts)` | `openStream(opts) → handle` |
 |---|---|---|---|
 | Use | stream a kit WAV | throw a one-shot synthesized PCM | continuous modulation (write every frame) |
-| Waveform | kit WAV (16kHz mono PCM16) | any PCM16 buffer | any PCM16 chunk stream |
-| Sending | `STREAM_BEGIN…DATA…END` (once) | `STREAM_BEGIN…DATA…END` (once) | `STREAM_BEGIN` once → many `write()` → `close()` |
+| Waveform | kit WAV (PCM16 mono / stereo) | any PCM16 buffer | any PCM16 chunk stream |
+| Sending | `STREAM_BEGIN…DATA…END` (once) | `STREAM_BEGIN…DATA…END` (once) | session start once → many `write()` → `close()` |
 | Pacing | SDK does it | SDK does it | **caller does it** (~real time) |
 | Underrun risk | low | low | **possible** if supply is slow (ring ≈256ms) |
-| stereo (direction) | mono only | `channels: 2` for L/R | `channels: 2` for L/R |
+| stereo (direction) | `pan` (the WAV's own L/R if it is stereo) | `channels: 2` for L/R | `channels: 2` for L/R |
 | Typical | play a default haptic clip | a one-shot directional cue | a game's "radar" continuous haptic |
 
 If in doubt: use `streamPcm` for one-offs, `openStream` when the value changes every frame,
-and a clip (`play`) when you just want to play a waveform baked into the kit. Note that a
-continuous-mode waveform is torn down when interrupted by a short discrete cue (a footstep,
-etc.) — one session = one stream.
+and a clip (`play`) when you just want to play a waveform baked into the kit.
 
 ## Related pages
 

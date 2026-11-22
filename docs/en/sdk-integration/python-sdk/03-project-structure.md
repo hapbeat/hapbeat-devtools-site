@@ -41,11 +41,13 @@ my-app/
 {
   "kit": "kits/my-kit",
   "events": {
-    "sample-kit.sine_100hz": { "target": "player_1/chest", "gain": 0.8 },
-    "rain.loop":  { "target": "*/back" }
+    "sample-kit.sine_100hz": { "target": "player_1/pos_chest", "gain": 0.8 },
+    "rain.loop":  { "target": "*/pos_abd" }
   }
 }
 ```
+
+`kit` is resolved relative to the folder containing the haptic file (it does not depend on the folder you run from). If you omit it, the file becomes a target/gain-only haptic file (clip WAVs are not resolved).
 
 ## Your code only calls event ids
 
@@ -53,8 +55,8 @@ my-app/
 import hapbeat
 
 hb = hapbeat.connect(app_name="MyApp", haptics="haptics.json")
-hb.play("sample-kit.sine_100hz")     # to player_1/chest at clip_gain × 0.8 (the haptic file decides)
-hb.play("rain.loop")      # clip stream to */back
+hb.play("sample-kit.sine_100hz")     # to player_1/pos_chest at clip_gain × 0.8 (the haptic file decides)
+hb.play("rain.loop")      # clip stream to */pos_abd
 ```
 
 `connect(haptics=...)` reads the haptic file, pulls in the manifest

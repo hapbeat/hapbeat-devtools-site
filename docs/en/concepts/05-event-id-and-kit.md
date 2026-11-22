@@ -67,7 +67,7 @@ The manifest has **two buckets: `events` (for Fire) and `stream_events` (for Cli
 | `schema_version` | ✓ | Manifest schema version. Current value: `"2.0.0"` |
 | `name` | ✓ | Kit name. **Use the same string as the on-disk folder name.** Equal to the `kit_id` payload on the wire (DEC-028) |
 | `version` | ✓ | Kit version (semver recommended) |
-| `target_device.firmware_version_min` | ✓ | Minimum required firmware version |
+| `target_device.firmware_version_min` | ✓ | Lower bound of the supported firmware major version (`0.1.0` for a Kit that uses only the current format, `1.0.0` for a Kit that uses 1.x features; the firmware compares only the major version) |
 | `target_device.board` | — | Expected board identifier (e.g., `duo_wl_v3` / `neck_wl_v2`). A mismatch with firmware metadata produces a warning |
 | `events` | ✓ | Dictionary of **Fire (command)** events. Constitutes the device event table; the key appears in the `event_id` field of PLAY/STOP packets |
 | `stream_events` | — | Dictionary of **Clip (stream)** events. Sent by the SDK as a UDP audio stream. The device does not recognize the eventId — it is used only as a binding label within the SDK |
@@ -118,7 +118,7 @@ The `kit_id` field still exists in the wire protocol, but its value is physicall
 ## Deploy Flow
 
 1. Edit the Kit in Studio's Library (adjust the clip gain (clip_gain), toggle Fire / Clip / BOTH, add clips)
-2. Studio writes `<kit-name>-manifest.json` and WAV files to the working directory
+2. Studio writes `<kit-name>-manifest.json` and WAV files to the working folder
 3. Transfer to the device's Kit partition via Helper (`events`-derived = Fire WAVs only; manifest is renamed to `manifest.json` on the wire)
 4. `stream_events`-derived WAVs are NOT deployed — the SDK sends them directly via UDP at runtime
 

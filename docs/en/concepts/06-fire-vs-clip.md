@@ -17,7 +17,7 @@ In the manifest, the delivery method is determined by **which bucket the Event i
 | **Fire** | `events` (command) | PLAY/STOP packet with Event ID | Command (a few bytes) | Short one-shot effects |
 | **Clip** | `stream_events` (stream) | STREAM_BEGIN / STREAM_DATA / STREAM_END | AudioClip-derived PCM streaming | Long-form, dynamic modulation, prototyping |
 
-Placing the same Event ID in **both buckets** expresses "playable as either Fire or Clip (= BOTH mode)." In Studio's EventMap UI, toggle between FIRE / CLIP / BOTH using the radio buttons.
+Placing the same Event ID in **both buckets** expresses "playable as either Fire or Clip (= BOTH mode)." In Studio's Kit tab, switch with each event's Playback mode (FIRE / CLIP / BOTH); you can also change all events at once with the bulk-change control.
 
 > Up through schema 1.x, entries had a `mode: "command" | "stream_clip" | "stream_source"` field. In schema 2.0.0 this was replaced by bucket separation, and the `mode` field and `stream_source` mode were removed.
 
@@ -82,7 +82,7 @@ Does the haptic fit within a few seconds?
    └─ Clip
 ```
 
-**Typical workflow**: Prototype with Clip → once finalized, switch to Fire and commit to the Kit. Just toggle the FIRE / CLIP / BOTH radio in Studio's EventMap — no other migration steps are needed. Leaving it on BOTH means the Kit can be played in either mode after distribution.
+**Typical workflow**: Prototype with Clip → once finalized, switch to Fire and commit to the Kit. Just switch the Playback mode (FIRE / CLIP / BOTH) in Studio's Kit tab — no other migration steps are needed. Leaving it on BOTH means the Kit can be played in either mode after distribution.
 
 ## How Gain Is Applied Differently
 
@@ -99,9 +99,9 @@ This means that in Clip mode **a gain change takes effect from the next chunk** 
 
 | | Studio display | Manifest storage | Unity SDK API |
 |---|---|---|---|
-| Fire | `▶ FIRE` | `events.<id>` | `HapbeatManager.Play(eventId, gain)` |
+| Fire | `> FIRE` | `events.<id>` | `HapbeatManager.Play(eventId, gain)` |
 | Clip | `♪ CLIP` | `stream_events.<id>` | `HapbeatManager.StreamAudioClip(clip, gain)` |
-| BOTH | `▶♪ BOTH` | Same ID in both buckets | Both of the above (choose as appropriate) |
+| BOTH | `>♪ BOTH` | Same ID in both buckets | Both of the above (choose as appropriate) |
 
 ## Helper's Role (Note)
 

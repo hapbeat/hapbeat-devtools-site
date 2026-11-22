@@ -80,7 +80,8 @@ A window for editing connection settings.
 | Command Unicast | Send Play / Stop / StopAll to known devices by unicast (ON by default) → [](/en/docs/concepts/communication-model/) |
 | Enable Logging | Print Play / Stop / connection / errors to the Console |
 | Verbose Log | Also print PONG / keepalive / protocol details (for debugging) |
-| Latency Compensation → Haptic Delay (ms) | A uniform delay (ms) added to firings that go through a Trigger / StateBehaviour. For syncing with the audio output device. Each entry's Delay Offset is added on top |
+| Sound / Haptics Offset → Offset (ms) | Compensation (ms) for the time difference between sound and haptics on this device (+ = delay the haptics, − = delay the app's sound). Adjustable only in Play mode and saved per device (HapbeatAvSync.OffsetMs). Each entry's Delay Offset is added on top |
+| No Network | Opens no UDP socket and sends nothing. Calls, Triggers, logs and Fired events work as usual (streams stay Deferred). For recording or checking a scene without sounding the real device. The launch argument -HapbeatNoNetwork also enables it for a single run |
 
 Use this for ping testing with a physical device or editing settings outside a scene. The content is the same as the Inspector for a `HapbeatConfig` ScriptableObject created via `Assets/Create/Hapbeat/Config`.
 

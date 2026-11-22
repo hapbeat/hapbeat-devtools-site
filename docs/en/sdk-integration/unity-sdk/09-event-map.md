@@ -179,7 +179,7 @@ The window UI also supports adding a **Prefix** (e.g. `team_red`) and **Group** 
 
 | Field | Type | Range | Description |
 |---|---|---|---|
-| `delayOffsetSeconds` | `float` | `[-0.2, 0.2]` (Range) | Per-entry offset. Added to the global value (`HapbeatConfig.hapticDelaySeconds`); actual delay is `max(0, global + offset)` |
+| `delayOffsetSeconds` | `float` | `[-0.2, 0.2]` (Range) | Per-entry offset. Added to this device's compensation (`HapbeatAvSync.HapticDelaySeconds` = `max(0, OffsetMs) / 1000`); actual delay is `max(0, compensation + offset)` |
 
 The effective delay is displayed in milliseconds in the UI.
 
@@ -252,7 +252,7 @@ An element of `HapbeatEventEntry.bindings`. A preset for modulating gain / pan d
 | Value | Range | Effect |
 |---|---|---|
 | `StreamGain` | `0..2` (clamped) | `playback.ApplyGainModulation(output)`. Final stage of `entry.gain × manifest.clip_gain × bindingOutput` |
-| `StreamPan` | `-1..+1` | `playback.Pan = output`. Equal-power pan law. Ignored for mono clips |
+| `StreamPan` | `-1..+1` | `playback.Pan = output`. Linear balance (0 passes both sides through, −1 zeroes the right, +1 zeroes the left). A mono clip is up-mixed to stereo before applying. Not applied to units with a single motor (`haptic_channels` = 1) |
 
 ---
 

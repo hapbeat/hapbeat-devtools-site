@@ -10,7 +10,7 @@ description: A list of the public methods and properties of the Hapbeat Unity SD
 A list of the public members of the main classes used from C# scripts. For the overall flow of use, see [](/en/docs/sdk-integration/unity-sdk/scripting/).
 
 - All namespaces are `Hapbeat` (`using Hapbeat;`)
-- Target version: SDK 0.6.0
+- Target version: SDK 1.0.1
 - For members not listed here, see the XML comments in the source ([Runtime/](https://github.com/hapbeat/hapbeat-unity-sdk/tree/master/Runtime))
 
 ## Which class to use
@@ -47,6 +47,7 @@ Items set only in the Inspector (cannot be changed from a script): **Event Map**
 |---|---|
 | `Fire()` | Plays the entry. For FIRE (Command), sends the Event ID; for CLIP (Stream), sends the AudioClip. A Loop entry keeps playing until `Stop()` |
 | `Stop()` | Stops the haptics this component is playing |
+| `FireAfter(float delaySeconds)` | Fires `Fire()` after the given delay (seconds, 0 or more). This delay is used instead of the device offset (`HapbeatAvSync.OffsetMs`) and the entry's Delay Offset (they are not added). Use it when the app plays its own sound, passing the haptic-side delay returned by `HapbeatAvSync.Split`. A StreamClip entry is delayed exactly on the stream's timeline; a FIRE (Command) entry waits in a coroutine |
 | `FireWithGain(float gain)` | Plays with the call-time multiplier `gain` applied (it does not replace anything; sent value = `clamp(Kit clip_gain × entry Gain × GainMultiplier × gain, 0, 1)`). **For FIRE (Command) entries only**. To change the strength of a CLIP entry, set `GainMultiplier` and then call `Fire()` |
 
 In addition, the members of [Members common to all Triggers](#members-common-to-all-triggers) are available.
@@ -87,13 +88,23 @@ These normally work from Inspector settings alone, so there are few methods to c
 | | `ResetReference()` | Resets the reference point of the change |
 | `HapbeatParameterBinding` | `SetValue(float v)` | Passes an input value from a script when Source Property is `External` |
 
+## HapbeatAvSync
+
+The sound / haptics offset for this device (the same value as Sound / Haptics Offset in Settings; saved per device).
+
+| Member | Description |
+|---|---|
+| `OffsetMs` | Offset value (ms). + = delay the haptics, − = delay the app's sound |
+| `HapticDelaySeconds` | Delay on the haptic side (`max(0, OffsetMs) / 1000`, in seconds) |
+| `Split(double soundSyncMs, double hapticSyncMs, out double soundDelaySeconds, out double hapticDelaySeconds, bool includeOffset = true)` | Returns how much to delay the sound and the haptics (seconds; one of the two is 0). If the material's sync-point difference (`soundSyncMs` − `hapticSyncMs`) plus this device's offset (`OffsetMs`) is positive, the haptics are delayed; if negative, the sound is. Set `includeOffset` to false to leave the offset out. Pass the haptic side to `FireAfter` and the sound side to `AudioSource.PlayScheduled` |
+
 ## HapbeatStreamPlayback
 
 A handle for each CLIP (Stream) playback. You get it as a Trigger's `ActivePlayback` or as the return value of `HapbeatManager.StreamAudioClip()`.
 
 | Member | Type | Description |
 |---|---|---|
-| `Gain` | `float` (0–2) | Strength during playback. Rewriting it is reflected from the next data sent |
+| `Gain` | `float` (0–1) | Strength during playback. A written value is clamped to 0–1 (NaN and infinity become 0) and is reflected from the next data sent |
 | `Pan` | `float` (−1 to +1) | Left / right balance |
 | `Loop` | `bool` | Whether to loop. Can be switched during playback |
 | `ApplyGainModulation(float m)` | — | Sets `Gain = BaselineGain × m`. `BaselineGain` is the reference gain at the start of playback (via a Trigger, the entry Gain × Kit `clip_gain`). A Trigger's `GainMultiplier` calls this internally as well |
@@ -101,6 +112,9 @@ A handle for each CLIP (Stream) playback. You get it as a Trigger's `ActivePlayb
 | `IsStopped` | `bool` | `true` once stopped or played to the end |
 | `IsActive` | `bool` | `true` once sending to the device has started (`false` until a destination is found) |
 | `Status` | `HapbeatStreamPlaybackStatus` | `Deferred` (waiting for a destination) / `Active` / `Stopped` |
+| `DeferReason` | `HapbeatStreamPlaybackDeferReason` | Why it is waiting (`Deferred`): `NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded` (`None` when not waiting) |
+| `Id` | — | Identifier of this playback |
+| `BaselineGain` | `float` | Reference gain at the start of playback |
 
 ## HapbeatManager
 
@@ -113,10 +127,13 @@ These send directly without going through the EventMap. The EventMap's Gain, Tar
 | Method | Description |
 |---|---|
 | `Play(string eventId, float gain = 1, string displayName = null, string target = null, float pan = 0)` | FIRE (Command). Plays `eventId` (`<kit name>.<event name>`) from the Kit deployed on the device. `target` is the destination (empty = all devices; format: [](/en/docs/sdk-integration/unity-sdk/targeting/)) |
+| `PlayScheduled(string eventId, long targetTimeUs, float gain = 1, string target = null, float pan = 0)` | The scheduled version of `Play`. Specify the playback time with `targetTimeUs` |
 | `Stop(string eventId, string displayName = null, string target = null)` | Stops playback of the given Event ID |
 | `StopAll(string target = null)` | Stops everything playing on the device |
-| `StreamAudioClip(AudioClip clip, float gain = 1, string target = null, bool loop = false)` | CLIP (Stream). Sends and plays an AudioClip, and returns a [`HapbeatStreamPlayback`](#hapbeatstreamplayback) (`null` if not connected or the clip is null) |
+| `StreamAudioClip(AudioClip clip, float gain = 1, string target = null, bool loop = false)` | CLIP (Stream). Sends and plays an AudioClip, and returns a [`HapbeatStreamPlayback`](#hapbeatstreamplayback) (`null` if not connected or the clip is null). To delay the start, use the overload `StreamAudioClip(AudioClip clip, float baselineGain, float initialGain, string target, bool loop, double startDelaySeconds)`, which delays exactly on the stream's timeline (pass the same value as `gain` for both `baselineGain` and `initialGain`) |
 | `StopStream()` | Stops all CLIPs being sent |
+| `ReacquireStreamOwnership()` | Takes back stream ownership when another app has streamed to the same device and yours was put on hold |
+| `GetStreamEndpoints()` / `OnStreamEndpointChanged` | The list of stream destinations / a notification when it changes |
 
 ### Connection state
 
@@ -126,6 +143,8 @@ These send directly without going through the EventMap. The EventMap's Gain, Tar
 | `IsAlive` / `AliveDeviceCount` | Whether any device is responding / how many |
 | `DiscoveredDevices` | List of discovered devices |
 | `Ping()` | Sends a connectivity check to the devices. The response arrives via `OnPong` |
+| `Discover(int timeoutMs)` | Searches for devices |
+| `Fired` (static event, `HapbeatFired`) | Notified once at the moment the game fires a haptic. Via a Trigger it carries the entry id; a direct call has no id. It is notified even in No Network (used for Studio's Scene recording) |
 | `OnConnected` / `OnDisconnected` | Events on connect / disconnect (`Action`) |
 | `OnPong` | Response to Ping (`Action<long>`, round-trip time in µs) |
 | `OnError` | Errors (`Action<string>`) |

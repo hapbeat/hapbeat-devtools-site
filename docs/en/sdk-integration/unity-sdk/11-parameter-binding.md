@@ -152,7 +152,7 @@ Decision guide:
 
 ### How Gain Changes Are Kept Smooth
 
-Regardless of which approach is used, the SDK's mixer thread **linearly interpolates gain per sample**, so even abrupt slider movements arrive at the device as a continuous change rather than a staircase every 16ms (one chunk). Without this, sudden gain jumps at chunk boundaries would disturb the ADPCM predictor and cause warbling/distortion.
+Regardless of which approach is used, the SDK's mixer thread **linearly interpolates gain per sample**, so even abrupt slider movements arrive at the device as a continuous change rather than a staircase every 10 ms (one chunk). Without this, sudden gain jumps at chunk boundaries would show up as steps (noise) in the vibration.
 
 In other words: whether you use ParameterBinding or write to `GainMultiplier` from script, **the perceived smoothness on the device is essentially the same**. Choose based on whether you prefer Inspector wiring or code.
 

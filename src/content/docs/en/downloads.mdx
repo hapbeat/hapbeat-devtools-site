@@ -14,24 +14,20 @@ Each SDK is installed primarily **through a package manager**. Some distributabl
 | **Python SDK** | `pip install hapbeat-python-sdk` (import name is `hapbeat`) | [PyPI](https://pypi.org/project/hapbeat-python-sdk/) |
 | **JavaScript SDK** | `npm install @hapbeat/sdk` | [npm](https://www.npmjs.com/package/@hapbeat/sdk) |
 | **Unity SDK** | UPM → "Add package from git URL" → `https://github.com/Hapbeat/hapbeat-unity-sdk.git` (pinning a tag is recommended) | [GitHub Releases](https://github.com/Hapbeat/hapbeat-unity-sdk/releases/latest) |
+| **Unreal SDK** | Download `HapbeatSDK-<version>-UE<engine version>.zip` from GitHub Releases and extract it into `Plugins/HapbeatSDK/` | [GitHub Releases](https://github.com/Hapbeat/hapbeat-unreal-sdk/releases/latest) |
+| **Arduino** | Library for PlatformIO / Arduino IDE | [GitHub](https://github.com/Hapbeat/hapbeat-arduino) |
 
 Setup guides:
 
 - [Python SDK Getting Started](/en/docs/sdk-integration/python-sdk/getting-started/)
 - [JavaScript SDK Getting Started](/en/docs/sdk-integration/js-sdk/getting-started/)
 - [Unity SDK Installation](/en/docs/sdk-integration/unity-sdk/installation/)
+- [Unreal SDK Getting Started](/en/docs/sdk-integration/unreal-sdk/getting-started/)
+- [Arduino Getting Started](/en/docs/sdk-integration/arduino-sdk/getting-started/)
 
 ## Device Firmware
 
-Firmware for the Hapbeat device itself (ESP32-S3). It is normally bundled with the tooling, so downloading it separately is for advanced users.
-
-<DownloadItem
-  name="Hapbeat Device Firmware (.bin)"
-  description="For ESP32-S3; OTA update via Studio is the standard path"
-  href="https://github.com/Hapbeat/hapbeat-device-firmware/releases/latest"
-  icon="⚡"
-  btnLabel="GitHub Release"
-/>
+Firmware for the Hapbeat device itself can be flashed from "Firmware" in Studio's Manage tab (USB Serial or Wi-Fi OTA). For the initial setup steps, see [Studio initial setup](/en/docs/tools/studio/initial-setup/).
 
 ## Transmitter Firmware
 
@@ -47,7 +43,7 @@ ESP-NOW transmitter firmware (for large-scale setups).
 
 ## Source Code
 
-Each repository will be published under the [Hapbeat GitHub org](https://github.com/Hapbeat).
+Repositories are published under the [Hapbeat GitHub org](https://github.com/Hapbeat) (some are private).
 
 :::note
 Release builds are generated automatically by each repo's GitHub Actions on tag push. You can review the version history on the GitHub Releases page.

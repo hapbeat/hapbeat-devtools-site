@@ -21,6 +21,8 @@ play) from the tuning side (what / how to play)**, linking them only by event id
 
 ## Install
 
+Requirements: Python 3.10 or later (no external dependencies; it runs on the standard library's socket alone).
+
 ```bash
 pip install hapbeat-python-sdk          # library + CLI
 pipx install hapbeat-python-sdk         # CLI / launchpad only, in an isolated environment
@@ -29,6 +31,21 @@ pipx install hapbeat-python-sdk         # CLI / launchpad only, in an isolated e
 > `pipx` is for installing the CLI (`hapbeat scan` / `launchpad`, etc.) in an
 > isolated environment. To `import hapbeat` from your own scripts, use
 > `pip install` inside a venv.
+
+## Try it without a kit
+
+The shortest path, needing neither a kit nor Studio: send a WAV from the PC to the device.
+
+```python
+import time
+import hapbeat
+
+with hapbeat.connect(app_name="MyApp") as hb:
+    hb.play_clip_file("hit_80hz.wav", gain=0.6)   # path to your own PCM16 WAV
+    time.sleep(1.0)                                # keep the connection open until sending finishes
+```
+
+`hit_80hz.wav` (an 80 Hz, 0.25 s pulse) is not included in the pip package. Get it from `examples/` on GitHub, or pass the path to your own PCM16 WAV. The WAV is streamed from the PC to the device, so it vibrates even if no kit has been flashed to the device (sample: `examples/quickstart_clip.py`).
 
 ## Your first event
 
@@ -47,7 +64,8 @@ hb.close()
   interval — 100–300 ms).
 - `play(event_id, gain)` sends a play instruction. `gain` is the app gain (0 or
   more, default 1) and multiplies the material strength held by the EventMap described
-  below (the kit's `clip_gain`). The value sent is `clamp(clip_gain × gain, 0, 1)`.
+  below (the kit's `clip_gain`). If a haptic file sets a per-event `gain`, it multiplies that too. The value sent is
+  `clamp(clip_gain × haptic-file gain × call gain, 0, 1)` (without a haptic file, `clamp(clip_gain × gain, 0, 1)`).
 
 `"sample-kit.sine_100hz"` must be an event id present in the **kit deployed to the
 device** (flashed via [Hapbeat Studio](https://studio.hapbeat.com/en/)). The SDK
@@ -81,8 +99,8 @@ For details, see [](/en/docs/sdk-integration/python-sdk/event-map/).
 ## Specify a target
 
 ```python
-hb.play("sample-kit.sine_100hz", target="player_1/chest")  # one device
-hb.play("sample-kit.sine_100hz", target="*/chest")         # all chest devices
+hb.play("sample-kit.sine_100hz", target="player_1/pos_chest")  # one device
+hb.play("sample-kit.sine_100hz", target="*/pos_chest")         # all chest devices
 hb.play("sample-kit.sine_100hz")                            # every device
 ```
 

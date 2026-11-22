@@ -42,6 +42,46 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 
 - While typing (comment fields) or with a rating ★ focused, the arrow keys stay with that field.
 - On the strength slider, `←` / `→` change the strength and `↑` / `↓` move between cards (like the Kit Amp slider).
+
+## Editor Tab (Beta)
+
+Does not apply while typing in a text field.
+
+| Key | Action |
+|------|--------|
+| `Space` | Play / stop |
+| `↑` / `↓` | Move to the previous / next clip |
+| `Ctrl/Cmd+Z` | Undo |
+| `Ctrl/Cmd+Shift+Z` | Redo |
+| `Delete` | Delete the selection |
+| `Ctrl/Cmd+A` | Select all (when the waveform has focus) |
+| `Ctrl+wheel` | Zoom in / out (when the waveform has focus) |
+| `Shift+wheel` | Move the playhead (when the waveform has focus) |
+
+## Scene Tab (Beta)
+
+Does not apply while typing in a text field.
+
+| Key | Action |
+|------|--------|
+| `Space` | Play / stop |
+| `↑` / `↓` | Select an item |
+| `←` / `→` | Frame step (with `Shift`: 1 second) |
+| `E` | Play from 0.5 seconds before the cue |
+| `W` | Loop the section |
+| `R` | Back to the start |
+| `F` | Back to the full length |
+| `S` | Speed |
+| `L` | Loop |
+| `,` / `.` | Previous / next cue |
+| `M` | PC audio |
+| `H` | Send haptics |
+| `O` | Open the selected event in the editor |
+| `1`–`9` | Chapters (only when chapters exist) |
+| `Ctrl/Cmd+Z` | Undo a strength edit |
+| `Ctrl/Cmd+Shift+Z` / `Ctrl+Y` | Redo |
+| `Esc` | Clear the selected fire |
+
 ## Edit Modal
 
 | Key | Action |
@@ -60,7 +100,7 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 | Drag | Drop into the Kit panel to add |
 | `Edit` button | Open name / Note / tag edit modal |
 | `Swap` button | Swap Name ↔ Note |
-| `×` button | Move to `clips/archive/` (the file itself is retained) |
+| `×` button | Move to `clips/_archive/` (the file itself is retained) |
 
 ## Mouse Operations (Kit)
 

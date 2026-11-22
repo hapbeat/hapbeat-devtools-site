@@ -26,18 +26,20 @@ Hapbeat has **two independent flows**:
 | **Hapbeat device** | Hardware | ESP32 fixed runtime. Wi-Fi STA/SoftAP / UDP receive / Kit local playback / OLED display | Self-contained |
 | **hapbeat-device-firmware** | Firmware | Fixed runtime flashed onto the device. Users do not need to modify it (updated via OTA) | On-device |
 | **hapbeat-contracts** | Specification | Single source of truth for protocol, Kit format, and addressing conventions | docs / spec |
-| **Hapbeat Studio** | Web app | GUI for Kit design, UI configuration, Wi-Fi setup, and firmware flashing | Browser (Chrome/Edge) |
-| **hapbeat-helper** | CLI daemon | Background daemon on the PC. Bridges Studio ↔ device via mDNS / UDP / TCP / Web Serial | PC (Mac/Win) |
+| **Hapbeat Studio** | Web app | GUI for Kit design, UI configuration, Wi-Fi setup, and firmware flashing. Also supports waveform editing and checking sync against video (Editor / Scene, beta) | Browser (Chrome/Edge), or Windows app (Helper bundled) |
+| **hapbeat-helper** | CLI daemon | Background daemon on the PC. Bridges Studio (browser) ↔ device via mDNS / UDP / TCP (USB Serial is handled by Studio directly from the browser) | PC (Mac/Win) |
 | **hapbeat-unity-sdk** | UPM package | SDK for firing haptic events from Unity | Unity Editor / Runtime |
-| **hapbeat-unreal-sdk** | Plugin | SDK for Unreal (planned) | — |
-| **hapbeat-creative-kit** | Tools | Creative SDK for OSC / VJ and similar use cases (planned) | — |
+| **hapbeat-unreal-sdk** | UE5 plugin | SDK for firing haptic events from Unreal Engine 5 | Windows / UE5 |
+| **hapbeat-python-sdk** | Python package | SDK for firing haptic events from Python (includes an OSC receiver) | PC / Raspberry Pi, etc. |
+| **hapbeat-js-sdk** | npm package | SDK for firing haptic events from Node.js / React Native / the browser | Node.js / React Native / browser |
+| **hapbeat-arduino** | Arduino library | SDK for firing haptic events from microcontrollers such as the ESP32 | ESP32 |
 
 ## Role Boundaries (What Components Don't Do)
 
 Explicitly defining what components *don't* do keeps responsibilities focused.
 
 - **Studio / Helper do not participate in the runtime** — Hapbeat works fine during gameplay even if Studio is closed
-- **Devices receive Wi-Fi UDP directly** — Bridge is not the standard path; it is an upper-tier option (via ESP-NOW)
+- **Devices receive Wi-Fi UDP directly** — no relay server or Bridge is used. ESP-NOW is a separate path: a transmitter broadcasts line-input audio over ESP-NOW straight to Hapbeat devices flashed with the ESP-NOW receiver firmware (upper-tier option)
 - **SDKs do not define their own protocol** — everything follows hapbeat-contracts
 - **Users do not modify the firmware** — content is swapped via Kit deployment (firmware updates are possible via OTA)
 - **No cloud service dependency** — the design does not require App IDs, API keys, or a central server
@@ -50,8 +52,8 @@ hapbeat-contracts (specification origin)
   ├─ hapbeat-helper
   ├─ hapbeat-studio
   ├─ hapbeat-unity-sdk
-  ├─ hapbeat-unreal-sdk (WIP)
-  └─ hapbeat-creative-kit (WIP)
+  ├─ hapbeat-unreal-sdk
+  ├─ hapbeat-python-sdk / hapbeat-js-sdk / hapbeat-arduino
 ```
 
 Specification changes go into contracts first, then propagate to each implementation repo.
@@ -62,7 +64,7 @@ For the typical game developer using only the runtime flow:
 
 ```
 Your game / app
-   └─ Unity SDK (or Unreal / Creative Kit)
+   └─ Unity SDK (or Unreal / Python / JS / Arduino SDK)
        └─ Wi-Fi UDP (unicast by default)
            └─ Hapbeat device (pre-configured in Studio)
 ```
