@@ -356,6 +356,24 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
   },
   {
     id: 'morph-mixed',
+    hubDemoId: 'morph',
+    hubOptions: [
+      { id: 'experience', label: '体験の内容', default: 'tutorial', values: [{ value: 'tutorial', label: 'チュートリアル' }, { value: 'free', label: '自由に遊ぶ' }] },
+      {
+        id: 'song',
+        label: '曲',
+        default: 'menu',
+        values: [{ value: 'menu', label: 'メニューで選ぶ' }, { value: 'dispak', label: 'DISPAK' }, { value: 'kodomo', label: 'KODOMO' }],
+        when: { experience: ['free'] },
+      },
+      {
+        id: 'duration',
+        label: '体験の長さ',
+        default: '5',
+        values: [{ value: '3', label: '3分' }, { value: '5', label: '5分' }, { value: '10', label: '10分' }, { value: 'none', label: '区切らない' }],
+        when: { experience: ['free'] },
+      },
+    ],
     title: '(m)ORPH Mixed',
     categories: ['vr-hands', 'game'],
     icon: '🔮',

@@ -162,7 +162,7 @@ const catalog = remoteCatalog();
             .slice(0, MAX_PRESETS)
             .map((p) => ({
               name: typeof p.name === 'string' ? p.name : '',
-              steps: (p.steps || []).filter((st) => byId.has(st.demoId)).slice(0, MAX_STEPS).map((st) => ({ demoId: st.demoId, options: { ...(st.options || {}) }, retry: st.retry !== false })),
+              steps: (p.steps || []).filter((st) => byId.has(st.demoId)).slice(0, MAX_STEPS).map((st) => ({ demoId: st.demoId, options: { ...(st.options || {}) }, retry: st.retry === true })),
             }));
           if (presets.length) return { active: Math.min(Math.max(0, s.active | 0), presets.length - 1), presets };
         }
@@ -188,7 +188,7 @@ const catalog = remoteCatalog();
       return entry.options.filter((o) => !o.when || Object.entries(o.when).every(([k, vs]) => vs.includes(valueOf(k) ?? '')));
     }
 
-    // 送る JSON。既定値と、条件で無効になった設定は省く (省いた設定は Hub が既定値を使う)。retry は false のときだけ書く。
+    // 送る JSON。既定値と、条件で無効になった設定は省く (省いた設定は Hub が既定値を使う)。retry は既定が false なので true のときだけ書く。
     function buildPayload() {
       return {
         version: 1,
@@ -203,7 +203,7 @@ const catalog = remoteCatalog();
             }
             const step: { demo_id: string; options?: Record<string, string>; retry?: boolean } = { demo_id: st.demoId };
             if (Object.keys(options).length) step.options = options;
-            if (!st.retry) step.retry = false;
+            if (st.retry) step.retry = true;
             return step;
           }),
         })),
@@ -260,7 +260,7 @@ const catalog = remoteCatalog();
         btn.style.setProperty('--_hue', String(entry.hue));
         btn.setAttribute('aria-label', `${entry.title} を追加`);
         btn.addEventListener('click', () => {
-          current().steps.push({ demoId: entry.demoId, options: {}, retry: true });
+          current().steps.push({ demoId: entry.demoId, options: {}, retry: false });
           renderAll();
         });
         paletteEl.append(el('li', {}, btn));
@@ -498,7 +498,7 @@ const catalog = remoteCatalog();
             for (const [k, v] of Object.entries(s.options ?? {})) {
               if (entry.options.some((o) => o.id === k && o.values.some((x) => x.value === v))) options[k] = v;
             }
-            return { demoId: s.demo_id, options, retry: s.retry !== false };
+            return { demoId: s.demo_id, options, retry: s.retry === true };
           }),
         }));
         state.active = 0;
