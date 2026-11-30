@@ -67,10 +67,10 @@ const catalog = remoteCatalog();
           </div>
 
           <div class="hb-plan__pick-head">
-            <h2 class="hb-plan__h">デモを追加</h2>
+            <h2 class="hb-plan__h">体験したい<em class="hb-plan__em">順</em>に長押しで選択</h2>
             <button type="button" class="hb-plan__reset" data-reset>リセット</button>
           </div>
-          <p class="hb-plan__pick-hint">長押しで選択（選んだ順に番号）・もう一度で解除</p>
+          <p class="hb-plan__pick-hint">番号の若いものから体験します（混雑時は先頭の 3〜4 つまで）。もう一度長押しで解除。</p>
           <ul class="hb-plan__palette" data-palette></ul>
 
           <div data-detail-only>
@@ -715,12 +715,17 @@ const catalog = remoteCatalog();
     opacity: 0.45;
     cursor: default;
   }
+  /* 順番が大事なことを見出しで伝える。「順」だけ強調色で大きく */
+  .hb-plan .hb-plan__em {
+    font-style: normal;
+    font-size: 1.25em;
+    color: var(--hb-teal-ink);
+  }
+  /* 2 行分の高さを固定 (文の長さで下のタイルを動かさない) */
   .hb-plan__pick-hint {
-    margin: 0 0 8px;
-    height: 1.5em;
+    margin: 2px 0 8px;
+    height: 3em;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
     font-size: 12.5px;
     line-height: 1.5;
     color: var(--hb-ink-mute);
