@@ -30,7 +30,7 @@ Below the OLED preview are links to the **Volume settings / LED settings / UI se
 
 ## Display Editor (OLED layout)
 
-The editor treats the OLED as a **16-character × 2-line character grid** (1 character = 8×16 px) and places blocks on it. Each element is sized by "width = number of characters" and also supports `font_scale` (1× / 2×).
+The editor treats the OLED as a **16-character × 2-line character grid** (1 character = 8×16 px) and places blocks on it. Each element is sized by "width = number of characters". The Studio UI has no setting for character scale (`font_scale`); if a loaded ui-config contains `font_scale` (1× / 2×), Studio keeps that value when it writes the config back out.
 
 ![Display Editor (OLED simulator). 1 OLED display preview / 2 Press and Hold assignments of the left buttons / 3 assignments of the right buttons / 4 links to the settings dialogs](@assets/studio/ui-detail-simulator.png)
 

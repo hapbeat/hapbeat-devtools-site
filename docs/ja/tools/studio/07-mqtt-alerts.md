@@ -102,9 +102,9 @@ Getting Started で書き込んだ既定の表示には MQTT 接続状態の表�
 Hapbeat が再生する振動波形は、**Kit** という単位でデバイス内に保存しておきます。ここでは小さい Kit を 1 つ作って入れます。
 
 1. **Kit タブ** を開く（画面上部の `Kit / Vibration Clips`）
-2. はじめに **作業フォルダを選ぶ**（案内が出ます。クリップの WAV と Kit の情報を置く空のフォルダでかまいません）。選ぶとサンプルの振動クリップが表示されます。詳しくは [Kit タブ](/docs/tools/studio/kit-tab/) の作業フォルダの節を参照
+2. はじめに **作業フォルダを選ぶ**（案内が出ます。クリップの WAV と Kit の情報を置く空のフォルダでかまいません）。選ぶと、左の Clips 欄に **template** フォルダが開き、中に分類のフォルダ（sine-tones・impact・hand-ui など）が閉じた状態で並びます。詳しくは [Kit タブ](/docs/tools/studio/kit-tab/) の作業フォルダの節を参照
 3. 右ペイン（Kit パネル）上部の入力欄に Kit 名を入力（例: `alert-kit`）→ **Create** ボタン
-4. 左ペイン（Library パネル）の **sine-tones** カテゴリから **80 Hz** と **160 Hz** を選び、各クリップの **+ Kit** ボタンで Kit に追加
+4. 左ペイン（Clips パネル）で **template** の下の **sine-tones** フォルダを開き、**80 Hz** と **160 Hz** を選んで、各クリップの **+ Kit** ボタンで Kit に追加
    - Kit 側でクリップ名を変更: **80 Hz → `urgent`** / **160 Hz → `calm`**（低い周波数ほど強く感じるため、urgent=80 Hz / calm=160 Hz を推奨）
 5. **Amp スライダーは 50% 程度から**始める
 
@@ -247,8 +247,8 @@ Hapbeat から振動が出ることと、発火に使う Event ID を確認し�
 
 出荷時にファームは書き込み済みですが、別バージョンや別基板に変えたい場合は USB Serial 経由で書き込みできます。
 
-- **Manage タブ** → 対象デバイスを選択 → **ファームウェア サブタブ**
-- 種別タブ（DuoWL / BandWL / 周辺機器）→ Hardware Version → ファームとバージョンを選択 → **Serial 書き込み** ボタン
+- **Manage タブ** → 左サイドバーの **USB Serial** 欄で、書き込む機器の ☑ を入れる → **ファームウェア サブタブ**
+- 種別タブ（DuoWL / BandWL / 周辺機器）→ Hardware Version → ファームとバージョンを選択 → **選択中の N 台に書き込む** ボタン（☑ が 0 台のときはボタンは「Serial 書き込み」のまま押せず、「⚠ 書き込み対象が未選択です」と出ます）
 - 詳細は <a href="/docs/tools/studio/initial-setup/" target="_blank" rel="noopener noreferrer">初期設定ページ</a>
 
 ---

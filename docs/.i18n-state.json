@@ -269,8 +269,8 @@
     },
     "docs/en/start-here/01-getting-started.md": {
       "source": "docs/ja/start-here/01-getting-started.md",
-      "source_sha": "1b19fc1397b7f4dd74f8e3527a278bf72921c01f",
-      "translated_at": "2026-11-22T16:22:38.811Z"
+      "source_sha": "737e023bb628b9bc77f0e275cfe130568bc9b8f8",
+      "translated_at": "2026-11-30T00:06:15.513Z"
     },
     "docs/en/support/01-contact.md": {
       "source": "docs/ja/support/01-contact.md",
@@ -289,8 +289,8 @@
     },
     "docs/en/support/04-changelog.mdx": {
       "source": "docs/ja/support/04-changelog.mdx",
-      "source_sha": "4db2be5e7b03e5106225d25fbb8b5488efe734e2",
-      "translated_at": "2026-11-22T16:22:39.412Z"
+      "source_sha": "859b49d90104bccf71e8663a2cf3c25eb5c44d1c",
+      "translated_at": "2026-11-30T00:06:21.469Z"
     },
     "docs/en/tools/helper/01-getting-started.md": {
       "source": "docs/ja/tools/helper/01-getting-started.md",
@@ -309,13 +309,13 @@
     },
     "docs/en/tools/studio/01-initial-setup.md": {
       "source": "docs/ja/tools/studio/01-initial-setup.md",
-      "source_sha": "852b8b4ad029708346e108d9f1f3da66fabe97f6",
-      "translated_at": "2026-11-22T16:22:41.303Z"
+      "source_sha": "71f3937048ef75fa1d1920f8c7ddc5d288b34df3",
+      "translated_at": "2026-11-30T00:06:21.767Z"
     },
     "docs/en/tools/studio/02-getting-started.md": {
       "source": "docs/ja/tools/studio/02-getting-started.md",
-      "source_sha": "9c7bab56a9604b10ec32e2b4080a7444438e906f",
-      "translated_at": "2026-11-22T16:22:41.446Z"
+      "source_sha": "cb60b7e77f6ce9b7ad6020f4ce14f65d542e82ec",
+      "translated_at": "2026-11-30T00:06:22.042Z"
     },
     "docs/en/tools/studio/03-kit-design.md": {
       "source": "docs/ja/tools/studio/03-kit-design.md",
@@ -324,8 +324,8 @@
     },
     "docs/en/tools/studio/04-shortcuts.md": {
       "source": "docs/ja/tools/studio/04-shortcuts.md",
-      "source_sha": "12a8e7998d230505d965cfdce08f3413a378f38e",
-      "translated_at": "2026-11-22T16:22:41.721Z"
+      "source_sha": "97895a7afb496da1dbd23e0281a0d9487e606c20",
+      "translated_at": "2026-11-30T00:06:22.321Z"
     },
     "docs/en/tools/studio/05-ui-overview.md": {
       "source": "docs/ja/tools/studio/05-ui-overview.md",
@@ -339,23 +339,23 @@
     },
     "docs/en/tools/studio/07-mqtt-alerts.md": {
       "source": "docs/ja/tools/studio/07-mqtt-alerts.md",
-      "source_sha": "01c454c17ec21a3c8b5f24f7a72c78a7f8ab16f4",
-      "translated_at": "2026-11-22T16:22:42.163Z"
+      "source_sha": "e147608e45848f5da4cf09d168461eadc62bf360",
+      "translated_at": "2026-11-30T00:06:23.505Z"
     },
     "docs/en/tools/studio/08-kit-tab.md": {
       "source": "docs/ja/tools/studio/08-kit-tab.md",
-      "source_sha": "aa44915f463b795bf155f52b05a5362d92df1967",
-      "translated_at": "2026-11-22T16:22:42.311Z"
+      "source_sha": "b70dec20cce1eab054dfa38764fc7e47255471fa",
+      "translated_at": "2026-11-30T00:06:23.817Z"
     },
     "docs/en/tools/studio/09-ui-tab.md": {
       "source": "docs/ja/tools/studio/09-ui-tab.md",
-      "source_sha": "f0c141daeeb3627f876283f4b9ab56d45aaa766b",
-      "translated_at": "2026-11-22T16:22:42.458Z"
+      "source_sha": "2ba03333419fed9cb943d1a2cf4b4faa50b0ccf9",
+      "translated_at": "2026-11-30T00:06:24.085Z"
     },
     "docs/en/tools/studio/10-manage-tab.md": {
       "source": "docs/ja/tools/studio/10-manage-tab.md",
-      "source_sha": "58f132183c558b149b5120cb6133d5566f9bfdaa",
-      "translated_at": "2026-11-22T16:22:42.601Z"
+      "source_sha": "0586a8e4ec6ab57a95e60e7930e4d807ec2dbc01",
+      "translated_at": "2026-11-30T00:06:24.363Z"
     },
     "docs/en/tools/studio/11-editor-scene-beta.md": {
       "source": "docs/ja/tools/studio/11-editor-scene-beta.md",

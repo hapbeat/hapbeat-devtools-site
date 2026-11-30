@@ -30,7 +30,7 @@ OLED プレビューの下には **Volume 設定 / LED 設定 / UI 設定** モ�
 
 ## Display Editor（OLED レイアウト）
 
-OLED を **16 文字 × 2 行の文字グリッド**（1 文字 = 8×16px）と見なし、ブロックを配置するエディタです。各要素は「幅 = 文字数」で扱われ、`font_scale`（1 / 2 倍）にも対応します。
+OLED を **16 文字 × 2 行の文字グリッド**（1 文字 = 8×16px）と見なし、ブロックを配置するエディタです。各要素は「幅 = 文字数」で扱われます。Studio の画面では文字の倍率（font_scale）は設定できません。読み込んだ ui-config に font_scale（1 / 2 倍）が入っているときは、その値を保持したまま書き出します。
 
 ![Display Editor（OLED シミュレータ）。① OLED 表示プレビュー / ② 左ボタンの Press・Hold 割当て / ③ 右ボタンの割当て / ④ 各設定モーダルへのリンク](@assets/studio/ui-detail-simulator.png)
 

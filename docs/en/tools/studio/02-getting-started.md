@@ -26,9 +26,9 @@ The first time you open the Kit tab, a "**First, choose a work folder**" guide a
 2. Press ① **Choose work folder** and select that folder.
 3. Allow access if the browser asks.
 
-When you choose an empty folder, a `clips/` folder is created inside it and the built-in sample clips are copied into `clips/template/`. The copied clips are listed in the Clips panel of the Kit tab. Press ▶ to preview one.
+When you choose an empty folder, a `clips/` folder is created inside it and the 107 built-in template clips are copied into `clips/template/`. The clips are split into category folders (`sine-tones`, `impact`, `hand-ui`, `shot-charge`, `loop`, `creature`, `showcase-kit`). In the Clips panel of the Kit tab, `template/` is open and the category folders are closed. Open the category you want, then press ▶ to preview a clip.
 
-![The Kit tab after choosing a work folder. The sample vibration clips are listed in the Clips panel](@assets/studio/getting-started-sample-clips.png)
+![The Kit tab after choosing a work folder. The template folder and the category folders are listed in the Clips panel](@assets/studio/getting-started-sample-clips.png)
 
 If you choose a folder whose `clips/` folder already contains WAV files, such as a work folder you used with Studio before, Studio loads its contents as they are. WAV files placed directly in the folder (outside `clips/`) are not loaded, so move them into `clips/`. You can also add WAV files later by drag-and-drop or `+ Import`.
 

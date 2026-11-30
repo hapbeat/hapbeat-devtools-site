@@ -124,7 +124,7 @@ Confirm that Studio can trigger vibration on Hapbeat over Wi-Fi UDP. You do not 
 1. **Choose a work folder** (first time only)
    Open the Kit tab; "First, choose a work folder" appears in the center of the screen. Click "Choose work folder" and select a folder on your PC (a new empty folder is recommended). The sample vibration clips are copied into it, and it is also where Kits are created and saved later.
 
-2. **Pick one of the sample waveforms in the template folder under "Clips" in the left panel.**
+2. **Open the template folder under "Clips" in the left panel (it is split into subfolders by category) and pick one of the sample waveforms.**
    A list of built-in sample waveforms will appear.
 
 3. **Play it and confirm that Hapbeat vibrates.**

@@ -22,7 +22,7 @@ Hapbeat を初めて使えるようにするまでの作業です。**Studio の
 
 - **Hapbeat デバイス** (DuoWL / BandWL)
 - **USB ケーブル** (デバイスとデータ通信できる USB-C ケーブル — 充電専用ケーブルは NG)
-- **PC** (Windows / macOS / Linux、Chrome または Edge ブラウザ)
+- **PC** (Windows / macOS、Chrome または Edge ブラウザ)
 - **Wi-Fi ネットワーク** (2.4 GHz が前提。SSID とパスワード)
 - **`hapbeat-helper`** がインストールされ起動済みであること (`pipx install hapbeat-helper`)（Windows は [デスクトップアプリ版](/docs/tools/studio/desktop-app/) でも可）
 

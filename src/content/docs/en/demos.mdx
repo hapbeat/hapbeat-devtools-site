@@ -46,19 +46,18 @@ import ToolGrid from '../../../components/ToolGrid.astro';
 </DemoGrid>
 
 :::note
-Haptics require **hapbeat-helper running + a Hapbeat device + the demo-kit deployed to it**.
+Haptics require **hapbeat-helper running + a Hapbeat device**. The demo-kit haptic clips are loaded and sent by the demo page, so nothing needs to be deployed to the device.
 Without them you can still try the demos with sound and visuals only (a warning banner appears at the top of the screen when the helper isn't connected).
 :::
 
-## Deploying the demo-kit
+## Editing the demo-kit in Studio
 
-To hear haptics, the device needs the Kit that matches the event IDs the demos send.
+If you want to rework the demos' haptic clips yourself, unzip the file below and open it in Studio (shell-kit is an empty template; the game plays built-in synthesized waveforms).
 
 <DemoSteps
   steps={[
     'Download and unzip the file below',
     "Put the unzipped fps-kit/ and shell-kit/ directly under Studio's work folder (or, in the Kit tab, set the unzipped folder as the Kit folder)",
-    "When fps-kit / shell-kit appear in the Kit tab's Kit list, deploy to your target device (press Refresh if they do not appear)",
   ]}
 />
 
