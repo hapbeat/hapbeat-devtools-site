@@ -458,6 +458,10 @@ export default defineConfig({
     // ターゲティング全般の explanation に再構成したため。
     '/docs/sdk-integration/unity-sdk/multi-app': '/docs/sdk-integration/unity-sdk/targeting/',
     '/en/docs/sdk-integration/unity-sdk/multi-app': '/en/docs/sdk-integration/unity-sdk/targeting/',
+    // editor-scene-beta → haptic-polish-workflow rename (2026-11-30): URL に beta を
+    // 入れない。動画のエンドカード・QR がこの URL を指すので、今後変えない。
+    '/docs/tools/studio/editor-scene-beta': '/docs/tools/studio/haptic-polish-workflow/',
+    '/en/docs/tools/studio/editor-scene-beta': '/en/docs/tools/studio/haptic-polish-workflow/',
   },
   integrations: [
     // dev server 専用の /demos/ フォルダ URL フォールバック (定義は本ファイル
