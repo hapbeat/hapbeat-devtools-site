@@ -290,7 +290,7 @@ const catalog = remoteCatalog();
     }
 
     // 選択中なら外し (後ろの番号は詰まる)、そうでなければ最後に足す。
-    function togglePick(demoId: string, refocus: boolean) {
+    function togglePick(demoId: string) {
       const steps = current().steps;
       const i = steps.findIndex((st) => st.demoId === demoId);
       if (i >= 0) steps.splice(i, 1);
@@ -299,28 +299,40 @@ const catalog = remoteCatalog();
       justPicked = i >= 0 ? null : demoId;
       renderAll();
       justPicked = null;
-      if (refocus) paletteEl.querySelector<HTMLElement>(`[data-demo="${CSS.escape(demoId)}"]`)?.focus();
     }
 
+    // タイルは最初に 1 回だけ作る。描き直すたびに作り直すと画像が読み直されてちらつくので、
+    // renderPalette は番号の丸・選択中の印・押せるかだけをその場で書き換える。
+    const tiles = catalog.map((entry) => {
+      const img = entry.thumbnail
+        ? el('img', { className: 'bare', src: entry.thumbnail, alt: '', loading: 'lazy', decoding: 'async', draggable: false })
+        : el('span', { className: 'hb-plan__ph', textContent: entry.icon });
+      const no = el('span', { className: 'hb-plan__pick-no', hidden: true });
+      const media = el('span', { className: 'hb-plan__pick-media' }, img, no);
+      const btn = el('button', { type: 'button', className: 'hb-plan__pick' }, media, el('span', { className: 'hb-plan__pick-title', textContent: entry.title }));
+      btn.dataset.demo = entry.demoId;
+      btn.style.setProperty('--_hue', String(entry.hue));
+      btn.addEventListener('click', () => togglePick(entry.demoId));
+      paletteEl.append(el('li', {}, btn));
+      return { entry, btn, no };
+    });
+
     function renderPalette() {
-      paletteEl.replaceChildren();
       const steps = current().steps;
       const full = steps.length >= MAX_STEPS;
-      for (const entry of catalog) {
+      for (const { entry, btn, no } of tiles) {
         const order = steps.findIndex((st) => st.demoId === entry.demoId) + 1;
-        const img = entry.thumbnail
-          ? el('img', { className: 'bare', src: entry.thumbnail, alt: '', loading: 'lazy', decoding: 'async', draggable: false })
-          : el('span', { className: 'hb-plan__ph', textContent: entry.icon });
-        const media = el('span', { className: 'hb-plan__pick-media' }, img);
-        if (order) media.append(el('span', { className: `hb-plan__pick-no${justPicked === entry.demoId ? ' is-new' : ''}`, textContent: String(order) }));
-        const btn = el('button', { type: 'button', className: 'hb-plan__pick', disabled: full && !order }, media, el('span', { className: 'hb-plan__pick-title', textContent: entry.title }));
-        btn.dataset.demo = entry.demoId;
-        btn.style.setProperty('--_hue', String(entry.hue));
+        no.hidden = !order;
+        no.textContent = order ? String(order) : '';
+        // 選んだばかりの番号だけ軽く弾ませる (class を付け直してアニメーションをやり直す)
+        no.classList.remove('is-new');
+        if (justPicked === entry.demoId) {
+          void no.offsetWidth;
+          no.classList.add('is-new');
+        }
+        btn.disabled = full && !order;
         btn.setAttribute('aria-pressed', String(!!order));
         btn.setAttribute('aria-label', order ? `${order} 番目 ${entry.title}。タップで解除` : `${entry.title}。タップで選択`);
-        // キーボードの Enter / Space (detail === 0) で選んだときは、描き直した後もそのタイルにフォーカスを戻す
-        btn.addEventListener('click', (e) => togglePick(entry.demoId, e.detail === 0));
-        paletteEl.append(el('li', {}, btn));
       }
       resetEl.disabled = steps.length === 0;
     }
@@ -815,17 +827,14 @@ const catalog = remoteCatalog();
     overflow: hidden;
     cursor: pointer;
     text-align: left;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-    /* タップで文字を選択しない。ダブルタップの拡大を止め、縦のスクロールは通す */
+    /* タップで文字を選択しない・タップの色を出さない。ダブルタップの拡大を止め、縦のスクロールは通す */
+    -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
     user-select: none;
     touch-action: manipulation;
   }
   .hb-plan :global(.hb-plan__pick:hover:not(:disabled)) {
     box-shadow: var(--hb-shadow-md);
-  }
-  .hb-plan :global(.hb-plan__pick:active:not(:disabled)) {
-    transform: scale(0.97);
   }
   /* 選択中: 枠 (外側の線なので大きさは変わらない) と、名前の地の色 */
   .hb-plan :global(.hb-plan__pick[aria-pressed='true']) {
@@ -860,6 +869,9 @@ const catalog = remoteCatalog();
     font-weight: 800;
     line-height: 1;
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  .hb-plan :global(.hb-plan__pick-no[hidden]) {
+    display: none;
   }
   .hb-plan :global(.hb-plan__pick-no.is-new) {
     animation: hb-plan-pop 0.28s ease-out;
