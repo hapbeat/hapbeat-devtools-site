@@ -9,6 +9,8 @@
  *
  * 素材 (public/showcase/<id>/ に置き、サイトルートからのパスで指定する):
  *   - thumbnail: '/showcase/<id>/thumb.webp' — 一覧カードの画像。16:9 (1280x720)。
+ *   - planThumbnail: '/showcase/<id>/plan-thumb.webp' — プリセット作成・受け取りページのタイルの画像。
+ *     16:9 (480x270)。XR Kaigi 2026 のブース資料 (チラシ) に使ったスクショから作る。無ければ thumbnail を使う。
  *   - video: '/showcase/<id>/pv.mp4' — 詳細ページ上部でループ再生する 15 秒前後の PV
  *     (H.264 + AAC。音を消した状態で自動再生し、操作バーで音を出せる)。thumbnail をポスターに使う。
  *   - flow[].shot: '/showcase/<id>/shot-N.webp' — 体験の流れの各ステップのスクショ (1 ステップ 1 枚、
@@ -77,6 +79,8 @@ export interface ShowcaseDemo {
   /** カード下部の短い要点 (2〜3 個) */
   meta: string[];
   thumbnail?: string;
+  /** プリセット作成・受け取りページのタイルの画像 (無ければ thumbnail) */
+  planThumbnail?: string;
   video?: string;
   /**
    * 第三者の作品に Hapbeat の触覚を足したデモの原作の表記。text はカードと詳細ページに、
@@ -117,6 +121,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/trex-encounter/thumb.webp',
+    planThumbnail: '/showcase/trex-encounter/plan-thumb.webp',
     video: '/showcase/trex-encounter/pv.mp4',
   },
   {
@@ -185,6 +190,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/energy-duel/thumb.webp',
+    planThumbnail: '/showcase/energy-duel/plan-thumb.webp',
     video: '/showcase/energy-duel/pv.mp4',
   },
   {
@@ -216,6 +222,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '90 秒', '1 人'],
     thumbnail: '/showcase/boxing/thumb.webp',
+    planThumbnail: '/showcase/boxing/plan-thumb.webp',
     video: '/showcase/boxing/pv.mp4',
   },
   {
@@ -260,6 +267,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/volley/thumb.webp',
+    planThumbnail: '/showcase/volley/plan-thumb.webp',
     video: '/showcase/volley/pv.mp4',
   },
   {
@@ -288,6 +296,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '初めての方向け', '1 人'],
     thumbnail: '/showcase/hand-demo/thumb.webp',
+    planThumbnail: '/showcase/hand-demo/plan-thumb.webp',
     video: '/showcase/hand-demo/pv.mp4',
   },
   {
@@ -320,6 +329,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/fps/thumb.webp',
+    planThumbnail: '/showcase/fps/plan-thumb.webp',
     video: '/showcase/fps/pv.mp4',
   },
   {
@@ -352,6 +362,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR 研修', '素手で操作', '1 人'],
     thumbnail: '/showcase/safety-mill/thumb.webp',
+    planThumbnail: '/showcase/safety-mill/plan-thumb.webp',
     video: '/showcase/safety-mill/pv.mp4',
   },
   {
@@ -397,6 +408,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['MR', '素手で操作', '1 人'],
     thumbnail: '/showcase/morph-mixed/thumb.webp',
+    planThumbnail: '/showcase/morph-mixed/plan-thumb.webp',
     credit: {
       text: '(m)ORPH Mixed © Speed of Dark Studios (Kasson Crooker)',
       note: '原作に Hapbeat の触覚とデモ用のチュートリアルを足したものです。原作のアプリは Meta ストアで公開されています。',
@@ -434,7 +446,7 @@ export function remoteCatalog(): RemoteCatalogEntry[] {
     subtitle: d.subtitle,
     icon: d.icon,
     hue: d.hue,
-    thumbnail: d.thumbnail,
+    thumbnail: d.planThumbnail ?? d.thumbnail,
     options: d.hubOptions ?? [],
   }));
 }

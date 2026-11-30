@@ -8,10 +8,16 @@
  * 符号化と検査は src/lib/remote-preset.mjs。QR は uqr (MIT, nayuki の QR Code generator
  * ベース) をビルドに同梱して端末内で作る (外部への通信なし)。
  *
- * 体験の順番はサムネイル付きのカードで、つまみかサムネイルをドラッグして並べ替える
- * (Pointer Events。タブレットの指でも動く)。つまみにフォーカスして上下キーでも動かせる。
+ * 「デモを追加」のタイルを長押し (HOLD_MS) すると選択し、選んだ順の番号をタイルに出す。
+ * 同じデモは 1 回だけ。選択中のタイルをもう一度長押しすると外れ、後ろの番号が詰まる。
+ * 短いタップ・スクロールでは選ばない (誤って足さないため)。キーボードは Enter / Space で選ぶ。
  *
- * 作りかけのプランはこのブラウザの localStorage にだけ保存する (他の端末とは共有しない)。
+ * 簡易モード (既定。来場者に見せる) はタイルだけで順番を決め、デモごとの設定は送らない
+ * (各デモの既定値)。詳細モードは、プリセット名・複数プリセット・デモごとの設定・
+ * 体験の順番の一覧 (つまみかサムネイルのドラッグ、つまみにフォーカスして上下キーで並べ替え)・
+ * JSON の読み書きを出す。モードを切り替えても選択と順番は保つ。
+ *
+ * 作りかけのプランと表示モードはこのブラウザの localStorage にだけ保存する (他の端末とは共有しない)。
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { jsonForScript, remoteCatalog } from '../../../data/showcase';
@@ -30,39 +36,53 @@ const catalog = remoteCatalog();
   <script type="application/json" id="hb-plan-catalog" set:html={jsonForScript(catalog)} />
 
   <div class="hb-plan not-content">
-    <a class="hb-plan__back" href="/demos/showcase/">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="19" y1="12" x2="5" y2="12" />
-        <polyline points="12 19 5 12 12 5" />
-      </svg>
-      デモ一覧へ
-    </a>
-    <p class="hb-plan__lead">
+    <div class="hb-plan__top">
+      <a class="hb-plan__back" href="/demos/showcase/">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        デモ一覧へ
+      </a>
+      <div class="hb-plan__mode" role="group" aria-label="表示">
+        <button type="button" data-mode-btn="simple">簡易モード</button>
+        <button type="button" data-mode-btn="detail">詳細モード</button>
+      </div>
+    </div>
+    <p class="hb-plan__lead" data-detail-only>
       体験するデモを順番に並べてプリセットにし、展示用リモコン（Hapbeat Demo Remote）のアプリで下の QR を読み取ります。リモコンは確認画面を出してから取り込み、取り込んだだけではデモを始めません。
     </p>
 
     <div class="hb-plan__layout">
       <div class="hb-plan__main">
-        <div class="hb-plan__tabs" role="tablist" aria-label="プリセット" data-tabs></div>
+        <div class="hb-plan__tabs" role="tablist" aria-label="プリセット" data-tabs data-detail-only></div>
 
         <div class="hb-plan__preset">
-          <label class="hb-plan__name">
-            <span>プリセット名</span>
-            <input type="text" data-name autocomplete="off" placeholder="例: XR Kaigi A" />
-          </label>
-          <p class="hb-plan__name-note" data-name-note aria-live="polite"></p>
+          <div data-detail-only>
+            <label class="hb-plan__name">
+              <span>プリセット名</span>
+              <input type="text" data-name autocomplete="off" placeholder="例: XR Kaigi A" />
+            </label>
+            <p class="hb-plan__name-note" data-name-note aria-live="polite"></p>
+          </div>
 
-          <h2 class="hb-plan__h">デモを追加</h2>
+          <div class="hb-plan__pick-head">
+            <h2 class="hb-plan__h">デモを追加</h2>
+            <button type="button" class="hb-plan__reset" data-reset>リセット</button>
+          </div>
+          <p class="hb-plan__pick-hint">長押しで選択（選んだ順に番号）・もう一度で解除</p>
           <ul class="hb-plan__palette" data-palette></ul>
 
-          <h2 class="hb-plan__h">体験の順番</h2>
-          <ol class="hb-plan__steps" data-steps></ol>
-          <p class="hb-plan__empty" data-empty>上のデモを押すと、ここに順番に並びます。並べ替えはカードをドラッグします。</p>
+          <div data-detail-only>
+            <h2 class="hb-plan__h">体験の順番</h2>
+            <ol class="hb-plan__steps" data-steps></ol>
+            <p class="hb-plan__empty" data-empty>上のデモを長押しすると、ここに順番に並びます。並べ替えはカードをドラッグします。</p>
+          </div>
         </div>
       </div>
 
       <aside class="hb-plan__side">
-        <div class="hb-plan__meter">
+        <div class="hb-plan__meter" data-detail-only>
           <div class="hb-plan__meter-row">
             <span>QR に入るデータ</span>
             <span data-bytes></span>
@@ -85,7 +105,7 @@ const catalog = remoteCatalog();
             <a data-open target="_blank" rel="noopener noreferrer">内容を確認</a>
           </div>
         </div>
-        <div class="hb-plan__file">
+        <div class="hb-plan__file" data-detail-only>
           <div class="hb-plan__link-actions">
             <button type="button" data-export>JSON に書き出す</button>
             <button type="button" data-import>JSON を読み込む</button>
@@ -120,7 +140,14 @@ const catalog = remoteCatalog();
   type Preset = { name: string; steps: Step[] };
   type State = { active: number; presets: Preset[] };
 
+  type Mode = 'simple' | 'detail';
+
   const STORAGE_KEY = 'hb-remote-plan-v1';
+  const MODE_KEY = 'hb-remote-plan-mode';
+  /** タイルを選ぶ・外すのに要る長押しの時間 (CSS の .is-pressing のバーの時間と合わせる) */
+  const HOLD_MS = 500;
+  /** 長押しの途中で指・マウスがこれ以上動いたら、スクロールとみなして取り消す (px) */
+  const HOLD_SLOP = 10;
   const root = document.querySelector<HTMLElement>('.hb-plan');
   const catalogEl = document.getElementById('hb-plan-catalog');
 
@@ -150,6 +177,20 @@ const catalog = remoteCatalog();
     const importEl = $<HTMLButtonElement>('[data-import]');
     const importFileEl = $<HTMLInputElement>('[data-import-file]');
     const fileNoteEl = $('[data-file-note]');
+    const resetEl = $<HTMLButtonElement>('[data-reset]');
+    const modeBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]')];
+
+    // 同じデモは 1 回だけ (先にあるものを残す)。
+    const uniqueSteps = <T extends { demoId: string }>(steps: T[]) => steps.filter((st, i) => steps.findIndex((x) => x.demoId === st.demoId) === i);
+
+    let mode: Mode = 'simple';
+    try {
+      if (localStorage.getItem(MODE_KEY) === 'detail') mode = 'detail';
+    } catch {
+      /* 保存が使えない場合は簡易モード */
+    }
+    // 直前に選んだデモ。番号を出すときに軽く弾ませる。
+    let justPicked: string | null = null;
 
     const newPreset = (n: number): Preset => ({ name: `プリセット ${n}`, steps: [] });
 
@@ -162,7 +203,7 @@ const catalog = remoteCatalog();
             .slice(0, MAX_PRESETS)
             .map((p) => ({
               name: typeof p.name === 'string' ? p.name : '',
-              steps: (p.steps || []).filter((st) => byId.has(st.demoId)).slice(0, MAX_STEPS).map((st) => ({ demoId: st.demoId, options: { ...(st.options || {}) }, retry: st.retry === true })),
+              steps: uniqueSteps((p.steps || []).filter((st) => byId.has(st.demoId))).slice(0, MAX_STEPS).map((st) => ({ demoId: st.demoId, options: { ...(st.options || {}) }, retry: st.retry === true })),
             }));
           if (presets.length) return { active: Math.min(Math.max(0, s.active | 0), presets.length - 1), presets };
         }
@@ -189,12 +230,15 @@ const catalog = remoteCatalog();
     }
 
     // 送る JSON。既定値と、条件で無効になった設定は省く (省いた設定は Hub が既定値を使う)。retry は既定が false なので true のときだけ書く。
+    // 簡易モードはデモごとの設定を出さないので、設定と retry を送らない (すべて既定値)。
     function buildPayload() {
+      const detail = mode === 'detail';
       return {
         version: 1,
         presets: state.presets.map((p) => ({
           name: p.name,
           steps: p.steps.map((st) => {
+            if (!detail) return { demo_id: st.demoId };
             const entry = byId.get(st.demoId)!;
             const options: Record<string, string> = {};
             for (const o of activeOptions(entry, st.options)) {
@@ -249,22 +293,78 @@ const catalog = remoteCatalog();
       }
     }
 
+    // 選択中なら外し (後ろの番号は詰まる)、そうでなければ最後に足す。
+    function togglePick(demoId: string, refocus: boolean) {
+      const steps = current().steps;
+      const i = steps.findIndex((st) => st.demoId === demoId);
+      if (i >= 0) steps.splice(i, 1);
+      else if (steps.length < MAX_STEPS) steps.push({ demoId, options: {}, retry: false });
+      else return;
+      justPicked = i >= 0 ? null : demoId;
+      renderAll();
+      justPicked = null;
+      if (refocus) paletteEl.querySelector<HTMLElement>(`[data-demo="${CSS.escape(demoId)}"]`)?.focus();
+    }
+
+    // 長押しで選ぶ。押している間はタイルの下端のバーが左から右へ伸び、伸び切ったら確定する。
+    // 早く離す・指が動く (スクロール)・タイルの外へ出ると取り消す。
+    // キーボードの Enter / Space (detail === 0 の click) はすぐ確定する。
+    function bindHold(btn: HTMLButtonElement, demoId: string) {
+      let timer = 0;
+      let startX = 0;
+      let startY = 0;
+      const cancel = () => {
+        if (!timer) return;
+        clearTimeout(timer);
+        timer = 0;
+        btn.classList.remove('is-pressing');
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || btn.disabled) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        btn.classList.add('is-pressing');
+        timer = window.setTimeout(() => {
+          timer = 0;
+          btn.classList.remove('is-pressing');
+          togglePick(demoId, false);
+        }, HOLD_MS);
+      });
+      btn.addEventListener('pointermove', (e) => {
+        if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > HOLD_SLOP) cancel();
+      });
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) btn.addEventListener(type, cancel);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      btn.addEventListener('click', (e) => {
+        if (e.detail === 0) togglePick(demoId, true);
+      });
+    }
+
     function renderPalette() {
       paletteEl.replaceChildren();
-      const full = current().steps.length >= MAX_STEPS;
+      const steps = current().steps;
+      const full = steps.length >= MAX_STEPS;
       for (const entry of catalog) {
-        const media = entry.thumbnail
-          ? el('img', { className: 'bare', src: entry.thumbnail, alt: '', loading: 'lazy', decoding: 'async' })
+        const order = steps.findIndex((st) => st.demoId === entry.demoId) + 1;
+        const img = entry.thumbnail
+          ? el('img', { className: 'bare', src: entry.thumbnail, alt: '', loading: 'lazy', decoding: 'async', draggable: false })
           : el('span', { className: 'hb-plan__ph', textContent: entry.icon });
-        const btn = el('button', { type: 'button', className: 'hb-plan__pick', disabled: full }, media, el('span', { className: 'hb-plan__pick-title', textContent: entry.title }));
+        const media = el('span', { className: 'hb-plan__pick-media' }, img, el('span', { className: 'hb-plan__pick-bar' }));
+        if (order) media.append(el('span', { className: `hb-plan__pick-no${justPicked === entry.demoId ? ' is-new' : ''}`, textContent: String(order) }));
+        const btn = el('button', { type: 'button', className: 'hb-plan__pick', disabled: full && !order }, media, el('span', { className: 'hb-plan__pick-title', textContent: entry.title }));
+        btn.dataset.demo = entry.demoId;
         btn.style.setProperty('--_hue', String(entry.hue));
-        btn.setAttribute('aria-label', `${entry.title} を追加`);
-        btn.addEventListener('click', () => {
-          current().steps.push({ demoId: entry.demoId, options: {}, retry: false });
-          renderAll();
-        });
+        btn.setAttribute('aria-pressed', String(!!order));
+        btn.setAttribute('aria-label', order ? `${order} 番目 ${entry.title}。長押しで解除` : `${entry.title}。長押しで選択`);
+        bindHold(btn, entry.demoId);
         paletteEl.append(el('li', {}, btn));
       }
+      resetEl.disabled = steps.length === 0;
+    }
+
+    function renderMode() {
+      root!.dataset.mode = mode;
+      for (const b of modeBtns) b.setAttribute('aria-pressed', String(b.dataset.modeBtn === mode));
     }
 
     function move(from: number, to: number) {
@@ -432,6 +532,7 @@ const catalog = remoteCatalog();
     }
 
     function renderAll() {
+      renderMode();
       renderTabs();
       if (document.activeElement !== nameEl) nameEl.value = current().name;
       const np = nameProblem(current().name);
@@ -448,6 +549,22 @@ const catalog = remoteCatalog();
       renderAll();
     });
     nameEl.addEventListener('blur', () => renderAll());
+
+    resetEl.addEventListener('click', () => {
+      current().steps = [];
+      renderAll();
+    });
+    for (const b of modeBtns) {
+      b.addEventListener('click', () => {
+        mode = b.dataset.modeBtn === 'detail' ? 'detail' : 'simple';
+        try {
+          localStorage.setItem(MODE_KEY, mode);
+        } catch {
+          /* 保存できなくても切り替えは効く */
+        }
+        renderAll();
+      });
+    }
 
     qrEl.addEventListener('click', () => {
       zoomEl.hidden = false;
@@ -490,9 +607,10 @@ const catalog = remoteCatalog();
         const unknown = payload.presets.flatMap((p) => p.steps.map((s) => s.demo_id)).filter((id) => !byId.has(id));
         if (unknown.length) throw new Error(`この一覧に無いデモがあります: ${[...new Set(unknown)].join(', ')}`);
         if (!confirm('いまのプリセットを、読み込んだ内容で置き換えますか？')) return;
+        const dup = payload.presets.some((p) => new Set(p.steps.map((s) => s.demo_id)).size !== p.steps.length);
         state.presets = payload.presets.map((p) => ({
           name: p.name,
-          steps: p.steps.map((s) => {
+          steps: p.steps.filter((s, i) => p.steps.findIndex((x) => x.demo_id === s.demo_id) === i).map((s) => {
             const entry = byId.get(s.demo_id)!;
             const options: Record<string, string> = {};
             for (const [k, v] of Object.entries(s.options ?? {})) {
@@ -503,7 +621,7 @@ const catalog = remoteCatalog();
         }));
         state.active = 0;
         renderAll();
-        fileNoteEl.textContent = `${file.name} を読み込みました（${state.presets.length} 件）。`;
+        fileNoteEl.textContent = `${file.name} を読み込みました（${state.presets.length} 件）。${dup ? '同じデモが 2 回以上あったので、最初の 1 回だけ残しました。' : ''}`;
       } catch (e) {
         fileNoteEl.textContent = `読み込めません: ${e instanceof Error ? e.message : '形式が正しくありません'}`;
       }
@@ -537,6 +655,75 @@ const catalog = remoteCatalog();
     font-weight: 600;
     color: var(--hb-ink-soft);
     text-decoration: none;
+  }
+  /* 簡易モード (来場者向け) では、詳細モードだけの部分を出さない */
+  .hb-plan[data-mode='simple'] [data-detail-only] {
+    display: none;
+  }
+  .hb-plan__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  /* 表示モードの切り替え。来場者の目を引かないよう小さく、控えめに */
+  .hb-plan__mode {
+    display: inline-flex;
+    border: 1px solid var(--hb-line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hb-plan__mode button {
+    width: 6.5em;
+    min-height: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--hb-ink-faint);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .hb-plan__mode button[aria-pressed='true'] {
+    background: var(--hb-bg-soft);
+    color: var(--hb-ink-soft);
+  }
+  .hb-plan__pick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 18px 0 2px;
+  }
+  .hb-plan .hb-plan__pick-head .hb-plan__h {
+    margin: 0;
+  }
+  .hb-plan__reset {
+    width: 7em;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid var(--hb-line-strong);
+    border-radius: var(--hb-radius);
+    background: var(--hb-bg-elev);
+    color: var(--hb-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hb-plan__reset:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .hb-plan__pick-hint {
+    margin: 0 0 8px;
+    height: 1.5em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--hb-ink-mute);
   }
   .hb-plan__lead {
     margin: 6px 0 22px;
@@ -650,6 +837,7 @@ const catalog = remoteCatalog();
   }
   .hb-plan :global(.hb-plan__pick) {
     width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     padding: 0;
@@ -663,17 +851,107 @@ const catalog = remoteCatalog();
     cursor: pointer;
     text-align: left;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+    /* 長押しで OS のメニュー・文字選択・画像の保存を出さない。縦のスクロールは通す */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
   }
   .hb-plan :global(.hb-plan__pick:hover:not(:disabled)) {
-    transform: translateY(-2px);
     box-shadow: var(--hb-shadow-md);
+  }
+  .hb-plan :global(.hb-plan__pick.is-pressing) {
+    transform: scale(0.97);
+  }
+  /* 選択中: 枠 (外側の線なので大きさは変わらない) と、名前の地の色 */
+  .hb-plan :global(.hb-plan__pick[aria-pressed='true']) {
+    box-shadow: 0 0 0 3px var(--hb-teal-ink);
+  }
+  .hb-plan :global(.hb-plan__pick[aria-pressed='true'] .hb-plan__pick-title) {
+    background: var(--hb-teal-soft);
   }
   .hb-plan :global(.hb-plan__pick:disabled) {
     opacity: 0.5;
     cursor: not-allowed;
   }
+  .hb-plan :global(.hb-plan__pick-media) {
+    position: relative;
+    display: block;
+  }
+  /* 長押しの進み具合。画像の下端に重ね、左から右へ HOLD_MS (0.5 秒) で伸びる。離すと素早く戻る */
+  /* 地 (暗い帯) は押している間だけ出し、明るい中身 (::before) が伸びる。画像の色に埋もれないように */
+  .hb-plan :global(.hb-plan__pick-bar) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    background: rgb(0 0 0 / 0.55);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .hb-plan :global(.hb-plan__pick-bar)::before {
+    content: '';
+    position: absolute;
+    inset: 2px 0;
+    background: oklch(0.82 0.13 210);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.15s ease;
+  }
+  .hb-plan :global(.hb-plan__pick.is-pressing .hb-plan__pick-bar) {
+    opacity: 1;
+    transition: none;
+  }
+  .hb-plan :global(.hb-plan__pick.is-pressing .hb-plan__pick-bar)::before {
+    transform: scaleX(1);
+    transition: transform 0.5s linear;
+  }
+  /* 解除の長押しは色を変えて区別する */
+  .hb-plan :global(.hb-plan__pick[aria-pressed='true'] .hb-plan__pick-bar)::before {
+    background: oklch(0.85 0.03 250);
+  }
+  /* 選んだ順の番号 */
+  .hb-plan :global(.hb-plan__pick-no) {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: var(--hb-teal);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  .hb-plan :global(.hb-plan__pick-no.is-new) {
+    animation: hb-plan-pop 0.28s ease-out;
+  }
+  @keyframes hb-plan-pop {
+    0% {
+      transform: scale(0.3);
+    }
+    70% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hb-plan :global(.hb-plan__pick-no.is-new) {
+      animation: none;
+    }
+  }
   .hb-plan :global(.hb-plan__pick img),
   .hb-plan :global(.hb-plan__ph) {
+    pointer-events: none;
     display: grid;
     place-items: center;
     width: 100%;
@@ -688,6 +966,7 @@ const catalog = remoteCatalog();
     background: oklch(0.34 0.08 var(--_hue));
   }
   .hb-plan :global(.hb-plan__pick-title) {
+    flex: 1;
     padding: 7px 10px 9px;
     font-size: 13px;
     font-weight: 700;
@@ -700,15 +979,15 @@ const catalog = remoteCatalog();
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
   }
   .hb-plan :global(.hb-plan__step) {
     margin: 0;
-    padding: 10px 10px 10px 6px;
+    padding: 4px 6px 4px 2px;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: start;
+    gap: 8px;
+    align-items: center;
     border-radius: var(--hb-radius);
     background: var(--hb-bg);
     box-shadow: var(--hb-shadow-sm);
@@ -735,8 +1014,8 @@ const catalog = remoteCatalog();
     cursor: grabbing;
   }
   .hb-plan :global(.hb-plan__grip) {
-    width: 26px;
-    height: 44px;
+    width: 24px;
+    height: 40px;
     padding: 0;
     border: 0;
     border-radius: var(--hb-radius-sm);
@@ -762,13 +1041,13 @@ const catalog = remoteCatalog();
   .hb-plan :global(.hb-plan__step-img) {
     display: grid;
     place-items: center;
-    width: 128px;
+    width: 72px;
     max-height: none;
     margin: 0;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: var(--hb-radius-sm);
-    font-size: 26px;
+    font-size: 20px;
     pointer-events: none;
   }
   .hb-plan :global(.hb-plan__step-main) {
@@ -778,7 +1057,7 @@ const catalog = remoteCatalog();
     min-width: 0;
   }
   .hb-plan :global(.hb-plan__step-title) {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--hb-ink);
   }
@@ -800,9 +1079,8 @@ const catalog = remoteCatalog();
   .hb-plan :global(.hb-plan__step-body) {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-top: 4px;
-    font-size: 13.5px;
+    gap: 2px 14px;
+    font-size: 13px;
     color: var(--hb-ink-soft);
   }
   .hb-plan :global(.hb-plan__opt),
@@ -810,11 +1088,12 @@ const catalog = remoteCatalog();
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 36px;
+    min-height: 32px;
   }
   .hb-plan :global(.hb-plan__opt select) {
-    min-height: 36px;
-    padding: 4px 8px;
+    min-height: 32px;
+    padding: 2px 8px;
+    font-size: 16px;
     border: 1px solid var(--hb-line-strong);
     border-radius: var(--hb-radius-sm);
     background: var(--hb-bg-elev);
@@ -953,6 +1232,9 @@ const catalog = remoteCatalog();
     flex-direction: column;
     gap: 8px;
   }
+  .hb-plan__link[hidden] {
+    display: none;
+  }
   .hb-plan__link input {
     width: 100%;
     min-height: 36px;
@@ -1011,8 +1293,49 @@ const catalog = remoteCatalog();
       grid-row: 2;
       padding-left: 8px;
     }
-    .hb-plan :global(.hb-plan__step-img) {
-      width: 112px;
+    .hb-plan :global(.hb-plan__step-main) {
+      padding-bottom: 2px;
+    }
+    /* スマホ: タイルを 3 列に詰め、タイル一式が 1 画面に収まるようにする */
+    .hb-plan__lead {
+      margin: 2px 0 12px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .hb-plan__preset {
+      padding: 10px 10px 12px;
+    }
+    .hb-plan__pick-head {
+      margin-top: 4px;
+    }
+    .hb-plan[data-mode='detail'] .hb-plan__pick-head {
+      margin-top: 12px;
+    }
+    .hb-plan__palette {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hb-plan :global(.hb-plan__pick-title) {
+      padding: 4px 6px 5px;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+    .hb-plan :global(.hb-plan__pick-no) {
+      min-width: 28px;
+      height: 28px;
+      font-size: 17px;
+    }
+    .hb-plan :global(.hb-plan__pick-bar) {
+      height: 7px;
+    }
+    .hb-plan__layout {
+      gap: 14px;
+    }
+    .hb-plan[data-mode='simple'] .hb-plan__qr {
+      padding: 10px;
+    }
+    .hb-plan[data-mode='simple'] .hb-plan__qr-img {
+      max-width: 200px;
     }
   }
   @media (max-width: 56rem) {
