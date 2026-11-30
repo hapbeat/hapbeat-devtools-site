@@ -102,9 +102,9 @@ In this sample, the Hapbeat's buttons are assigned the following behavior:
 The vibration waveforms the Hapbeat plays are stored on the device in units called **Kits**. Here you create one small Kit and put it on the device.
 
 1. Open the **Kit tab** (the `Kit / Vibration Clips` tab at the top of the screen)
-2. First, **choose a work folder** (a guide appears; an empty folder to hold the clip WAVs and Kit data is fine). Once chosen, the sample vibration clips are shown. For details, see the work-folder section of the [Kit tab](/en/docs/tools/studio/kit-tab/) page
+2. First, **choose a work folder** (a guide appears; an empty folder to hold the clip WAVs and Kit data is fine). Once chosen, the **template** folder is open in the Clips panel on the left, with the category folders (sine-tones, impact, hand-ui, etc.) closed inside it. For details, see the work-folder section of the [Kit tab](/en/docs/tools/studio/kit-tab/) page
 3. Enter a Kit name in the input at the top of the right pane (Kit panel) (e.g. `alert-kit`) → press the **Create** button
-4. In the left pane (Library panel), choose **80 Hz** and **160 Hz** from the **sine-tones** category and add each to the Kit with the clip's **+ Kit** button
+4. In the left pane (Clips panel), open the **sine-tones** folder under **template**, choose **80 Hz** and **160 Hz**, and add each to the Kit with the clip's **+ Kit** button
    - Rename the clips on the Kit side: **80 Hz → `urgent`** / **160 Hz → `calm`** (lower frequencies feel stronger, so urgent = 80 Hz / calm = 160 Hz is recommended)
 5. Start with the **Amp slider at around 50%**
 
@@ -247,8 +247,8 @@ Normally unnecessary, but if you want to avoid host conflicts, for example when 
 
 The firmware is flashed at shipment, but if you want a different version or a different board, you can flash it over USB Serial.
 
-- **Manage tab** → select the target device → **Firmware sub-tab**
-- Type tab (DuoWL / BandWL / Peripheral) → Hardware Version → choose the firmware and version → **Serial write** button
+- **Manage tab** → in the left sidebar's **USB Serial** section, tick ☑ the device to flash → **Firmware sub-tab**
+- Type tab (DuoWL / BandWL / Peripheral) → Hardware Version → choose the firmware and version → **Write to the N selected devices** button (when 0 devices are ticked, the button stays as "Serial write", cannot be pressed, and "⚠ No flash target selected" is shown)
 - For details, see the <a href="/en/docs/tools/studio/initial-setup/" target="_blank" rel="noopener noreferrer">initial setup page</a>
 
 ---

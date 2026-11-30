@@ -58,6 +58,9 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 | `Ctrl/Cmd+A` | Select all (when the waveform has focus) |
 | `Ctrl+wheel` | Zoom in / out (when the waveform has focus) |
 | `Shift+wheel` | Move the playhead (when the waveform has focus) |
+| `↑` / `↓` (when the waveform-height divider bar has focus) | Change the waveform height in 20 px steps |
+| `↑` / `↓` (when the audio / haptics divider bar has focus) | Change the audio / haptics height split in 10 px steps (shown only when there is an audio row) |
+| `Esc` | Close the open menu or dialog (create recipe, confirm, PC timing) |
 
 ## Scene Tab (Beta)
 

@@ -22,7 +22,7 @@ This page covers everything you need to do to get Hapbeat working for the first 
 
 - **Hapbeat device** (DuoWL / BandWL)
 - **USB cable** (USB-C cable capable of data transfer — charge-only cables will not work)
-- **PC** (Windows / macOS / Linux, Chrome or Edge browser)
+- **PC** (Windows / macOS, Chrome or Edge browser)
 - **Wi-Fi network** (2.4 GHz required; SSID and password)
 - **`hapbeat-helper`** installed and running (`pipx install hapbeat-helper`) (on Windows, the [desktop app](/en/docs/tools/studio/desktop-app/) also works)
 

@@ -26,9 +26,9 @@ Hapbeat Studio はブラウザ完全クライアントサイドで動作する�
 2. ① **作業フォルダを選ぶ** を押し、そのフォルダを選びます。
 3. ブラウザから許可を求められたら許可します。
 
-空のフォルダを選ぶと、フォルダの中に `clips/` が作られ、内蔵のサンプルクリップがその中の `clips/template/` にコピーされます。コピーされたクリップは Kit タブの Clips 欄に並びます。▶ で試聴できます。
+空のフォルダを選ぶと、フォルダの中に `clips/` が作られ、内蔵のテンプレートクリップ（107 本）がその中の `clips/template/` にコピーされます。クリップは分類ごとのフォルダ（`sine-tones`・`impact`・`hand-ui`・`shot-charge`・`loop`・`creature`・`showcase-kit`）に分かれ、Kit タブの Clips 欄では `template/` が開いた状態で、分類のフォルダは閉じた状態で並びます。見たい分類のフォルダを開くと、▶ で試聴できます。
 
-![作業フォルダを選んだ後の Kit タブ。Clips 欄にサンプルの振動クリップが並ぶ](@assets/studio/getting-started-sample-clips.png)
+![作業フォルダを選んだ後の Kit タブ。Clips 欄に template フォルダと分類ごとのフォルダが並ぶ](@assets/studio/getting-started-sample-clips.png)
 
 以前に Studio で使った作業フォルダなど、`clips/` フォルダの中に WAV が入っているフォルダを選ぶと、その中身をそのまま読み込みます。フォルダ直下に置いた WAV は読み込まれないので、`clips/` の中へ移してください。後から WAV をドラッグ＆ドロップや `+ Import` で追加することもできます。
 

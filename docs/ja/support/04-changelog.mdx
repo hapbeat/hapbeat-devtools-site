@@ -38,7 +38,7 @@ import ReleaseTable from '../../../../components/ReleaseTable.astro';
 
 | ツール | 気付き方 | 頻度 |
 |---|---|---|
-| **Studio** | 接続中の Helper に新版があると、通知（トースト）を 1 回表示。デバイスに新しいファームがあるとデバイス詳細に「v〇 あり」を表示 | Helper の通知は 1 版 1 回（デバイス詳細は常時表示） |
+| **Studio** | 接続中の Helper に新版があると、通知（トースト）を 1 回表示。固定版（/vX.Y/）のページを開いているときは、最新の Studio の公開もトーストで知らせる。最新版のページを開いたままのときは、新しいデプロイを見つけると再読み込みを促す（自動では再読み込みしない）。デバイスに新しいファームがあるとデバイス詳細に「v〇 あり」を表示 | Helper・Studio の通知は 1 版 1 回（デバイス詳細は常時表示） |
 | **hapbeat-helper** | 起動時に 1 行。`hapbeat-helper version` でいつでも確認（`--no-update-check` で無効化） | 起動ごと |
 | **Unity SDK** | Editor 起動時に Console へ 1 行。`Hapbeat → Diagnostics → Check for SDK Updates` でいつでも確認 | Editor セッションごと |
 | **Python SDK** | `hapbeat` コマンド実行時に 1 行（`HAPBEAT_NO_UPDATE_CHECK=1` で無効化） | 24 時間に 1 回（新版が出たら即） |

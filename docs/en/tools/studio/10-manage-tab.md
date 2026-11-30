@@ -33,7 +33,7 @@ Note: the image is a demo display (anonymous sample data; the SSID, IP, and devi
 ### Header
 
 - **Devices**, the number of detected devices, and `(N selected)` when several are selected.
-- **⟳ Refresh**: asks Helper to rescan (UDP broadcast PING → fetches the device list again).
+- **⟳ (Rescan)**: asks Helper to rescan (UDP broadcast PING → fetches the device list again). The button is just the ⟳ icon; hovering shows "Run device discovery again".
 
 ### Wi-Fi (LAN devices)
 
@@ -42,7 +42,7 @@ LAN devices discovered through mDNS and UDP broadcast appear as cards.
 - **Online**: green dot. **Offline**: red **✕**. A device that stays offline for about 10 seconds disappears from the list automatically (the ✕ also removes it manually). Right after Studio opens, devices seen offline in the past are not shown at first. It returns automatically when the device reconnects.
 - **Check boxes** select several devices (Explorer-like: click = select only that one / Ctrl = add / Shift = range). The selection is the target for Wi-Fi and OTA batch operations.
 - Cards show a **role badge** (RECEIVER / SENDER / BROKER / TRANSMITTER), a purple **Hapbeat** pill for a Hapbeat device, an orange **AP** pill in AP mode, and the **IP / device address / firmware version**.
-- While OTA is running, a progress line (`⚡ OTA [phase] N%` → `✓ complete` / `✗ failed`) appears.
+- While OTA is running, a progress line (`⚡ OTA [phase] N%`) appears. When it finishes it shows "✓ OTA complete — restarting…" and disappears automatically once the device comes back online after the restart. If it fails, "✗ OTA failed: reason" stays.
 
 The first time, the first device is selected automatically and its details appear in the right pane.
 
@@ -276,7 +276,7 @@ Write any `.bin` by specifying it directly (`Browse…`; the handle is kept in I
 
 ## Dependencies and limits (Helper / online)
 
-- Without a **Helper connection**, LAN discovery, configuration, OTA, and Kit deployment cannot run. If the Helper version is below 0.5.0, some operations fail (the header pill shows "Helper update required").
+- Without a **Helper connection**, LAN discovery, configuration, OTA, and Kit deployment cannot run. If a 0.x Helper is below 0.5.0, the header pill shows "Helper update required" and streaming playback from Studio produces no sound. With a 1.x Helper, availability is decided per feature, and guidance appears only where a feature is missing (e.g. "Initialize…" for saved data shows "Update Helper to reset").
 - `get_*` / `set_*` calls to an **offline** device are disabled.
 - **The serial connection for configuration is one device at a time** (a single master). Selecting several write targets, however, is done independently with each card's check, and they can be flashed in parallel.
 - Some features depend on the role / firmware version (AP mode = fw ≥ v0.1.0, Kit amp display = a Kit deployed with firmware 1.0 or later).

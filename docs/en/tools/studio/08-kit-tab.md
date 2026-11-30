@@ -38,7 +38,7 @@ The **view mode toggle** at the left end of the toolbar switches between two lay
 | `┃` | side | Library on the left, Kit Editor on the right (left-right split) |
 | `━` | stacked | Library above, Kit Editor below (top-bottom split; drag the divider to resize) |
 
-The selected view mode is saved and restored next time.
+The view mode is not saved; Studio returns to side (left-right split) every time you open it.
 
 ## Common toolbar
 
@@ -65,12 +65,12 @@ Controls on the toolbar at the top of the pane:
 ![Library panel. 1 work folder / 2 search / 3 flat / tree / 4 Import / 5 Amp presets](@assets/studio/kit-detail-library.png)
 
 1. **Work folder** — chooses the folder of WAV source clips.
-2. **Search** — filters by name / tag / group.
+2. **Search** — filters by name / Note / description / tag.
 3. **Flat / Tree** — switches the list display.
-4. **Import** — adds WAV files (Refresh next to it rescans the disk).
+4. **Import** — adds WAV files ("⟳ Rescan" next to it re-reads the work folder).
 5. **Amp presets** — save / load Amp settings.
 
-The list of haptic WAV source files. They are imported automatically from the work folder.
+The list of haptic WAV source files. They are imported automatically from the work folder. A new work folder receives 107 sample template clips in `template/`, split into 7 categories (`sine-tones` `impact` `hand-ui` `shot-charge` `loop` `creature` `showcase-kit`). In tree view only `template/` is open and the category folders start closed. Each clip has tags and a description; the description is searchable and appears when you hover over the card.
 
 ### Work folder chip (📂)
 
@@ -83,10 +83,10 @@ Chooses the folder (work folder) that holds the WAV source clips. Studio reads a
 
 | Control | Purpose |
 | --- | --- |
-| **Search box** | Filters by name / tag / group. |
+| **Search box** | Filters by name / Note / description / tag (group is not searched). |
 | **Sort select** | Sort order, in 6 ways: `Name ↑ / ↓`, `Modified (newest first / oldest first)`, `Duration (shortest first / longest first)` (persisted). |
 | **+ Import** | Adds WAV / mp3 / ogg / flac / aac / m4a from the file dialog. With 2 or more files, a progress bar is shown. |
-| **Refresh** | Rescans `clips/` on disk (reflects additions / removals). Also runs automatically when the window regains focus. |
+| **⟳ Rescan** | Re-reads the work folder and reflects added / removed files in the list (a tooltip explains it on hover). Also runs automatically when the window regains focus. |
 | **Flat / Tree** (`=` / `▸`) | Shows the list flat, or grouped by the folder structure of the source files. |
 
 ### Amp preset bar
@@ -139,7 +139,7 @@ The list of Events in the selected Kit.
 
 ### Kit folder chip (📦 Kit)
 
-The output location for the Kit build artifacts (`manifest.json` + `install-clips/` + `stream-clips/`). **When unset, Studio creates `<kitId>/` inside the work folder.** If you choose a Unity `Assets/.../Kits/` folder, the SDK can read the Kit directly ([Build and Distribute a Kit](/en/docs/tools/studio/kit-design/)).
+The output location for the Kit build artifacts (`<Kit name>-manifest.json` + `install-clips/` + `stream-clips/`). **When unset, Studio creates `<kitId>/` inside the work folder.** If you choose a Unity `Assets/.../Kits/` folder, the SDK can read the Kit directly ([Build and Distribute a Kit](/en/docs/tools/studio/kit-design/)).
 
 ### Creating a new Kit
 
@@ -223,7 +223,7 @@ Two buttons sit at the bottom of the Kit details (for the steps, see [Build and 
 
 | Button | Action | Requires |
 | --- | --- | --- |
-| **Save Folder** | Writes `manifest.json` + WAV files to the Kit folder (does not send to a device). | Work folder / Kit folder, at least one Event, and a valid Kit name (Deploy needs the same) |
+| **Save Folder** | Writes `<Kit name>-manifest.json` + WAV files to the Kit folder (does not send to a device). | Work folder / Kit folder, at least one Event, and a valid Kit name (Deploy needs the same) |
 | **Deploy** | Does the same build, then transfers its zip to the device through Helper. | + Helper + an online playback device |
 
 - For Events whose audio has not changed since the last save, WAV re-encoding is skipped by the cache (Amp-only changes are fast).
@@ -238,14 +238,14 @@ Pre-deploy checks are five: a work folder or Kit folder is selected, the Kit nam
 
 | Data | Storage |
 | --- | --- |
-| Clip WAV / Kit output (`manifest.json` / `install-clips/` / `stream-clips/`) | Work folder / Kit folder (**local folder**; the disk is the source of truth) |
+| Clip WAV / Kit output (`<Kit name>-manifest.json` / `install-clips/` / `stream-clips/`) | Work folder / Kit folder (**local folder**; the disk is the source of truth) |
 | Clip audio and encoded WAV cache | Browser **IndexedDB** |
 | Clip / Kit metadata and Amp presets | JSON in the work folder (`clips-meta.json` / `kits-meta.json` / `amp-presets.json`) |
-| UI state such as view mode, sort, and info toggle | `localStorage` |
+| Library and Kit sort order | `localStorage` |
 
 Note: a Kit made before 1.0 whose material strength is still under the old name `intensity` is not loaded by Studio 1.0, and Save Folder does not overwrite it (to prevent the strength from silently becoming 1). In that case the folder's status display shows the affected file and Event. A pre-1.0 Kit on a device shows its strength as "amp ?" in the Manage tab's Kit list; with firmware 1.0 or later and the Kit deployed again, it is shown.
 
-Disk changes are not detected automatically (rescan with the **Refresh** button, or by returning focus to the window). Kit metadata is saved automatically after each edit, but **the WAV / manifest inside the Kit folder do not change until you press Save Folder / Deploy**. For the structure of Kit / manifest, see [](/en/docs/concepts/event-id-and-kit/).
+Disk changes are not detected automatically (rescan with the **⟳ Rescan** button, or by returning focus to the window). Kit metadata is saved automatically after each edit, but **the WAV / manifest inside the Kit folder do not change until you press Save Folder / Deploy**. For the structure of Kit / manifest, see [](/en/docs/concepts/event-id-and-kit/).
 
 ---
 

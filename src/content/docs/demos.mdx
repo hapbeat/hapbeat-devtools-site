@@ -46,19 +46,18 @@ import ToolGrid from '../../components/ToolGrid.astro';
 </DemoGrid>
 
 :::note
-触覚を出すには **hapbeat-helper の起動 + Hapbeat 実機 + demo-kit の配備** が必要です。
+触覚を出すには **hapbeat-helper の起動 + Hapbeat 実機** が必要です。demo-kit の触覚クリップはデモのページが読み込んで送るため、デバイスへの配備は不要です。
 無くても音と映像だけで試遊できます（helper 未接続時は画面上部に警告が表示されます）。
 :::
 
-## demo-kit を配備する
+## demo-kit を Studio で編集する
 
-触覚を鳴らすには、デモが送る event id に対応する Kit をデバイスへ配備する必要があります。
+デモの触覚クリップを自分で作り替えたいときは、下の zip を展開して Studio で開きます（shell-kit は中身が空のひな形で、ゲームは内蔵の合成波形で鳴ります）。
 
 <DemoSteps
   steps={[
     '下の zip をダウンロードして展開する',
     '展開した fps-kit/ と shell-kit/ を Studio の作業フォルダの直下に置く（または、Kit タブの 📦 Kit フォルダに展開したフォルダを指定する）',
-    'Kit タブの Kit 一覧に fps-kit / shell-kit が出たら、対象デバイスへ Deploy する（出ないときは Refresh を押す）',
   ]}
 />
 

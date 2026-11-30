@@ -67,6 +67,8 @@ async function boxOf(page, a) {
 }
 async function gotoTab(page, tab) {
   await page.goto(BASE + '/?demo=1', { waitUntil: 'networkidle' }).catch(() => {})
+  // 一時表示のトースト（Helper の新版の知らせ等）は撮影に写さない
+  await page.addStyleTag({ content: '.toast-item { display: none !important; }' }).catch(() => {})
   await page.waitForTimeout(600)
   await page.locator('button.tab-btn-stacked', { hasText: tab }).first().click()
   await page.waitForTimeout(900)

@@ -38,7 +38,7 @@ Kit タブは 2 ペイン構成です。
 | `┃` | side | Library 左・Kit Editor 右（左右分割） |
 | `━` | stacked | Library 上・Kit Editor 下（上下分割、境界をドラッグでリサイズ可） |
 
-選択したビューモードは保存され、次回も復元されます。
+ビューモードは保存されず、Studio を開くたびに side（左右分割）に戻ります。
 
 ## 共通ツールバー
 
@@ -65,12 +65,12 @@ Kit タブは 2 ペイン構成です。
 ![Library パネル。① 作業フォルダ / ② 検索 / ③ フラット・ツリー / ④ Import / ⑤ Amp プリセット](@assets/studio/kit-detail-library.png)
 
 1. **作業フォルダ** — WAV 素材フォルダの指定
-2. **検索** — 名前 / タグ / グループでフィルタ
+2. **検索** — 名前 / Note / 説明 / タグでフィルタ
 3. **フラット / ツリー** — 一覧表示の切替
-4. **Import** — WAV を追加（隣の Refresh でディスク再スキャン）
+4. **Import** — WAV を追加（隣の「⟳ Rescan」で作業フォルダを読み直し）
 5. **Amp プリセット** — Amp 設定の保存 / 読込
 
-WAV 触覚素材ファイルの一覧です。作業フォルダから自動 import されます。
+WAV 触覚素材ファイルの一覧です。作業フォルダから自動 import されます。新しい作業フォルダには、サンプルのテンプレートが `template/` の中に 7 つの分類（`sine-tones` `impact` `hand-ui` `shot-charge` `loop` `creature` `showcase-kit`）に分けて合計 107 本コピーされます。ツリー表示では `template/` だけが開き、分類のフォルダは閉じた状態で始まります。各クリップにはタグと説明が付いていて、説明は検索の対象になり、カードにマウスを乗せると表示されます。
 
 ### 作業フォルダチップ（📂）
 
@@ -83,10 +83,10 @@ WAV 素材を置くフォルダ（作業フォルダ）を指定します。こ�
 
 | コントロール | 役割 |
 |---|---|
-| **Search ボックス** | 名前 / タグ / グループでフィルタ |
+| **Search ボックス** | 名前 / Note / 説明 / タグでフィルタ（グループは対象外） |
 | **Sort セレクト** | 並び順。`名前 ↑ / ↓`・`更新日時 (新しい順 / 古い順)`・`長さ (短い順 / 長い順)` の 6 通り（永続化） |
 | **+ Import** | ファイルダイアログから WAV / mp3 / ogg / flac / aac / m4a を追加。2 件以上は進捗バー表示 |
-| **Refresh** | ディスク上の `clips/` を再スキャン（新規 / 削除を反映）。ウィンドウ復帰時にも自動実行 |
+| **⟳ Rescan** | 作業フォルダを読み直し、増えた・消えたファイルを一覧に反映（マウスを乗せると説明が出ます）。ウィンドウ復帰時にも自動実行 |
 | **フラット / ツリー**（`=` / `▸`） | 一覧をフラット表示するか、素材ファイルのフォルダ構造でグループ表示するか |
 
 ### Amp プリセットバー
@@ -139,7 +139,7 @@ Library 側の Amp（`libraryClipGain`）を一括で保存 / 読込します。
 
 ### Kit フォルダチップ（📦 Kit）
 
-Kit のビルド成果物（`manifest.json` + `install-clips/` + `stream-clips/`）の書き出し先。**未指定なら作業フォルダの中に `<kitId>/` を作成**します。Unity の `Assets/.../Kits/` を指定すると SDK が Kit を直接読めます（[Kit を作って配布する](/docs/tools/studio/kit-design/)）。
+Kit のビルド成果物（`<Kit名>-manifest.json` + `install-clips/` + `stream-clips/`）の書き出し先。**未指定なら作業フォルダの中に `<kitId>/` を作成**します。Unity の `Assets/.../Kits/` を指定すると SDK が Kit を直接読めます（[Kit を作って配布する](/docs/tools/studio/kit-design/)）。
 
 ### 新規 Kit 作成
 
@@ -223,7 +223,7 @@ Kit 詳細の下部に 2 つのボタンが並びます（手順は [Kit を作�
 
 | ボタン | 動作 | 必要なもの |
 |---|---|---|
-| **Save Folder** | `manifest.json` + WAV を Kit フォルダに書き出す（デバイスには送らない） | 作業フォルダ / Kit フォルダ、Event が 1 つ以上、有効な Kit 名（Deploy も同じ） |
+| **Save Folder** | `<Kit名>-manifest.json` + WAV を Kit フォルダに書き出す（デバイスには送らない） | 作業フォルダ / Kit フォルダ、Event が 1 つ以上、有効な Kit 名（Deploy も同じ） |
 | **Deploy** | 同じビルドを行い、その zip を Helper 経由でデバイスに転送 | + Helper + オンラインの再生デバイス |
 
 - 音声が前回保存から変わっていない Event は WAV 再エンコードがキャッシュで skip されます（Amp 調整だけなら高速）
@@ -238,14 +238,14 @@ Kit 詳細の下部に 2 つのボタンが並びます（手順は [Kit を作�
 
 | データ | 保存先 |
 |---|---|
-| クリップ WAV / Kit 出力（`manifest.json` / `install-clips/` / `stream-clips/`） | 作業フォルダ / Kit フォルダ（**ローカルフォルダ**、disk が真実） |
+| クリップ WAV / Kit 出力（`<Kit名>-manifest.json` / `install-clips/` / `stream-clips/`） | 作業フォルダ / Kit フォルダ（**ローカルフォルダ**、disk が真実） |
 | クリップ音声・エンコード済み WAV キャッシュ | ブラウザ **IndexedDB** |
 | クリップ / Kit メタ・Amp プリセット | 作業フォルダ内の JSON（`clips-meta.json` / `kits-meta.json` / `amp-presets.json`） |
-| view mode・sort・info toggle 等の UI 状態 | `localStorage` |
+| Library と Kit の並び順 | `localStorage` |
 
 注意: 1.0 より前に作った Kit で、素材の強さが旧名の `intensity` のまま残っているものは、Studio 1.0 では読み込まれず、Save Folder でも上書きされません（強さが 1 に化けるのを防ぐため）。このときはフォルダの状態表示に、対象のファイルと Event が出ます。デバイスに入っている 1.0 より前の Kit は、Manage タブの Kit 一覧で強さが「amp ?」と表示されます。ファームウェアを 1.0 以降にし、Kit を Deploy し直すと表示されます。
 
-ディスクの変更は自動検出されません（**Refresh** ボタン、またはウィンドウ復帰で再スキャン）。Kit メタは編集ごとに自動保存されますが、**Kit フォルダ内の WAV / manifest は Save Folder / Deploy を押すまで書き換わりません**。Kit / manifest の構造は [](/docs/concepts/event-id-and-kit/) を参照。
+ディスクの変更は自動検出されません（「⟳ Rescan」ボタン、またはウィンドウ復帰で再スキャン）。Kit メタは編集ごとに自動保存されますが、**Kit フォルダ内の WAV / manifest は Save Folder / Deploy を押すまで書き換わりません**。Kit / manifest の構造は [](/docs/concepts/event-id-and-kit/) を参照。
 
 ---
 
