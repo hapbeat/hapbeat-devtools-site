@@ -8,9 +8,9 @@
  * 符号化と検査は src/lib/remote-preset.mjs。QR は uqr (MIT, nayuki の QR Code generator
  * ベース) をビルドに同梱して端末内で作る (外部への通信なし)。
  *
- * 「デモを追加」のタイルを長押し (HOLD_MS) すると選択し、選んだ順の番号をタイルに出す。
- * 同じデモは 1 回だけ。選択中のタイルをもう一度長押しすると外れ、後ろの番号が詰まる。
- * 短いタップ・スクロールでは選ばない (誤って足さないため)。キーボードは Enter / Space で選ぶ。
+ * 「デモを追加」のタイルをタップすると選択し、選んだ順の番号をタイルに出す。
+ * 同じデモは 1 回だけ。選択中のタイルをもう一度タップすると外れ、後ろの番号が詰まる。
+ * キーボードは Enter / Space で選ぶ。
  *
  * 簡易モード (既定。来場者に見せる) はタイルだけで順番を決め、デモごとの設定は送らない
  * (各デモの既定値)。詳細モードは、プリセット名・複数プリセット・デモごとの設定・
@@ -67,16 +67,16 @@ const catalog = remoteCatalog();
           </div>
 
           <div class="hb-plan__pick-head">
-            <h2 class="hb-plan__h">体験したい<em class="hb-plan__em">順</em>に長押しで選択</h2>
+            <h2 class="hb-plan__h">体験したい<em class="hb-plan__em">順</em>にタップで選択</h2>
             <button type="button" class="hb-plan__reset" data-reset>リセット</button>
           </div>
-          <p class="hb-plan__pick-hint">番号の若いものから体験します（混雑時は先頭の 3〜4 つまで）。もう一度長押しで解除。</p>
+          <p class="hb-plan__pick-hint">番号の若いものから体験します（混雑時は先頭の 3〜4 つまで）。もう一度タップで解除。</p>
           <ul class="hb-plan__palette" data-palette></ul>
 
           <div data-detail-only>
             <h2 class="hb-plan__h">体験の順番</h2>
             <ol class="hb-plan__steps" data-steps></ol>
-            <p class="hb-plan__empty" data-empty>上のデモを長押しすると、ここに順番に並びます。並べ替えはカードをドラッグします。</p>
+            <p class="hb-plan__empty" data-empty>上のデモをタップすると、ここに順番に並びます。並べ替えはカードをドラッグします。</p>
           </div>
         </div>
       </div>
@@ -144,10 +144,6 @@ const catalog = remoteCatalog();
 
   const STORAGE_KEY = 'hb-remote-plan-v1';
   const MODE_KEY = 'hb-remote-plan-mode';
-  /** タイルを選ぶ・外すのに要る長押しの時間 (CSS の .is-pressing のバーの時間と合わせる) */
-  const HOLD_MS = 500;
-  /** 長押しの途中で指・マウスがこれ以上動いたら、スクロールとみなして取り消す (px) */
-  const HOLD_SLOP = 10;
   const root = document.querySelector<HTMLElement>('.hb-plan');
   const catalogEl = document.getElementById('hb-plan-catalog');
 
@@ -306,40 +302,6 @@ const catalog = remoteCatalog();
       if (refocus) paletteEl.querySelector<HTMLElement>(`[data-demo="${CSS.escape(demoId)}"]`)?.focus();
     }
 
-    // 長押しで選ぶ。押している間はタイルの下端のバーが左から右へ伸び、伸び切ったら確定する。
-    // 早く離す・指が動く (スクロール)・タイルの外へ出ると取り消す。
-    // キーボードの Enter / Space (detail === 0 の click) はすぐ確定する。
-    function bindHold(btn: HTMLButtonElement, demoId: string) {
-      let timer = 0;
-      let startX = 0;
-      let startY = 0;
-      const cancel = () => {
-        if (!timer) return;
-        clearTimeout(timer);
-        timer = 0;
-        btn.classList.remove('is-pressing');
-      };
-      btn.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || btn.disabled) return;
-        startX = e.clientX;
-        startY = e.clientY;
-        btn.classList.add('is-pressing');
-        timer = window.setTimeout(() => {
-          timer = 0;
-          btn.classList.remove('is-pressing');
-          togglePick(demoId, false);
-        }, HOLD_MS);
-      });
-      btn.addEventListener('pointermove', (e) => {
-        if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > HOLD_SLOP) cancel();
-      });
-      for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) btn.addEventListener(type, cancel);
-      btn.addEventListener('contextmenu', (e) => e.preventDefault());
-      btn.addEventListener('click', (e) => {
-        if (e.detail === 0) togglePick(demoId, true);
-      });
-    }
-
     function renderPalette() {
       paletteEl.replaceChildren();
       const steps = current().steps;
@@ -349,14 +311,15 @@ const catalog = remoteCatalog();
         const img = entry.thumbnail
           ? el('img', { className: 'bare', src: entry.thumbnail, alt: '', loading: 'lazy', decoding: 'async', draggable: false })
           : el('span', { className: 'hb-plan__ph', textContent: entry.icon });
-        const media = el('span', { className: 'hb-plan__pick-media' }, img, el('span', { className: 'hb-plan__pick-bar' }));
+        const media = el('span', { className: 'hb-plan__pick-media' }, img);
         if (order) media.append(el('span', { className: `hb-plan__pick-no${justPicked === entry.demoId ? ' is-new' : ''}`, textContent: String(order) }));
         const btn = el('button', { type: 'button', className: 'hb-plan__pick', disabled: full && !order }, media, el('span', { className: 'hb-plan__pick-title', textContent: entry.title }));
         btn.dataset.demo = entry.demoId;
         btn.style.setProperty('--_hue', String(entry.hue));
         btn.setAttribute('aria-pressed', String(!!order));
-        btn.setAttribute('aria-label', order ? `${order} 番目 ${entry.title}。長押しで解除` : `${entry.title}。長押しで選択`);
-        bindHold(btn, entry.demoId);
+        btn.setAttribute('aria-label', order ? `${order} 番目 ${entry.title}。タップで解除` : `${entry.title}。タップで選択`);
+        // キーボードの Enter / Space (detail === 0) で選んだときは、描き直した後もそのタイルにフォーカスを戻す
+        btn.addEventListener('click', (e) => togglePick(entry.demoId, e.detail === 0));
         paletteEl.append(el('li', {}, btn));
       }
       resetEl.disabled = steps.length === 0;
@@ -721,11 +684,8 @@ const catalog = remoteCatalog();
     font-size: 1.25em;
     color: var(--hb-teal-ink);
   }
-  /* 2 行分の高さを固定 (文の長さで下のタイルを動かさない) */
   .hb-plan__pick-hint {
     margin: 2px 0 8px;
-    height: 3em;
-    overflow: hidden;
     font-size: 12.5px;
     line-height: 1.5;
     color: var(--hb-ink-mute);
@@ -834,8 +794,8 @@ const catalog = remoteCatalog();
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
   }
   .hb-plan__palette :global(li) {
     margin: 0;
@@ -856,8 +816,7 @@ const catalog = remoteCatalog();
     cursor: pointer;
     text-align: left;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
-    /* 長押しで OS のメニュー・文字選択・画像の保存を出さない。縦のスクロールは通す */
-    -webkit-touch-callout: none;
+    /* タップで文字を選択しない。ダブルタップの拡大を止め、縦のスクロールは通す */
     -webkit-user-select: none;
     user-select: none;
     touch-action: manipulation;
@@ -865,7 +824,7 @@ const catalog = remoteCatalog();
   .hb-plan :global(.hb-plan__pick:hover:not(:disabled)) {
     box-shadow: var(--hb-shadow-md);
   }
-  .hb-plan :global(.hb-plan__pick.is-pressing) {
+  .hb-plan :global(.hb-plan__pick:active:not(:disabled)) {
     transform: scale(0.97);
   }
   /* 選択中: 枠 (外側の線なので大きさは変わらない) と、名前の地の色 */
@@ -882,39 +841,6 @@ const catalog = remoteCatalog();
   .hb-plan :global(.hb-plan__pick-media) {
     position: relative;
     display: block;
-  }
-  /* 長押しの進み具合。画像の下端に重ね、左から右へ HOLD_MS (0.5 秒) で伸びる。離すと素早く戻る */
-  /* 地 (暗い帯) は押している間だけ出し、明るい中身 (::before) が伸びる。画像の色に埋もれないように */
-  .hb-plan :global(.hb-plan__pick-bar) {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 8px;
-    background: rgb(0 0 0 / 0.55);
-    opacity: 0;
-    transition: opacity 0.15s ease;
-  }
-  .hb-plan :global(.hb-plan__pick-bar)::before {
-    content: '';
-    position: absolute;
-    inset: 2px 0;
-    background: oklch(0.82 0.13 210);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.15s ease;
-  }
-  .hb-plan :global(.hb-plan__pick.is-pressing .hb-plan__pick-bar) {
-    opacity: 1;
-    transition: none;
-  }
-  .hb-plan :global(.hb-plan__pick.is-pressing .hb-plan__pick-bar)::before {
-    transform: scaleX(1);
-    transition: transform 0.5s linear;
-  }
-  /* 解除の長押しは色を変えて区別する */
-  .hb-plan :global(.hb-plan__pick[aria-pressed='true'] .hb-plan__pick-bar)::before {
-    background: oklch(0.85 0.03 250);
   }
   /* 選んだ順の番号 */
   .hb-plan :global(.hb-plan__pick-no) {
@@ -1301,7 +1227,7 @@ const catalog = remoteCatalog();
     .hb-plan :global(.hb-plan__step-main) {
       padding-bottom: 2px;
     }
-    /* スマホ: タイルを 3 列に詰め、タイル一式が 1 画面に収まるようにする */
+    /* スマホ: タイルは 2 列にし、誤タップしにくい大きさにする */
     .hb-plan__lead {
       margin: 2px 0 12px;
       font-size: 14px;
@@ -1317,21 +1243,8 @@ const catalog = remoteCatalog();
       margin-top: 12px;
     }
     .hb-plan__palette {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .hb-plan :global(.hb-plan__pick-title) {
-      padding: 4px 6px 5px;
-      font-size: 11.5px;
-      line-height: 1.25;
-    }
-    .hb-plan :global(.hb-plan__pick-no) {
-      min-width: 28px;
-      height: 28px;
-      font-size: 17px;
-    }
-    .hb-plan :global(.hb-plan__pick-bar) {
-      height: 7px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
     .hb-plan__layout {
       gap: 14px;
