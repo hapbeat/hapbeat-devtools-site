@@ -294,3 +294,94 @@ html .sl-markdown-content tbody td a code {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* YouTube の軽い埋め込み（SDK のクイックスタート動画など）。
+ * 最初はサムネイルと再生ボタンだけを出し、押した時だけ youtube-nocookie の
+ * iframe に差し替える（Head.astro のスクリプト）。JS が無い時は YouTube を
+ * 新しいタブで開くリンクのまま。16:9 の枠を先に確保し、表示でずれない。
+ * マークアップ: src/components/YouTubeLite.astro（.md では同じ HTML を直接書く）。 */
+.hb-yt-figure {
+  margin: 0 0 1.5rem;
+  max-width: 40rem;
+}
+.hb-yt {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--hb-line);
+  border-radius: 8px;
+  background: #0b0d12;
+}
+.hb-yt > a,
+.hb-yt > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.hb-yt > a {
+  display: block;
+  text-decoration: none;
+}
+.sl-markdown-content .hb-yt img,
+.hb-yt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 0;
+}
+.hb-yt-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  background: rgba(23, 23, 23, 0.82);
+  transition: background-color 0.15s ease;
+}
+.hb-yt-play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 11px 0 11px 19px;
+  border-color: transparent transparent transparent #fff;
+}
+.hb-yt > a:hover .hb-yt-play,
+.hb-yt > a:focus-visible .hb-yt-play {
+  background: #ff0033;
+}
+.hb-yt > a:focus-visible {
+  outline: 3px solid var(--sl-color-accent);
+  outline-offset: -3px;
+}
+.hb-yt-figure figcaption {
+  margin-top: 0.4rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+/* トップページの動画の並び（2 列、狭い画面では 1 列）。 */
+.hb-yt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+}
+.hb-yt-grid .hb-yt-figure {
+  max-width: none;
+  margin: 0;
+}
+@media (max-width: 50rem) {
+  .hb-yt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

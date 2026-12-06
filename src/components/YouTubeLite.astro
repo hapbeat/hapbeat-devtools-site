@@ -1,0 +1,42 @@
+---
+/**
+ * YouTubeLite
+ *
+ * YouTube 動画の軽い埋め込み。サムネイル（ローカルの画像）と再生ボタンだけを
+ * 出し、押した時に Head.astro のスクリプトが youtube-nocookie の iframe に
+ * 差し替える（自動再生なし、押すまで YouTube へ通信しない）。JS が無い時は
+ * YouTube を新しいタブで開くリンクのまま。スタイルは custom.css の .hb-yt。
+ *
+ * .md のページでは同じ HTML を直接書く（docs/ja/sdk-integration/<sdk>/ の
+ * Getting Started の冒頭）。マークアップを変えるときは両方を揃える。
+ *
+ * Props:
+ *   - id: YouTube の動画 ID
+ *   - title: 動画の題名（aria-label / iframe の title）
+ *   - thumb: サムネイルの画像のパス（public/ 以下、16:9）
+ *   - caption: 図の下に出す文（任意。HTML 可）
+ */
+interface Props {
+  id: string;
+  title: string;
+  thumb: string;
+  caption?: string;
+}
+const { id, title, thumb, caption } = Astro.props;
+---
+
+<figure class="hb-yt-figure">
+  <div class="hb-yt">
+    <a
+      href={`https://www.youtube.com/watch?v=${id}`}
+      data-hb-yt={id}
+      aria-label={title}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img class="bare" src={thumb} alt="" width="960" height="540" loading="lazy" decoding="async" />
+      <span class="hb-yt-play" aria-hidden="true"></span>
+    </a>
+  </div>
+  {caption && <figcaption set:html={caption} />}
+</figure>

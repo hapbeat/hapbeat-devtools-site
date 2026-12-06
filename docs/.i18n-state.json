@@ -94,8 +94,8 @@
     },
     "docs/en/sdk-integration/js-sdk/01-getting-started.md": {
       "source": "docs/ja/sdk-integration/js-sdk/01-getting-started.md",
-      "source_sha": "a57a43ea6fe956c806ac24d9b29fa7f57fe68e96",
-      "translated_at": "2026-11-22T16:22:33.043Z"
+      "source_sha": "be2d570d47b88620fde495ed6f50d1602f9377ab",
+      "translated_at": "2026-12-06T09:57:45.214Z"
     },
     "docs/en/sdk-integration/js-sdk/02-transports.md": {
       "source": "docs/ja/sdk-integration/js-sdk/02-transports.md",
@@ -134,8 +134,8 @@
     },
     "docs/en/sdk-integration/python-sdk/01-getting-started.md": {
       "source": "docs/ja/sdk-integration/python-sdk/01-getting-started.md",
-      "source_sha": "2b13471e69f1f60e1ffb3b5e8e19d29736e95545",
-      "translated_at": "2026-11-22T16:22:34.512Z"
+      "source_sha": "09351be7623cdedad744c5db2d3451ed3b0207db",
+      "translated_at": "2026-12-06T09:57:45.460Z"
     },
     "docs/en/sdk-integration/python-sdk/02-command-vs-clip.md": {
       "source": "docs/ja/sdk-integration/python-sdk/02-command-vs-clip.md",
@@ -169,8 +169,8 @@
     },
     "docs/en/sdk-integration/unity-sdk/01-getting-started.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/01-getting-started.md",
-      "source_sha": "9eca7fde8f33f9f9b4bfb3928b5460fd40a7997e",
-      "translated_at": "2026-11-22T16:22:35.557Z"
+      "source_sha": "7a88813d767d41c3a12e9f0c75a1c6eaa8fc73be",
+      "translated_at": "2026-12-06T09:57:45.721Z"
     },
     "docs/en/sdk-integration/unity-sdk/02-integration.md": {
       "source": "docs/ja/sdk-integration/unity-sdk/02-integration.md",

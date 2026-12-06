@@ -6,6 +6,11 @@ sidebar:
   order: 1
 ---
 
+<figure class="hb-yt-figure">
+<div class="hb-yt"><a href="https://www.youtube.com/watch?v=O5J5WCvK-ek" data-hb-yt="O5J5WCvK-ek" aria-label="Hapbeat Unity SDK クイックスタート" target="_blank" rel="noopener noreferrer"><img class="bare" src="/videos/sdk-quickstart/unity.webp" alt="" width="960" height="540" decoding="async"><span class="hb-yt-play" aria-hidden="true"></span></a></div>
+<figcaption>動画: Hapbeat Unity SDK クイックスタート（1:03、日本語の音声、日本語と英語の字幕付き）。ほかの SDK の動画は <a href="https://www.youtube.com/playlist?list=PLEfxwToD7mas" target="_blank" rel="noopener noreferrer">YouTube の再生リスト</a>にあります。</figcaption>
+</figure>
+
 :::tip[AI コーディングエージェントを使う方へ]
 Hapbeat Unity SDK を AI に把握させるには、下記プロンプトを入力してください。
 

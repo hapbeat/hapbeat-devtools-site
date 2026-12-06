@@ -378,3 +378,34 @@ if (sdkOg) {
     document.addEventListener('astro:after-swap', setup);
   })();
 </script>
+
+<script is:inline>
+  // YouTube の軽い埋め込み (.hb-yt、custom.css)。サムネイルのリンクを押した時
+  // だけ youtube-nocookie の iframe に差し替えて再生する。修飾キー付きの
+  // クリック・中クリックはリンクのまま (YouTube を新しいタブで開く)。
+  // document に 1 度だけ登録する (View Transitions の遷移後も有効)。
+  (() => {
+    if (window.__hbYtLite) return;
+    window.__hbYtLite = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target instanceof Element ? e.target.closest('a[data-hb-yt]') : null;
+      if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const lang = (document.documentElement.lang || 'ja').slice(0, 2);
+      const params = new URLSearchParams({ autoplay: '1', rel: '0', hl: lang });
+      // 英語のページでは英語の字幕を最初から出す (音声は日本語)。
+      if (lang === 'en') {
+        params.set('cc_load_policy', '1');
+        params.set('cc_lang_pref', 'en');
+      }
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(a.dataset.hbYt) + '?' + params;
+      iframe.title = a.getAttribute('aria-label') || 'YouTube';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      a.replaceWith(iframe);
+      iframe.focus();
+    });
+  })();
+</script>

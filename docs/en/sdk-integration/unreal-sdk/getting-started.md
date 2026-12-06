@@ -7,6 +7,11 @@ sidebar:
 
 # Getting Started
 
+<figure class="hb-yt-figure">
+<div class="hb-yt"><a href="https://www.youtube.com/watch?v=Q2jFOKirSUs" data-hb-yt="Q2jFOKirSUs" aria-label="Hapbeat Unreal Engine SDK Quick Start" target="_blank" rel="noopener noreferrer"><img class="bare" src="/videos/sdk-quickstart/unreal.webp" alt="" width="960" height="540" decoding="async"><span class="hb-yt-play" aria-hidden="true"></span></a></div>
+<figcaption>Video: Hapbeat Unreal Engine SDK Quick Start (1:11). The narration is in Japanese; English subtitles are turned on. Videos for the other SDKs are in the <a href="https://www.youtube.com/playlist?list=PLEfxwToD7mas" target="_blank" rel="noopener noreferrer">YouTube playlist</a>.</figcaption>
+</figure>
+
 This page walks you through creating a new empty project, installing the SDK, and playing Hapbeat once from the included `BasicExample`. If you are adding the SDK to an existing project, skip step 1 and start from step 2. Creating Event Maps, implementing Blueprint / C++, and sending to multiple devices are covered on the following pages.
 
 :::tip[Tip: delegate the initial setup to an AI]

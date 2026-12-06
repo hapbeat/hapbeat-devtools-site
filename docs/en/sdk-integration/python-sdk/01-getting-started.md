@@ -7,6 +7,11 @@ sidebar:
   label: Getting Started
 ---
 
+<figure class="hb-yt-figure">
+<div class="hb-yt"><a href="https://www.youtube.com/watch?v=dFX_wiyPznY" data-hb-yt="dFX_wiyPznY" aria-label="Hapbeat Python SDK Quick Start" target="_blank" rel="noopener noreferrer"><img class="bare" src="/videos/sdk-quickstart/python.webp" alt="" width="960" height="540" decoding="async"><span class="hb-yt-play" aria-hidden="true"></span></a></div>
+<figcaption>Video: Hapbeat Python SDK Quick Start (0:32). The narration is in Japanese; English subtitles are turned on. Videos for the other SDKs are in the <a href="https://www.youtube.com/playlist?list=PLEfxwToD7mas" target="_blank" rel="noopener noreferrer">YouTube playlist</a>.</figcaption>
+</figure>
+
 :::tip[For AI coding agents]
 To have an AI understand the Hapbeat Python SDK, enter the prompt below.
 

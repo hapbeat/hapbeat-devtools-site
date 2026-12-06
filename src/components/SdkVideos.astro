@@ -1,0 +1,65 @@
+---
+/**
+ * SdkVideos
+ *
+ * トップページの「クイックスタート動画」。各 SDK の Getting Started の動画
+ * （YouTube、日本語の音声・日本語と英語の字幕）を 2 列で並べ、再生リストへの
+ * リンクを添える。動画の並びは SupportedSdks と同じ順。
+ * 記録: workspace repos-tools/hapbeat-video/publish/sdk-quick.md
+ *
+ * Props:
+ *   - lang: 'ja' | 'en'
+ */
+import YouTubeLite from './YouTubeLite.astro';
+
+interface Props {
+  lang?: 'ja' | 'en';
+}
+const { lang = 'ja' } = Astro.props;
+const prefix = lang === 'en' ? '/en' : '';
+
+const PLAYLIST = 'https://www.youtube.com/playlist?list=PLEfxwToD7mas';
+
+const VIDEOS = [
+  { id: 'O5J5WCvK-ek', name: 'Unity', slug: 'unity-sdk', thumb: 'unity', length: '1:03' },
+  { id: 'Q2jFOKirSUs', name: 'Unreal Engine', slug: 'unreal-sdk', thumb: 'unreal', length: '1:11' },
+  { id: 'dFX_wiyPznY', name: 'Python', slug: 'python-sdk', thumb: 'python', length: '0:32' },
+  { id: '2h_joJabC1Q', name: 'JavaScript', slug: 'js-sdk', thumb: 'js', length: '0:34' },
+];
+
+const t =
+  lang === 'en'
+    ? {
+        lead: 'Short videos that walk through playing haptics with each SDK. The narration is in Japanese, with English subtitles.',
+        title: (n: string) => `Hapbeat ${n} SDK Quick Start`,
+        docs: 'Getting Started',
+        caption: (n: string, len: string, link: string) => `${n} (${len}) · ${link}`,
+        playlist: 'Playlist on YouTube',
+      }
+    : {
+        lead: '各 SDK で触覚を再生するまでの流れを、短い動画で紹介しています（日本語の音声・日本語と英語の字幕付き）。',
+        title: (n: string) => `Hapbeat ${n} SDK クイックスタート`,
+        docs: 'Getting Started',
+        caption: (n: string, len: string, link: string) => `${n}（${len}）・${link}`,
+        playlist: 'YouTube の再生リスト',
+      };
+---
+
+<p>{t.lead}</p>
+
+<div class="hb-yt-grid">
+  {
+    VIDEOS.map((v) => (
+      <YouTubeLite
+        id={v.id}
+        title={t.title(v.name)}
+        thumb={`/videos/sdk-quickstart/${v.thumb}.webp`}
+        caption={t.caption(v.name, v.length, `<a href="${prefix}/docs/sdk-integration/${v.slug}/getting-started/">${t.docs}</a>`)}
+      />
+    ))
+  }
+</div>
+
+<p class="hb-yt-more">
+  <a href={PLAYLIST} target="_blank" rel="noopener noreferrer">{t.playlist} ↗</a>
+</p>

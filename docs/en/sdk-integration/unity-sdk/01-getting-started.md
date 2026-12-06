@@ -6,6 +6,11 @@ sidebar:
   order: 1
 ---
 
+<figure class="hb-yt-figure">
+<div class="hb-yt"><a href="https://www.youtube.com/watch?v=O5J5WCvK-ek" data-hb-yt="O5J5WCvK-ek" aria-label="Hapbeat Unity SDK Quick Start" target="_blank" rel="noopener noreferrer"><img class="bare" src="/videos/sdk-quickstart/unity.webp" alt="" width="960" height="540" decoding="async"><span class="hb-yt-play" aria-hidden="true"></span></a></div>
+<figcaption>Video: Hapbeat Unity SDK Quick Start (1:03). The narration is in Japanese; English subtitles are turned on. Videos for the other SDKs are in the <a href="https://www.youtube.com/playlist?list=PLEfxwToD7mas" target="_blank" rel="noopener noreferrer">YouTube playlist</a>.</figcaption>
+</figure>
+
 :::tip[For AI coding agent users]
 To have your AI understand the Hapbeat Unity SDK, enter the following prompt.
 

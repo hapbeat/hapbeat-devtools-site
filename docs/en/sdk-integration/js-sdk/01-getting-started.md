@@ -7,6 +7,11 @@ sidebar:
   label: Getting Started
 ---
 
+<figure class="hb-yt-figure">
+<div class="hb-yt"><a href="https://www.youtube.com/watch?v=2h_joJabC1Q" data-hb-yt="2h_joJabC1Q" aria-label="Hapbeat JavaScript SDK Quick Start" target="_blank" rel="noopener noreferrer"><img class="bare" src="/videos/sdk-quickstart/js.webp" alt="" width="960" height="540" decoding="async"><span class="hb-yt-play" aria-hidden="true"></span></a></div>
+<figcaption>Video: Hapbeat JavaScript SDK Quick Start (0:34). The narration is in Japanese; English subtitles are turned on. Videos for the other SDKs are in the <a href="https://www.youtube.com/playlist?list=PLEfxwToD7mas" target="_blank" rel="noopener noreferrer">YouTube playlist</a>.</figcaption>
+</figure>
+
 :::tip[For those using an AI coding agent]
 To get an AI up to speed on the Hapbeat JS/TS SDK, paste the prompt below.
 

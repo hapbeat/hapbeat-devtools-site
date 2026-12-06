@@ -7,6 +7,11 @@ sidebar:
   label: Getting Started
 ---
 
+<figure class="hb-yt-figure">
+<div class="hb-yt"><a href="https://www.youtube.com/watch?v=2h_joJabC1Q" data-hb-yt="2h_joJabC1Q" aria-label="Hapbeat JavaScript SDK クイックスタート" target="_blank" rel="noopener noreferrer"><img class="bare" src="/videos/sdk-quickstart/js.webp" alt="" width="960" height="540" decoding="async"><span class="hb-yt-play" aria-hidden="true"></span></a></div>
+<figcaption>動画: Hapbeat JavaScript SDK クイックスタート（0:34、日本語の音声、日本語と英語の字幕付き）。ほかの SDK の動画は <a href="https://www.youtube.com/playlist?list=PLEfxwToD7mas" target="_blank" rel="noopener noreferrer">YouTube の再生リスト</a>にあります。</figcaption>
+</figure>
+
 :::tip[AI コーディングエージェントを使う方へ]
 Hapbeat JS/TS SDK を AI に把握させるには、下記プロンプトを入力してください。
 
