@@ -143,7 +143,7 @@ The output location for the Kit build artifacts (`<Kit name>-manifest.json` + `i
 
 ### Creating a new Kit
 
-Enter a Kit name in the **input field + Create**. The Kit name is shared as the **folder name + `manifest.name` + Event ID prefix**, and the naming rule is `^[a-z][a-z0-9-]*$` (starts with a lower-case letter; lower-case letters / digits / `-`). Invalid characters are removed as you type.
+Enter a Kit name in the **input field + Create**. The Kit name is shared as the **folder name + `manifest.name` + Event ID prefix**, and the naming rule is `^[a-z][a-z0-9-]*$` (starts with a lower-case letter; lower-case letters / digits / `-`). Invalid characters are removed automatically and upper-case letters become lower-case (in the creation field this happens when you press Create (Enter); in the Name field after creation, as you type).
 
 ### Kit list and Kit details
 
@@ -239,6 +239,7 @@ Pre-deploy checks are five: a work folder or Kit folder is selected, the Kit nam
 | Data | Storage |
 | --- | --- |
 | Clip WAV / Kit output (`<Kit name>-manifest.json` / `install-clips/` / `stream-clips/`) | Work folder / Kit folder (**local folder**; the disk is the source of truth) |
+| The original audio of Events added to a Kit | `<Kit name>/source/` in the Kit folder (the work folder if none is set). Playing and exporting a Kit Event use this file |
 | Clip audio and encoded WAV cache | Browser **IndexedDB** |
 | Clip / Kit metadata and Amp presets | JSON in the work folder (`clips-meta.json` / `kits-meta.json` / `amp-presets.json`) |
 | Library and Kit sort order | `localStorage` |

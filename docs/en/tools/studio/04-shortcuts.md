@@ -70,8 +70,12 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 |------|--------|
 | `Space` | Play / stop |
 | `↑` / `↓` | Select an item |
-| `↑` / `↓` (when the strength panel has focus) | Make the selected occurrence one step stronger / weaker (about ±1 dB; with `Shift`, about ±3 dB). Works only when "Edit occurrence strength" is on and an occurrence is selected. While the panel has focus, these keys do not select items |
+| `↑` / `↓` (when the timeline has focus and a marker (bar) is selected) | Make the selected marker one step stronger / weaker (about ±1 dB; with `Shift`, about ±3 dB). Nothing changes while "Lock gain" is on. In a game project, this changes the multiplier of that marker's event (every marker with the same name moves). When no marker is selected, or focus is outside the timeline, these keys select items |
 | `Ctrl+wheel` / `wheel` or `Shift+wheel` (on the timeline) | Zoom in / out / scroll left and right (also works during playback) |
+| `A` (video project) | Add a marker at the playhead (of the selected event; otherwise the placeholder "Tap (placeholder)"). Double-clicking an empty part of the timeline and "+ Marker" do the same |
+| `Delete` / `Backspace` (video project) | Delete the selected marker |
+| `Ctrl/Cmd+D` (video project) | Duplicate the selected marker (placed 0.2 seconds later) |
+| `Alt+wheel` (on the timeline) | Change the selected marker's strength by ±1 dB (±3 dB with `Shift`). Nothing changes while "Lock gain" is on |
 | `←` / `→` | Frame step (with `Shift`: 1 second) |
 | `E` | Play from 0.5 seconds before the cue |
 | `W` | Loop the section |
@@ -84,9 +88,9 @@ The same keys as the Kit Editor. Click a card (an AI trial candidate, or a mater
 | `H` | Send haptics |
 | `O` | Open the selected event in the editor |
 | `1`–`9` | Chapters (only when chapters exist) |
-| `Ctrl/Cmd+Z` | Undo a strength edit |
+| `Ctrl/Cmd+Z` | Undo (strength edits; in a video project, also adding, deleting, duplicating, and moving markers) |
 | `Ctrl/Cmd+Shift+Z` / `Ctrl+Y` | Redo |
-| `Esc` | Clear the selected fire |
+| `Esc` | Clear the marker selection |
 
 ## Edit Modal
 

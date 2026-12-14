@@ -319,18 +319,18 @@
     },
     "docs/en/tools/studio/03-kit-design.md": {
       "source": "docs/ja/tools/studio/03-kit-design.md",
-      "source_sha": "b0e2e71b53387ca4c7f34e854e6935340e0d9962",
-      "translated_at": "2026-11-22T16:22:41.581Z"
+      "source_sha": "7acdec0c9adb23566243d1d3c579e269bb82332c",
+      "translated_at": "2026-12-14T14:12:06.220Z"
     },
     "docs/en/tools/studio/04-shortcuts.md": {
       "source": "docs/ja/tools/studio/04-shortcuts.md",
-      "source_sha": "97895a7afb496da1dbd23e0281a0d9487e606c20",
-      "translated_at": "2026-11-30T00:06:22.321Z"
+      "source_sha": "e0791de7b483f9839e8c6f59d3288145a7e52e29",
+      "translated_at": "2026-12-14T14:12:06.765Z"
     },
     "docs/en/tools/studio/05-ui-overview.md": {
       "source": "docs/ja/tools/studio/05-ui-overview.md",
-      "source_sha": "147207f325f2798609d18d581a34c20a46d02987",
-      "translated_at": "2026-11-22T16:22:41.871Z"
+      "source_sha": "9c922899b7361bd882b878abcd80a52bc67c4529",
+      "translated_at": "2026-12-14T14:12:07.271Z"
     },
     "docs/en/tools/studio/06-modes.md": {
       "source": "docs/ja/tools/studio/06-modes.md",
@@ -339,33 +339,33 @@
     },
     "docs/en/tools/studio/07-mqtt-alerts.md": {
       "source": "docs/ja/tools/studio/07-mqtt-alerts.md",
-      "source_sha": "e147608e45848f5da4cf09d168461eadc62bf360",
-      "translated_at": "2026-11-30T00:06:23.505Z"
+      "source_sha": "78a3a3a3484e23184f3d8ac026d886f10dcd549a",
+      "translated_at": "2026-12-14T14:12:07.732Z"
     },
     "docs/en/tools/studio/08-kit-tab.md": {
       "source": "docs/ja/tools/studio/08-kit-tab.md",
-      "source_sha": "b70dec20cce1eab054dfa38764fc7e47255471fa",
-      "translated_at": "2026-11-30T00:06:23.817Z"
+      "source_sha": "20b23200877cde5c0fdc98aed098ed97d0b2f391",
+      "translated_at": "2026-12-14T14:12:08.244Z"
     },
     "docs/en/tools/studio/09-ui-tab.md": {
       "source": "docs/ja/tools/studio/09-ui-tab.md",
-      "source_sha": "2ba03333419fed9cb943d1a2cf4b4faa50b0ccf9",
-      "translated_at": "2026-11-30T00:06:24.085Z"
+      "source_sha": "a5e226f54e060ab0a8f6795c25b66bb37f4151f0",
+      "translated_at": "2026-12-14T14:12:08.729Z"
     },
     "docs/en/tools/studio/10-manage-tab.md": {
       "source": "docs/ja/tools/studio/10-manage-tab.md",
-      "source_sha": "0586a8e4ec6ab57a95e60e7930e4d807ec2dbc01",
-      "translated_at": "2026-11-30T00:06:24.363Z"
+      "source_sha": "1ca914b1e7eb325272b9e8707527d67e68ed1c8d",
+      "translated_at": "2026-12-14T14:12:09.228Z"
     },
     "docs/en/tools/studio/11-editor-scene-beta.md": {
       "source": "docs/ja/tools/studio/11-editor-scene-beta.md",
-      "source_sha": "c7dde33019f81c42f78cc5358944d9c66eced859",
-      "translated_at": "2026-11-22T16:22:37.028Z"
+      "source_sha": "0d6779978972f34709dec10bf7189601c4321d7d",
+      "translated_at": "2026-12-14T14:12:09.645Z"
     },
     "docs/en/tools/studio/12-desktop-app.md": {
       "source": "docs/ja/tools/studio/12-desktop-app.md",
-      "source_sha": "d2ed7f7bbfe7d36531156d446e6770e04de9eb01",
-      "translated_at": "2026-11-22T16:22:42.743Z"
+      "source_sha": "356a64383049552966995c62f0a16553f36c2bea",
+      "translated_at": "2026-12-14T14:12:10.085Z"
     }
   }
 }

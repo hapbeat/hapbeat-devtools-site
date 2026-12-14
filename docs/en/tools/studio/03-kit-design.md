@@ -11,7 +11,7 @@ This page focuses on the **hands-on workflow for assembling a Kit in the Studio 
 ## Prerequisites
 
 - Hapbeat Studio is accessible at `studio.hapbeat.com/en/`
-- The **Helper connected** badge (green) is visible in the header (required for deployment)
+- The **Helper** dot at the top right of the header is green (required for deployment; in the desktop app the label reads "Connection")
 - Your Hapbeat device is connected to the same Wi-Fi network and visible in Studio's Manage tab
 
 ## 1. Work Folder and Kit Folder

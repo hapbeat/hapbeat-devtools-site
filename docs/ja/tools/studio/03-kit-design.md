@@ -11,7 +11,7 @@ description: Hapbeat Studio で Kit を作成・編集してデバイスにデ�
 ## 前提
 
 - Hapbeat Studio が `studio.hapbeat.com/` で開けること
-- ヘッダーの **Helper 接続中**（緑バッジ）が表示されていること（デプロイに必要）
+- ヘッダー右上の **Helper** の点が緑になっていること（デプロイに必要。デスクトップアプリではラベルが「接続」）
 - Hapbeat デバイスが同じ Wi-Fi に接続済みで Studio の Manage タブから見えていること
 
 ## 1. 作業フォルダと Kit フォルダ

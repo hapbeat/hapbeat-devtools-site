@@ -209,7 +209,7 @@ Browse a local folder, choose a WAV, and stream it live to the selected devices.
 
 - **Quick test ▶ 100 Hz · 1 s**: streams a 100 Hz sine wave for one second without using a Kit or a sound folder.
 - Choose a folder with "Browse…", move with the breadcrumbs and `📁 ..`; keyboard, double-click, and drag operations are supported.
-- **▶ Play / ■ Stop / ⏸ Pause / ▶ Resume**, a seek slider, and the playback position.
+- **▶ Play stream / ■ Stop / ⏸ Pause / ▶ Resume**, a seek slider, and the playback position.
 - **Gain slider** (0–100%): a live multiplier for CLIP playback (it does not affect FIRE).
 - With several LAN devices selected, they are streamed to at the same time.
 
@@ -217,7 +217,7 @@ Browse a local folder, choose a WAV, and stream it live to the selected devices.
 
 - Enter an **Event ID** (the last five inputs are offered in a datalist, for example `impact.damage`).
 - To the selected devices: **▶ PLAY** (`preview_event`, gain=1.0; the device does not read the manifest's `clip_gain`, so it plays the device's WAV as it is) / **■ STOP** / **PING** (RTT measurement, times out after 3 seconds).
-- Broadcast: enter a **Target** (for example `player_1`, `*/chest`; empty = all) and use **▶ PLAY ALL** / **■ STOP ALL**.
+- Broadcast: enter a **Target** (for example `player_1`, `*/pos_chest`, `*/*/group_2`; empty = all) and use **▶ PLAY ALL** / **■ STOP ALL**.
 
 ---
 

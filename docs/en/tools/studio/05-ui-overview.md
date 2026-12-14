@@ -11,7 +11,7 @@ This page covers Studio's **overall layout** and the **UI shared by every tab** 
 | Tab | Subtitle | In a nutshell | Details |
 |------|----------|---------------|---------|
 | **Editor** (BETA) | Waveform | Edit waveforms, assign materials to events, AI suggestions | [Waveform Editor and Scene Check](/en/docs/tools/studio/editor-scene-beta/) |
-| **Scene** (BETA) | Video sync | Check events against a gameplay recording | Same page |
+| **Scene** (BETA) | Video sync | Check and edit the haptics of events against a game recording or a video (you can also make a project that adds haptics to a video) | Same page |
 | **Kit** | Vibration Clips | Bundle WAV materials into a Kit and deploy it to devices | [Kit tab](/en/docs/tools/studio/kit-tab/) |
 | **UI** | Display etc. | Design the look and behavior of the OLED display, buttons, LEDs, Volume, and Hold | [UI tab](/en/docs/tools/studio/ui-tab/) |
 | **Manage** | Config | Device discovery, Wi-Fi, firmware OTA, settings, and playback tests | [Manage tab](/en/docs/tools/studio/manage-tab/) |
@@ -22,7 +22,7 @@ This page covers Studio's **overall layout** and the **UI shared by every tab** 
 
 Studio's screen has three sections.
 
-1. **Header** (always visible): the app name and a version switcher on the left, the tabs in the center (Editor / Scene / Kit / UI / Manage; Editor and Scene are marked BETA, and the desktop app's default layout shows only Kit / UI / Manage), and on the right a Docs link, a language switch (JA / EN), and the Helper status pill. The ▴ / ▾ at the left end of the tab row collapses the header, which gives the waveform editor and other panels more height. While collapsed, the tabs, the Docs link, the language switch, and the Helper pill are hidden, and only a thin bar with the app name and the current tab name remains. ▾ restores the header, and the collapsed state is saved.
+1. **Header** (always visible): the app name and a version switcher on the left, the tabs in the center (Editor / Scene / Kit / UI / Manage; Editor and Scene are marked BETA, and the desktop app's default layout shows Scene / Kit / UI / Manage; Editor appears when you turn on "Show all features" in the panel opened from "Connection" at the top right), and on the right a Docs link, a language switch (JA / EN), and the Helper status pill. The ▴ / ▾ at the left end of the tab row collapses the header, which gives the waveform editor and other panels more height. While collapsed, the tabs, the Docs link, the language switch, and the Helper pill are hidden, and only a thin bar with the app name and the current tab name remains. ▾ restores the header, and the collapsed state is saved.
 2. **Tab body**: the content of the selected tab.
 3. **Shared bottom area**: the log drawer (LogDrawer) and toast notifications for operation results.
 
@@ -109,7 +109,7 @@ Studio is **fully client-side**, and nothing is stored on any server. Where data
 | Device settings (Wi-Fi / name / address / AP, etc.) | The device's **NVS** (on the device) | The Studio-side cache is for display. See the [Manage tab](/en/docs/tools/studio/manage-tab/) |
 | UI state such as sort order, view mode, and input history | **localStorage** | Per machine |
 | Waveform editor and Scene check records, UI settings, and work in progress | The **edit folder** opened in the waveform editor (`.hapbeat-editor/` and so on) | See [Waveform Editor and Scene Check](/en/docs/tools/studio/editor-scene-beta/) |
-| Cue tables, material WAVs, and Scene check UI settings (`Saved/HapticViewer/studio-scene-ui.json`) | The **game project** opened in Scene check | Same as above |
+| Cue tables, material WAVs, Scene check UI settings (`Saved/HapticViewer/studio-scene-ui.json`), and for a video project the per-marker changes (`viewer-edits.json`) and versions (`Saved/HapticViewer/versions/`) | The folder of the **game project / video project** opened in Scene check | Same as above |
 
 For the Kit side, migrating to another machine only requires sharing the work folder / Kit folder. If you use the waveform editor or Scene check, move the edit folder and the game project as well.
 

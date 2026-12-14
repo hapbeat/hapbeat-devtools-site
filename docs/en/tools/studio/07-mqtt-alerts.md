@@ -271,7 +271,7 @@ Ready-to-try templates are distributed. Click to download.
 | Symptom | Fix |
 |---|---|
 | The top right of the Hapbeat's OLED never shows `[OK]` | Are all 3 nodes on the same Wi-Fi? / Is the broker running and advertising via mDNS (check on the AtomS3 LCD)? / Is "Auto-discover broker" ON in the receiver's **MQTT sub-tab** (or enter the host and port manually)? |
-| Holding up the sensor does not fire the receiver | Do the sensor's **Send topic** and the receiver's **subscribe topic** match (both default to `default-topic`)? / Does `event_id` exist in the receiver's Kit (is it the value you checked in Step B-3)? / Is `target` empty (empty = all receivers)? |
+| Holding up the sensor does not fire the receiver | Do the sensor's **Send topic** and the receiver's **subscribe topic** match (both default to `default-topic`)? / Does `event_id` exist in the receiver's Kit (is it the value you checked in Step B-3)? / Is the **Target** of each color's card empty (empty = all receivers)? |
 | The receiver stops too quickly / never stops | Is Alert behavior set to "Loop"? / The stop hold time / Hold the button **after releasing it once** |
 | Some colors don't play in restricted mode | Is that color's **Critical** ON? Colors that are not critical do not play in restricted mode |
 | The same color fires too often | Lengthen that color's **Resend interval** (while the color continues, the same event is resent at this interval; default 4000 ms) |

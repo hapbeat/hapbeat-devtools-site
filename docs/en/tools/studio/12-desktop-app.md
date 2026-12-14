@@ -36,7 +36,7 @@ The Hapbeat Studio desktop app is a Windows app that shows Studio (web) with the
 
 Every tab works almost the same as in the web version. The differences are:
 
-- **Tabs shown**: Kit, UI and Manage. Turn on "Show all features" in the panel opened from "Connection" at the top right to add the editor and scene tabs.
+- **Tabs shown**: Scene, Kit, UI and Manage. Turn on "Show all features" in the panel opened from "Connection" at the top right to add the editor tab.
 - **"Connection" at the top right**: where the web version shows "Helper". It opens the app panel: built-in Helper status, Restart Helper, Open the log folder, Reset device discovery, Check for updates and the display switch.
 - **USB**: when the Hapbeat is the only USB serial device, the port is chosen without a chooser (if other USB serial devices are also connected, the chooser appears). A port chosen once stays usable after restarting the app.
 - **PC sound**: when you press "Play PC sound" in the Manage tab, the web version shows a share picker, but the app captures the sound playing on this PC directly, without a picker.

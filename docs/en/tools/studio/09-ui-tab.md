@@ -199,7 +199,7 @@ Open it from "UI settings". It sets the OLED brightness and the Hold timing.
 3. **Feedback color** — the advance-notice color (a pure color)
 4. **Feedback brightness** — the brightness of the advance notice (0–10)
 5. **OLED display during Hold** — ON/OFF of the `"Hold..."` display
-6. **Wearing position cycle** — the order of wearing positions switched by the button's "Position cycle" (see below)
+6. **Wearing position cycle and LED color** — the order of wearing positions switched by the button's "Position cycle", and the LED color of each position (see below)
 
 ### OLED brightness
 
@@ -211,9 +211,15 @@ A 3-level toggle. **The moment you select a level, it is applied immediately to 
 | 2 | Mid | Normal indoor |
 | 3 | High | Bright / display (brightest) |
 
-### Wearing position cycle (Position cycle)
+### Wearing position cycle and LED color (Position cycle)
 
-When a button is assigned "Position cycle", each press switches the wearing position in the order set here. If the current position is not in the list, it goes to the first entry; after the last entry it returns to the first. With an empty list nothing happens. Use "Add position" to add, ↑ / ↓ to reorder, and "Remove" to take one out.
+When a button is assigned "Position cycle", each press switches the wearing position in the order set here. If the current position is not in the list, it goes to the first entry; after the last entry it returns to the first. With an empty list nothing happens. Use "Add position" to add, ↑ / ↓ to reorder, and × to take one out of the list.
+
+The color picker and HEX field on each row set the LED color for that wearing position (the "Wear position" entry in the LED settings only controls on/off and brightness). A rule (`pos_<position>`, priority 5) is created only for positions that have a color; pressing "None" removes the color of that position and returns it to the app connection state color. Taking a position out of the list also removes its color. A position that still has a color but is not in the list appears in a "(not in the list)" row, and "Add to list" puts it back. There can be at most 12 rules across the whole LED.
+
+:::note
+Lighting the LED in the wear-position color requires firmware that supports the wear-position rules (`pos_<position>`). The firmware currently published (1.0.3) does not read these rules, so setting a color does not light the LED (other rules keep working).
+:::
 
 ### Hold timing
 
@@ -245,7 +251,7 @@ Set the LED colors per condition (rule) according to the state.
 2. **Settings of each condition** — enable / color / brightness / blink / fade (for each warning and app connection state condition)
 
 - **Global brightness** (`globalBrightness`): 0–10 steps. Applies where a rule has no individual setting
-- Rules are in 2 groups: **Warnings** (light up with top priority) / **App connection state** (when there is no warning, switches between Idle ⇄ App connected)
+- Rules are in 3 groups: **Warnings** (light up with top priority) / **Wear position** (when there is no warning, lights in the color of the current wear position, with priority over the app connection state. Here you only set "Show the wear-position colour" on/off and the brightness (common to all positions); the color of each position is set in the UI settings under "Wearing position cycle and LED color") / **App connection state** (when there is neither a warning nor a wear-position color, switches between Idle ⇄ App connected)
 - Each rule: **enable checkbox** / **#priority** (the lower the number, the earlier it fires) / **Color** / **Brightness** (turn on `Per rule` to override) / **Blink (s)** (0–10 in 0.1 steps; 0 = steady) / **Fade** (Smooth / Instant)
 
 **Conditions and factory values**:
@@ -256,6 +262,7 @@ Set the LED colors per condition (rule) according to the state.
 | battery_low | Battery low | Battery ≤10%, charging recommended (the Studio LED settings screen shows "≤15%", but the device lights this at 10% or below) | Warnings | 255,120,0 | 2 s | Smooth | 2 |
 | wifi_disconnected | Wi-Fi not connected | Not connected to a Wi-Fi router (includes not configured, connecting, and waiting to retry; never lit in AP mode) | Warnings | 255,200,0 | 1 s | Instant | 3 |
 | volume_mute | Volume mute | Volume = 0, no vibration | Warnings | 180,0,255 | Steady | Instant | 4 |
+| pos_r_wrist / pos_l_wrist etc. | Wear position: right wrist / left wrist etc. | The current wear position matches | Wear position | Right wrist 226,45,63 · left wrist 0,81,109 (255,255,255 for other positions). Brightness 4 (of 10) | Steady | Instant | 5 |
 | app_connected | App connected | Receiving CONNECT_STATUS from an app | State | 0,42,255 | Steady | Instant | 6 |
 | idle_wifi | Idle | Wi-Fi connected, no app connection | State | 0,255,0 | Steady | Instant | 7 |
 
@@ -291,6 +298,7 @@ These are the values for a new state (first boot). All items except orientation 
 | Hold: OLED indicator | OFF |
 | Volume | 10 steps, ascending, fixed value 5 |
 | Position cycle | `r_wrist` (right wrist) → `l_wrist` (left wrist) |
+| LED color of wear positions | Right wrist `#E22D3F` (226,45,63), left wrist `#00516D` (0,81,109). Brightness 4 (of 10), priority 5 |
 | Global LED brightness | 5 (moderate; meant for use near the face) |
 | Orientation | Duo = Normal / Band = 180° (flipped) |
 

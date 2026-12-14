@@ -143,7 +143,7 @@ Kit のビルド成果物（`<Kit名>-manifest.json` + `install-clips/` + `strea
 
 ### 新規 Kit 作成
 
-**入力欄 + Create** で Kit 名を入力して作成します。Kit 名は **フォルダ名 + `manifest.name` + Event ID の prefix** で共通利用され、命名規則は `^[a-z][a-z0-9-]*$`（英小文字始まり・英小文字 / 数字 / `-`）。違反文字は入力時点で除去されます。
+**入力欄 + Create** で Kit 名を入力して作成します。Kit 名は **フォルダ名 + `manifest.name` + Event ID の prefix** で共通利用され、命名規則は `^[a-z][a-z0-9-]*$`（英小文字始まり・英小文字 / 数字 / `-`）。違反文字は自動で除去され、大文字は小文字になります（作成欄では Create（Enter）を押した時点で、作成後の Name 欄では入力した時点で除去されます）。
 
 ### Kit リストと Kit 詳細
 
@@ -239,6 +239,7 @@ Kit 詳細の下部に 2 つのボタンが並びます（手順は [Kit を作�
 | データ | 保存先 |
 |---|---|
 | クリップ WAV / Kit 出力（`<Kit名>-manifest.json` / `install-clips/` / `stream-clips/`） | 作業フォルダ / Kit フォルダ（**ローカルフォルダ**、disk が真実） |
+| Kit に追加した Event の元の音声 | Kit フォルダ（未指定なら作業フォルダ）の `<Kit名>/source/`。Kit Event の再生と書き出しはこのファイルを使います |
 | クリップ音声・エンコード済み WAV キャッシュ | ブラウザ **IndexedDB** |
 | クリップ / Kit メタ・Amp プリセット | 作業フォルダ内の JSON（`clips-meta.json` / `kits-meta.json` / `amp-presets.json`） |
 | Library と Kit の並び順 | `localStorage` |

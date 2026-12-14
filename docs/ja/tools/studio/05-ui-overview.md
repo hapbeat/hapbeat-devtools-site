@@ -11,7 +11,7 @@ description: Hapbeat Studio の全体レイアウトと共通ヘッダー・タ�
 | タブ | 副題 | ひとことで | 詳細ページ |
 |------|------|-----------|-----------|
 | **Editor**（BETA） | Waveform | 波形の編集・イベントへの素材割当て・AI 提案 | [波形エディターとシーン確認](/docs/tools/studio/editor-scene-beta/) |
-| **Scene**（BETA） | シーン確認 | ゲーム録画に合わせてイベントを確認 | 同上 |
+| **Scene**（BETA） | シーン確認 | ゲームの記録や動画に合わせてイベントの触覚を確認・編集（動画に触覚を付けるプロジェクトも作れる） | 同上 |
 | **Kit** | Vibration Clips | WAV 素材を Kit にまとめてデバイスへ配布 | [Kit タブ](/docs/tools/studio/kit-tab/) |
 | **UI** | Display etc. | OLED 表示・ボタン・LED・Volume・Hold の見た目/挙動を設計 | [UI タブ](/docs/tools/studio/ui-tab/) |
 | **Manage** | Config | デバイス検出・Wi-Fi・ファーム OTA・各種設定・再生テスト | [Manage タブ](/docs/tools/studio/manage-tab/) |
@@ -22,7 +22,7 @@ description: Hapbeat Studio の全体レイアウトと共通ヘッダー・タ�
 
 Studio の画面は 3 段構成です。
 
-1. **ヘッダー**（常時表示）: 左からアプリ名 + バージョン切替、中央にタブ（Editor / Scene / Kit / UI / Manage。Editor と Scene は BETA 表示。デスクトップアプリの既定のレイアウトでは Kit / UI / Manage の 3 つ）、右に Docs リンク・言語切替（JA / EN）・Helper ステータス pill。タブ行の左端の ▴ / ▾ でヘッダーを畳めます（畳むと波形エディターなどの高さを広く使えます。畳んでいる間はタブ・Docs・言語切替・Helper の pill が隠れ、細いバーにアプリ名と今のタブ名だけが残ります。▾ で元に戻り、畳んだ状態は保存されます）
+1. **ヘッダー**（常時表示）: 左からアプリ名 + バージョン切替、中央にタブ（Editor / Scene / Kit / UI / Manage。Editor と Scene は BETA 表示。デスクトップアプリの既定のレイアウトでは Scene / Kit / UI / Manage の 4 つで、Editor は右上の「接続」から開くパネルで「すべての機能を表示する」をオンにすると出ます）、右に Docs リンク・言語切替（JA / EN）・Helper ステータス pill。タブ行の左端の ▴ / ▾ でヘッダーを畳めます（畳むと波形エディターなどの高さを広く使えます。畳んでいる間はタブ・Docs・言語切替・Helper の pill が隠れ、細いバーにアプリ名と今のタブ名だけが残ります。▾ で元に戻り、畳んだ状態は保存されます）
 2. **タブ本体**: 選択中タブの内容
 3. **下部共通**: ログドロワー（LogDrawer）と操作結果のトースト通知
 
@@ -109,7 +109,7 @@ Studio は **完全クライアントサイド** で、サーバーには何も�
 | デバイス設定（Wi-Fi / 名前 / アドレス / AP 等） | デバイスの **NVS**（本体側） | Studio 側キャッシュは表示用。詳細は [Manage タブ](/docs/tools/studio/manage-tab/) |
 | 並び順・view mode・入力履歴などの UI 状態 | **localStorage** | マシンごと |
 | 波形エディターの記録・表示設定・作業途中のもの | 波形エディターで開いた **編集フォルダ**（`.hapbeat-editor/` など） | 詳細は [波形エディターとシーン確認](/docs/tools/studio/editor-scene-beta/) |
-| cue 表・素材の WAV・シーン確認の UI 設定（`Saved/HapticViewer/studio-scene-ui.json`） | シーン確認で開いた **ゲームプロジェクト** | 同上 |
+| cue 表・素材の WAV・シーン確認の UI 設定（`Saved/HapticViewer/studio-scene-ui.json`）・動画のプロジェクトのマーカーごとの変更（`viewer-edits.json`）と版（`Saved/HapticViewer/versions/`） | シーン確認で開いた **ゲームプロジェクト / 動画のプロジェクト** のフォルダ | 同上 |
 
 別マシンへの移行は、Kit まわりなら作業フォルダ / Kit フォルダを共有するだけで済みます。波形エディター・シーン確認を使っている場合は、編集フォルダとゲームプロジェクトも一緒に移します。
 
