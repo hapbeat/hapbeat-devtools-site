@@ -218,7 +218,7 @@ When a button is assigned "Position cycle", each press switches the wearing posi
 The color picker and HEX field on each row set the LED color for that wearing position (the "Wear position" entry in the LED settings only controls on/off and brightness). A rule (`pos_<position>`, priority 5) is created only for positions that have a color; pressing "None" removes the color of that position and returns it to the app connection state color. Taking a position out of the list also removes its color. A position that still has a color but is not in the list appears in a "(not in the list)" row, and "Add to list" puts it back. There can be at most 12 rules across the whole LED.
 
 :::note
-Lighting the LED in the wear-position color requires firmware that supports the wear-position rules (`pos_<position>`). The firmware currently published (1.0.3) does not read these rules, so setting a color does not light the LED (other rules keep working).
+Lighting the LED in the wear-position color requires firmware that supports the wear-position rules (`pos_<position>`). The firmware currently published (the 1.0 series of each model) does not read these rules, so setting a color does not light the LED (other rules keep working).
 :::
 
 ### Hold timing
@@ -245,10 +245,12 @@ The settings in this dialog are **not written to the device until you press Depl
 
 Set the LED colors per condition (rule) according to the state.
 
-![LED settings dialog. 1 Global brightness / 2 Settings of each condition](@assets/studio/ui-detail-modal-led.png)
+![LED settings dialog. 1 Global brightness / 2 Warnings / 3 Wear position / 4 App connection state](@assets/studio/ui-detail-modal-led.png)
 
 1. **Global brightness** — applies to rules without an individual setting (0–10)
-2. **Settings of each condition** — enable / color / brightness / blink / fade (for each warning and app connection state condition)
+2. **Warnings** — enable / color / brightness / blink / fade for each warning condition
+3. **Wear position** — on/off and brightness of the wear-position color (the color of each position is set in the UI settings)
+4. **App connection state** — enable / color / brightness / blink / fade for Idle and App connected
 
 - **Global brightness** (`globalBrightness`): 0–10 steps. Applies where a rule has no individual setting
 - Rules are in 3 groups: **Warnings** (light up with top priority) / **Wear position** (when there is no warning, lights in the color of the current wear position, with priority over the app connection state. Here you only set "Show the wear-position colour" on/off and the brightness (common to all positions); the color of each position is set in the UI settings under "Wearing position cycle and LED color") / **App connection state** (when there is neither a warning nor a wear-position color, switches between Idle ⇄ App connected)

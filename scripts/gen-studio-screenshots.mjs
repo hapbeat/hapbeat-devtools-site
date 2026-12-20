@@ -175,11 +175,13 @@ const DETAIL = [
     { n: 3, label: '変化色', selector: '.ui-settings-color' },
     { n: 4, label: '明るさ', selector: '.ui-settings-slider', nth: 2 },
     { n: 5, label: 'OLED表示', selector: '.ui-settings-checkbox', side: 'right' },
-    { n: 6, label: '装着位置の切り替え', within: '.led-config-modal', text: '装着位置の切り替え', side: 'right' },
+    { n: 6, label: '装着位置の切り替えと LED の色', within: '.led-config-modal', text: '装着位置の切り替えと LED の色', side: 'right' },
   ] },
-  { tab: 'UI', file: 'ui-detail-modal-led.png', prepare: [{ within: '.display-editor', text: 'LED 設定', exact: true }], clip: { selector: '.led-config-modal', pad: 8 }, anchors: [
-    { n: 1, label: '全体の明るさ', selector: '.led-global-brightness input' },
-    { n: 2, label: '各条件の設定', selector: '.led-rule', nth: 0 },
+  { tab: 'UI', file: 'ui-detail-modal-led.png', vh: 1700, prepare: [{ within: '.display-editor', text: 'LED 設定', exact: true }], clip: { selector: '.led-config-modal', pad: 8 }, anchors: [
+    { n: 1, label: '全体の明るさ', selector: '.led-global-brightness input', side: 'below' },
+    { n: 2, label: '警告', selector: '.led-group-heading', nth: 0, at: [0.4, 0.5] },
+    { n: 3, label: '装着位置', selector: '.led-group-heading', nth: 1, at: [0.36, 0.5] },
+    { n: 4, label: 'アプリ接続状態', selector: '.led-group-heading', nth: 2, at: [0.3, 0.5] },
   ] },
   { tab: 'UI', file: 'ui-detail-modal-volume.png', prepare: [{ within: '.display-editor', text: 'Volume 設定', exact: true }], clip: { selector: '.led-config-modal', pad: 8 }, anchors: [
     { n: 1, label: '分割数', selector: '.volume-modal-row input[type="number"]' },
