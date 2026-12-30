@@ -1,6 +1,6 @@
 // src/lib/remote-preset.mjs が hapbeat-contracts の仕様どおりに符号化・復号・検査するか。
 // fixtures/sample-demo-remote-preset.json は hapbeat-contracts の同名ファイルのコピー
-// (specs/demo-session.md「リモコンへのプリセット受け渡し」、contracts commit 2e2561d)。
+// (specs/demo-session.md「リモコンへのプリセット受け渡し」、contracts commit 5527fd6)。
 // 仕様が変わったらコピーし直す。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,6 +40,14 @@ test('token round trip matches the reference encoder', () => {
   assert.equal(encodeToken(fixtures.valid_token_json), fixtures.valid_token);
   assert.deepEqual(decodeToken(fixtures.valid_token), fixtures.valid_token_json);
   assert.deepEqual(decodeToken(encodeToken(fixtures.valid)), fixtures.valid);
+});
+
+test('retry is carried only when written (a missing retry means off)', () => {
+  const steps = [{ demo_id: 'boxing', retry: true }, { demo_id: 'fps' }, { demo_id: 'volley', retry: false }];
+  const decoded = decodeToken(encodeToken({ version: 1, presets: [{ name: 'a', steps }] }));
+  assert.deepEqual(decoded.presets[0].steps, steps);
+  assert.equal('retry' in decoded.presets[0].steps[1], false);
+  assert.notDeepEqual(validatePayload({ version: 1, presets: [{ name: 'a', steps: [{ demo_id: 'fps', retry: 'true' }] }] }), []);
 });
 
 test('token is url safe and unpadded', () => {
