@@ -43,12 +43,12 @@ WebXR・three.js / Babylon.js・p5.js・jsPsych 実験・Electron・Node サー�
 npm install @hapbeat/sdk
 ```
 
-ESM 専用（`"type": "module"`）です。**Browser パスを使う場合は helper デーモンが
-必要**です。
+ESM 専用（`"type": "module"`）で、Node 18 以上が必要です。**Browser パスを使う場合は
+helper デーモンが必要**です。
 
 ```bash
 pip install hapbeat-helper   # 一度入れて
-hapbeat-helper               # 起動しておく
+hapbeat-helper start         # 起動しておく
 ```
 
 ### 更新の確認
@@ -77,8 +77,9 @@ await hb.close();
 
 - `connect()` が UDP ソケットを開き、keep-alive（5 秒間隔の PING + アプリ名の
   CONNECT_STATUS）を送ってデバイス OLED にアプリ名（`appName`、最大 16 文字）を
-  表示します。送信は PING に応答したデバイスへの **unicast** が標準で、1 台も応答
-  していない間だけブロードキャストになります（詳細は
+  表示します。コマンドの送信は PING に応答したデバイスへの **unicast** が標準で、1 台も応答
+  していない間だけブロードキャストになります（ストリームはブロードキャストせず、応答した
+  機器にだけ送ります。詳細は
   [](/docs/sdk-integration/js-sdk/transports/)）。
 - `play(eventId, opts)` は再生指示を送る fire-and-forget な呼び出しです。`gain` は
   アプリの倍率（0 以上、既定 1）で、後述の EventMap が持つ素材の強さ（kit の
@@ -86,7 +87,7 @@ await hb.close();
 - 終了時は必ず `await hb.close()`。アプリが離れたことをデバイスに伝え、再生中の
   ストリームをキャンセルします。
 
-`"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://devtools.hapbeat.com)
+`"sample-kit.sine_100hz"` は、**デバイスに配備した kit**（[Hapbeat Studio](https://studio.hapbeat.com/)
 で書き込み）に含まれる event id である必要があります。SDK は*指示*を送るだけで、
 波形はデバイス上の kit にあります（command モード。波形を SDK から送る clip モードは
 [](/docs/sdk-integration/js-sdk/command-vs-clip/) を参照）。
@@ -105,7 +106,7 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 
 バンドラーが browser ビルドを自動で選び、UDP 送信は helper が代わりに
 行います。helper が落ちたときに反応するには `onConnectionLost` を渡します。ブラウザ
-固有の制約（clip 再生は helper が知る全台に届く・`targetTimeUs` は無視）は
+固有の制約（`targetTimeUs` は無視され、常に即時再生）は
 [](/docs/sdk-integration/js-sdk/transports/) にまとめてあります。
 
 React でも同じです。`connect()` を 1 回だけ呼び（effect やモジュールの singleton で）、
@@ -114,7 +115,7 @@ React でも同じです。`connect()` を 1 回だけ呼び（effect やモジ�
 ## 最初のイベント（React Native）
 
 Android / iOS のモバイルアプリでもコードは同じで、`react-native-udp` 経由で
-**helper なしに UDP を直送**します（Android 実機・RN 0.86 / Hermes で検証済み）。
+**helper なしに UDP を直送**します（Android 実機・RN 0.86 / Hermes で検証済み。iOS も同じ transport で動く想定ですが、実機では検証していません）。
 
 ```ts
 const hb = await connect({ appName: "MyApp" });
@@ -124,6 +125,21 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 セットアップ（`react-native-udp` / `fast-text-encoding` の導入、metro.config.js の
 resolver、Android / iOS の権限）は
 [](/docs/sdk-integration/js-sdk/transports/) を参照してください。
+
+## kit なしで試す
+
+kit の書き込みは不要です。手元の PCM16 の WAV（リポジトリの `examples/hit_80hz.wav` など。npm パッケージには入っていません）を、PC やスマホから機器へストリームします。
+
+```ts
+// Node（ファイルのパス）
+await hb.playClipFile("hit_80hz.wav", { gain: 0.6 });
+
+// ブラウザ（ページからの相対 URL）
+await hb.playClipUrl("./hit_80hz.wav", { gain: 0.6 });
+
+// React Native（WAV を配信している場所の http(s) の URL）
+await hb.playClipUrl("https://example.com/hit_80hz.wav", { gain: 0.6 });
+```
 
 ## デバイスを探す
 

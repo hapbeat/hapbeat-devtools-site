@@ -16,23 +16,35 @@ Hapbeat Studio is a haptic content design tool that runs entirely client-side in
 - To transfer Kits to a device, `hapbeat-helper` must be installed and running ([](/en/docs/tools/studio/initial-setup/))
 - A Hapbeat device with firmware flashed must be connected to Wi-Fi
 
-## 1. Open the Library Folder
+## 1. Choose a Work Folder
 
-On first launch, you will see "Please select a Library folder." The Library is the **location where your WAV clips are stored**. Select any folder you like.
+The first time you open the Kit tab, a "**First, choose a work folder**" guide appears in the center of the screen. The work folder is a folder on your computer that holds the vibration clips (WAV) and Kit data.
 
-Sample clips are built in and will be automatically copied to an empty folder. You can also add WAV files later by drag-and-drop.
+![The first screen. The guide in the center and ① the Choose work folder button](@assets/studio/getting-started-work-folder.png)
 
-> 💡 You can optionally configure a **Kit folder** separately (via the `+ Kit` chip in the upper-right of the Kit panel). For example, pointing it to `<Project>/Assets/HapbeatSDK/Kits/` in your Unity project lets the Unity SDK read Kits created by Studio directly. If not specified, a Kit folder will be created inside the Library folder.
+1. Make a new empty folder (for example `Hapbeat` in Documents).
+2. Press ① **Choose work folder** and select that folder.
+3. Allow access if the browser asks.
+
+When you choose an empty folder, a `clips/` folder is created inside it and the built-in sample clips are copied into `clips/template/`. The copied clips are listed in the Clips panel of the Kit tab. Press ▶ to preview one.
+
+![The Kit tab after choosing a work folder. The sample vibration clips are listed in the Clips panel](@assets/studio/getting-started-sample-clips.png)
+
+If you choose a folder whose `clips/` folder already contains WAV files, such as a work folder you used with Studio before, Studio loads its contents as they are. WAV files placed directly in the folder (outside `clips/`) are not loaded, so move them into `clips/`. You can also add WAV files later by drag-and-drop or `+ Import`.
+
+Studio opens the same folder next time. If the browser's permission has expired, it shows "Open your work folder again"; press **Open “(folder name)”** and allow access.
+
+> 💡 You can optionally configure a **Kit folder** separately (via the `+ Kit` chip next to the Kits heading). For example, pointing it to `<Project>/Assets/HapbeatSDK/Kits/` in your Unity project lets the Unity SDK read Kits created by Studio directly. If not specified, a Kit folder will be created inside the work folder.
 
 ## 2. Create a New Kit
 
 Type a Kit name in the input field at the top of the Kit panel, then click **Create** (or press Enter).
 
-Kit names must match `^[a-z][a-z0-9-]*$` (lowercase letter start, alphanumeric and hyphens only). Invalid characters are automatically rejected as you type.
+A Kit name can contain only lowercase letters, digits, and hyphens, and must start with a lowercase letter (`^[a-z][a-z0-9-]*$`). When you press Create, uppercase letters are converted to lowercase and characters that are not allowed are removed. If you press Create with the field empty, the Kit is created with the name shown faintly in the field.
 
 ## 3. Add Clips to the Kit
 
-Add clips from the Library using the **`+ Kit` button**, or drag them into the Kit panel. With the keyboard, select a clip in the Library and press **Enter** to add it to the active Kit.
+Add a clip card from the Clips panel to the active Kit with its **`+ Kit` button**. With the keyboard, you can also select a clip in the Clips panel and press **Enter** (dragging a clip onto the Kit is not supported).
 
 The Event ID of each added Kit Event is automatically generated in the format `<kit-name>.<clip-name>`.
 
@@ -46,9 +58,9 @@ Use the Mode selector on each Kit Event row to choose a playback method.
 | **CLIP** (stream_clip) | `♪ CLIP` | Longer / dynamically modulated. Helper or SDK streams PCM over the network |
 | **BOTH** (command + stream_clip) | `>♪ BOTH` | Outputs both FIRE and CLIP entries for a single event, useful for testing during development |
 
-Starting with **FIRE** is the simplest approach. Click the **"Mode info"** button in the Kit header for detailed help. See [Switch Modes](./modes/) for more information.
+Starting with **FIRE** is the simplest approach. Click the **"Mode help"** button in the Events header for detailed help. See [Switch Modes](/en/docs/tools/studio/modes/) for more information.
 
-## 5. Adjust the clip gain (clip_gain)
+## 5. Adjust the Material Strength (clip_gain)
 
 Use the Amp slider on each Kit Event card to set the material strength (`clip_gain`, 0–100%). With the keyboard, press **← / →** on a selected Event to adjust by ±5%.
 

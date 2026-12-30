@@ -54,6 +54,7 @@ https://github.com/Hapbeat/hapbeat-unity-sdk.git
 
 | サンプル | 推奨度 | 内容 |
 |---|---|---|
+| **QuickStart (no Kit)** | まずここから（任意） | Kit も Studio での書き込みも不要。シーン A はコードなし（落ちる立方体に Collision Trigger）、シーン B は自分のスクリプトから `Fire()` 1 行。URP |
 | **Basic Example** | **必須** | このチュートリアルで使う最小サンプル (キー操作で発火) |
 | **Showcase** | **強く推奨**（任意） | SDK の触覚配線パターンを 1 シーン × 5 ゾーンで一覧できる実装カタログ。組み込み時の参考に必ず役立つので、Basic Example と一緒に Import しておくのがおすすめ |
 
@@ -136,11 +137,11 @@ Command モード（F キー）を動かすには、デバイスに `basic-exam-
 
 音声出力の遅延は、PC・スピーカー・ヘッドホンの組み合わせごとに異なります。Hapbeat は UDP で直接届くため、環境によっては**触覚が音より先に感じられる**ことがあります。これは想定内です。
 
-1. `Hapbeat → Open Settings` を開く
-2. **Latency Compensation** の **Haptic Delay (ms)** を `0` から少しずつ上げる
+1. Play モードにして `Hapbeat → Open Settings` を開く
+2. **Sound / Haptics Offset** の **Offset (ms)** を `0` から少しずつ上げる（+ = 触覚を遅らせる、− = アプリの音を遅らせる）
 3. 音と触覚が揃う値で止める
 
-これはすべての Trigger / EventMap 経由の発火に加わる共通の遅延です。個別のイベントだけを微調整したいときは、EventMap entry の **Delay Offset** を使います。次の発火から新しい値が使われ、調整前に待機していた発火は取り消されます。
+この値は端末ごとに保存され（`HapbeatAvSync.OffsetMs`）、Trigger / EventMap 経由の発火に加わる共通の遅延になります。アプリではプレイヤーが自分で合わせられるよう、メニューなどにスライダーを置いてください。個別のイベントだけを微調整したいときは、EventMap entry の **Delay Offset** を使います。次の発火から新しい値が使われ、調整前に待機していた発火は取り消されます。
 
 ## 次のステップ
 

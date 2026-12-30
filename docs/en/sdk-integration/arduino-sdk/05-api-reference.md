@@ -1,7 +1,7 @@
 ---
 title: API reference
 kind: reference
-description: The public Hapbeat.h API — begin / play / playSine / beginSine / discover and more.
+description: The public Hapbeat.h API — begin / play / playSine / playSineSource / tick / discover and more.
 sidebar:
   order: 5
   label: API reference
@@ -22,7 +22,7 @@ source of truth.
 
 | Method | Description |
 |---|---|
-| `void play(const char* eventId, float gain = 1.0f, const char* target = "")` | fire a kit event (`gain` 0..1). `eventId` is `<kit-name>.<file-name>` |
+| `void play(const char* eventId, float gain = 1.0f, const char* target = "", float pan = 0.0f)` | fire a kit event. `eventId` is `<kit-name>.<file-name>`. The PLAY carries `clamp(gain, 0, 1)` (NaN / infinity become 0). `pan` is -1 (left) to +1 (right) |
 | `void stop(const char* eventId, const char* target = "")` | stop a specific event |
 | `void stopAll(const char* target = "")` | stop everything |
 | `void ping()` | keep-alive / RTT probe |
@@ -32,22 +32,36 @@ source of truth.
 | Method | Description |
 |---|---|
 | `void playSine(float freqHz, float intensity, uint32_t durationMs, const char* target = "")` | one-shot sine (blocks ~`durationMs`). `intensity` 0..1 |
-| `void beginSine(float freqHz, float intensity, const char* target = "")` | start a continuous sine |
-| `void pumpSine()` | keep the device ring filled (call often from `loop()`) |
-| `void endSine()` | stop the continuous sine |
-| `bool sineActive()` | is a continuous sine running |
+| `Playback playSineSource(float freqHz, float intensity, uint32_t durationMs = 0, const char* target = "", float pan = 0.0f, bool loop = false)` | register a continuous sine and return a move-only `Playback` (`durationMs` 0 = runs until stopped) |
+| `void tick()` | mix the registered sources and send them (call every `loop()`) |
+
+Members of `Hapbeat::Playback` (= `HapbeatPlayback`):
+
+| Member | Description |
+|---|---|
+| `valid()` | false for an invalid handle obtained by passing bad values |
+| `id()` | the handle's id |
+| `isActive()` / `isStopped()` | is it playing / has it stopped |
+| `status()` / `deferredReason()` | the state (`Deferred` / `Active` / `Stopped`) and the reason for waiting. `deferredReason()` is `NoResolvedEndpoint` (no device matching the target found yet) / `UnknownClass` (no reply yet to the lease PING) / `LeaseUnavailable` (no lease available on a Gen 2 device) / `Superseded` (taken by another app; take it back with `reacquireStreamOwnership()`) |
+| `gain()` / `pan()` / `loop()` | current values |
+| `setGain()` / `setPan()` / `setLoop()` | change while playing |
+| `stop()` | stop just this one |
 
 ## Discovery / addressing
 
 | Method | Description |
 |---|---|
-| `bool discover(uint32_t timeoutMs = 1500)` | broadcast PING → register every device that replies (blocks the full timeout); sends then unicast |
+| `bool discover(uint32_t timeoutMs = 1500)` | broadcast PING → register every device that replies (blocks the full timeout). Commands then unicast, and streams (sine) are sent only to the devices found here |
 | `void poll()` | consume arrived PONGs (optional — sends do it too) |
-| `uint8_t deviceCount()` | live known devices (0 = sends broadcast) |
+| `uint8_t deviceCount()` | live known devices (0 = commands go by broadcast, streams are not sent) |
 | `IPAddress deviceIp()` | first known device IP |
-| `void setDeviceIp(IPAddress ip)` | pin an IP (never expires); `0.0.0.0` clears |
+| `void setDeviceIp(IPAddress ip)` | pin an IP as the command destination (never expires; not a stream destination); `0.0.0.0` clears |
 | `void setDeviceTimeout(uint32_t ms)` | liveness window (default 15000) |
-| `void setBroadcastOnly(bool on)` | always broadcast |
+| `void setBroadcastOnly(bool on)` | always broadcast commands (no effect on streams) |
+| `deviceIps(out, max)` | get the IPs of the known devices |
+| `streamClass(ip)` / `streamEndpoints(out, max)` | the stream generation (Gen 1 / Gen 2) and connection info |
+| `void reacquireStreamOwnership()` | take back stream ownership taken by another app |
+| `void setWarningHandler(fn)` | set where warnings are reported |
 
 `target`: `""` (every device) / `"player_1/pos_neck"` / `"*/pos_neck"` / `"*/*/group_2"`.
 Matching is **positional**, so `"group_2"` on its own is compared with the player

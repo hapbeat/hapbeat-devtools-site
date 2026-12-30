@@ -7,4 +7,6 @@ assert.equal(rewrite('```text\n[API](./cpp-api.md)\n```'), '```text\n[API](./cpp
 assert.equal(rewrite('[web](https://example.com/a.md)'), '[web](https://example.com/a.md)');
 assert.equal(rewrite('[other](../README.md)'), '[other](../README.md)');
 assert.equal(rewrite(rewrite('[API](./cpp-api.md)')), rewrite('[API](./cpp-api.md)'));
-console.log('Unreal doc links: 7 checks passed.');
+assert.equal(rewrite('[API](./cpp-api.md#types)', { locale: 'en' }), '[API](/en/docs/sdk-integration/unreal-sdk/cpp-api/#types)');
+assert.equal(rewrite(rewrite('[API](./cpp-api.md)', { locale: 'en' }), { locale: 'en' }), '[API](/en/docs/sdk-integration/unreal-sdk/cpp-api/)');
+console.log('Unreal doc links: 9 checks passed.');

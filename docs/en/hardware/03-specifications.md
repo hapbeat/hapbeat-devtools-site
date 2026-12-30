@@ -18,7 +18,7 @@ This page summarizes the specifications for each Hapbeat model and the certifica
 | Communication | Wi-Fi UDP (primary, unicast by default) / ESP-NOW (optional) | Wi-Fi UDP (primary, unicast by default) / ESP-NOW (optional) |
 | Haptic Output | 2 ch (left/right independent) / vibration actuators | 1 ch / vibration actuator |
 | Display | OLED (128×32, SSD1306) + LED | OLED (128×32, SSD1306) + LED |
-| Controls | 5 physical buttons + analog volume knob | 3 physical buttons |
+| Controls | 5 physical buttons + volume wheel | 3 physical buttons |
 | Battery | Lithium-ion (built-in, fixed) | Lithium-ion (built-in, fixed) |
 | Battery Capacity | TBD mAh | TBD mAh |
 | Continuous Use Time | TBD hours | TBD hours |
@@ -38,7 +38,7 @@ This page summarizes the specifications for each Hapbeat model and the certifica
 | Wi-Fi Standard | IEEE 802.11 b/g/n (2.4 GHz band only — 5 GHz not supported) |
 | Receive Ports | UDP 7700 / TCP 7701 (control / OTA) |
 | Advertise | mDNS `_hapbeat._udp` |
-| ESP-NOW | Channel configuration: synchronized with Bridge |
+| ESP-NOW | Channel: match the transmitter's channel (1 / 6 / 11) |
 | Encryption | WPA2 (STA) / WPA2 or open (SoftAP) |
 
 ## Certification
@@ -68,7 +68,7 @@ Hapbeat uses a fixed built-in lithium-ion battery. The following quality assuran
 
 ## Related Links
 
-- [Hapbeat Overview](./overview/) — product lineup and button operations
-- [Care Guide](./care/) — charging, handling precautions, disposal
-- [Troubleshooting](./troubleshooting/) — known issues and improvement roadmap
+- [Hapbeat Overview](/en/docs/hardware/overview/) — product lineup and button operations
+- [Care Guide](/en/docs/hardware/care/) — charging, handling precautions, disposal
+- [Troubleshooting](/en/docs/hardware/troubleshooting/) — known issues and improvement roadmap
 - [](/en/docs/concepts/communication-model/) — design decisions behind Wi-Fi UDP / ESP-NOW

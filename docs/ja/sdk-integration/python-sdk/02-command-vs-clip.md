@@ -42,9 +42,7 @@ hb.stop("rain.loop")    # clip は再生中のストリームを終了
 
 ## gain の扱い（素材の強さに掛ける）
 
-`gain` は kit manifest の `clip_gain`（素材の強さ）に掛ける倍率で、置き換えません。送る値は
-`clamp(clip_gain × gain, 0, 1)` で、command では PLAY の `gain` として送り、clip では SDK が
-source の PCM に掛けてから送ります（STREAM_BEGIN の `gain` は 1.0）。`gain` を省略すると 1
+`gain` は kit manifest の `clip_gain`（素材の強さ）と、触覚ファイルのイベントごとの `gain` に掛ける倍率で、置き換えません。送る値は `clamp(clip_gain × 触覚ファイルの gain × gain, 0, 1)` で（触覚ファイルが無ければ `clamp(clip_gain × gain, 0, 1)`）、command では PLAY の `gain` として送り、clip では SDK が source の PCM に掛けてから送ります（STREAM_BEGIN の `gain` は 1.0）。`gain` を省略すると 1
 （kit の `clip_gain` どおり）です。
 
 ```python
@@ -54,9 +52,11 @@ hb.play("rain.loop", gain=0.3)  # clip_gain × 0.3
 
 ## 注意
 
-- clip WAV は **16 kHz モノ PCM16** で用意してください（デバイスは 16 kHz 再生。
-  SDK は resample しません。非 16 kHz は警告のみ）。
-- 1 度に流せる clip は 1 本（session 単位）。新しい clip を流すと前の clip は
-  自動的に終了します。
+- clip WAV は PCM16（非圧縮）のモノかステレオで用意してください。SDK が 16 kHz
+  ステレオに揃えて（16 kHz 以外は線形補間で resample）から送ります。ただし、
+  元の素材を 16 kHz にそろえておくと、補間による劣化を避けられます。
+- 同時に流せる clip は複数です。同じ機器へ向かう clip は SDK が 16 kHz ステレオ
+  PCM16 に混ぜて 1 本の session で送り、機器が違えば別々の session で送ります。
+  `stop(id)` や `StreamPlayback.stop()` は、その 1 本だけを止めます。
 - 同じ id を `events` と `stream_events` の両方に書いた場合（Studio の BOTH）は
   clip 側が優先されます。

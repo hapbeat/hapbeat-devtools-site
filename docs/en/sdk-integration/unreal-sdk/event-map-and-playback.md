@@ -7,7 +7,7 @@ sidebar:
 
 # Event Maps and playback
 
-An Event Map is a Data Asset that centralizes the parameters of a haptic stimulus: Clip, Gain, Target, and Loop. Game code only decides when to play which entry; the Event Map adjusts the haptic type, intensity, destination, and duration.
+An Event Map is a Data Asset that centralizes the parameters of a haptic stimulus: Clip, Gain, Target, and Loop. Game code only decides when to play which entry; the Event Map adjusts the haptic type, intensity, destination, and whether playback continues (looping).
 
 ## Create an Event Map
 
@@ -19,7 +19,7 @@ Each entry has the following values:
 
 - `Id`: an automatically assigned GUID. It keeps references stable when entries are reordered; do not enter it manually.
 - `Clip`: the haptic clip to play, or an event already deployed to the device.
-- `Gain`: the entry's multiplier (part of the app gain), multiplied with the Kit manifest clip gain (`clip_gain`).
+- `Gain`: base intensity.
 - `Pan`: left/right placement.
 - `Target`: logical address of the Hapbeat that receives the event.
 - `Loop`: whether to continuously play a Stream Clip. Repeating a Command depends on the Kit definition.
@@ -39,7 +39,7 @@ Game event
 
 `Gain Multiplier`, `Pan`, and `Delay Seconds` are advanced pins. They adjust this call only, without changing the entry. A `Stream Clip` entry returns a `Hapbeat Stream Playback`, which can adjust Gain / Pan or Stop at runtime.
 
-For node inputs and return values, see [Blueprint nodes](./blueprint-nodes.md#1-play-an-event-map-entry).
+For node inputs and return values, see [Blueprint nodes](./blueprint-nodes.md#1-nodes-that-play-an-event-map).
 
 ## Play from C++
 

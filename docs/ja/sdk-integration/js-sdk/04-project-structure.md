@@ -31,7 +31,7 @@ Python SDK には `haptics.json`（kit を参照して target/gain を上乗せ�
 - **呼び出し側で指定**: `hb.play("sample-kit.sine_100hz", { target: "player_1/chest" })`
 - **既定値**: `connect({ defaultTarget: "*/chest" })`（呼び出し側 `target` が優先）
 
-target を省略すると `""`（全台ブロードキャスト）になります。
+target を省略すると `""`（全台）になります。
 
 ## web レイアウト（静的配信 + fetch）
 
@@ -132,12 +132,12 @@ const hb = await connect({
 });
 ```
 
-clip モードの WAV は **16 kHz PCM16** が必要です。SDK はリサンプルしません（非 16 kHz は
-警告）。clip モードの詳細は [](/docs/sdk-integration/js-sdk/command-vs-clip/) を参照。
+clip モードの WAV は PCM16 のモノ／ステレオで用意してください（16 kHz 以外は SDK が
+16 kHz ステレオに resample しますが、素材を 16 kHz にそろえると劣化がありません）。clip モードの詳細は [](/docs/sdk-integration/js-sdk/command-vs-clip/) を参照。
 
 ## オーサリングのフロー
 
-1. [Hapbeat Studio](https://devtools.hapbeat.com) で kit を編集（クリップ・素材の強さ（clip_gain）・command/clip）。
+1. [Hapbeat Studio](https://studio.hapbeat.com/) で kit を編集（クリップ・素材の強さ（clip_gain）・command/clip）。
 2. kit フォルダ（manifest + `stream-clips/`）をアプリに置く（web: `public/`、node: 任意の dir）。
 3. manifest を `fetch`（web）/ `readFile`（node）で読み、`EventMap.fromManifest(manifest)` を `connect` に渡す。
 4. clip モードを使うなら `clipBase` を WAV の置き場所（URL prefix / dir）に向ける。

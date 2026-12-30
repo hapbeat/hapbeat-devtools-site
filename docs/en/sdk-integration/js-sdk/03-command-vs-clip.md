@@ -60,6 +60,7 @@ the WAV with `clipLoader` before streaming. The default loader switches per envi
 |---|---|---|
 | Node | directory path | `fs.readFile` |
 | Browser | URL prefix | `fetch` |
+| React Native | URL prefix (http(s)) | `fetch` |
 
 ```ts
 // Browser: resolve a kit served as static assets by URL
@@ -99,27 +100,24 @@ hb.play("rain.loop");              // fires at the clip_gain (the kit's value) a
 hb.play("rain.loop", { gain: 0.3 }); // fires at clip_gain × 0.3
 ```
 
-`gain` is 0 or more (1 = as authored) and may exceed 1. Only the final product is capped to 0–1. There is no API to modulate gain over
-the course of a clip already playing (for continuous modulation, see
-[Not implemented](/en/docs/sdk-integration/js-sdk/streaming-live/), which uses `openStream`).
+`gain` is 0 or more (1 = as authored) and may exceed 1. Only the final product is capped to 0–1. You can change the strength and left/right balance during playback by
+rewriting `gain` / `pan` on the `StreamPlayback` returned by `playStream(id)` (clip) or
+`streamPcm()`.
 
 ## clip WAV constraints
 
-- Prepare clip WAVs as **16 kHz mono PCM16**. The device plays at 16 kHz and **the SDK does
-  not resample** (non-16 kHz only produces a warning).
-- Only **one** stream can run at a time (per session). Starting a new clip, `streamPcm`, or
-  `openStream` automatically ends the previous stream.
+- Prepare clip WAVs as mono or stereo PCM16 (uncompressed). The SDK aligns them to 16 kHz
+  stereo (resampling by linear interpolation when the rate is not 16 kHz) and mixes them.
+  Keeping the source at 16 kHz avoids any degradation.
+- Multiple clips, `streamPcm`, and `openStream` can play at the same time. Those going to
+  the same device are mixed into a single session, and `StreamPlayback.stop()` stops only that one.
 - If you write the same id into both `events` and `stream_events` (Studio's BOTH), then on
   manifest load `stream_events` overrides last, so **the clip side wins**.
 
-## clip targeting difference between Browser and Node
+## Browser constraints
 
-A command-mode `target` works the same on both transports. In clip mode, however, behavior
-differs when going through the helper (Browser).
-
-- **Browser (via helper WS)**: clip playback reaches **every device** the helper recognizes
-  (per-device clip targeting is unsupported). Also, `targetTimeUs` is **ignored** through the
-  helper, so playback is always immediate.
-- **Node (direct UDP)**: clip can be addressed with `target` just like command.
+Both command-mode and clip-mode `target` can narrow to individual devices on both Node and
+Browser. The only constraint on the browser (via helper WS) is `targetTimeUs`, which is
+**ignored** through the helper, so playback is always immediate.
 
 For details on the target syntax, see [](/en/docs/concepts/group-player-addressing/).

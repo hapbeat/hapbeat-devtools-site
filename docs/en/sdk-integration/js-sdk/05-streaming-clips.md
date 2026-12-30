@@ -16,13 +16,11 @@ see [](/en/docs/sdk-integration/js-sdk/streaming-live/).
 
 ## WAV requirements
 
-Clip-mode WAVs are **16 kHz / mono / PCM16**. The SDK only parses the WAV header with
-`parseWav()` to extract the PCM16 byte stream — it **does not resample**. Loading anything
-other than 16 kHz produces a warning, and the pitch will be off on the device.
-
-```text
-[hapbeat] clip "rumble.wav" is 44100Hz; device expects 16000Hz (pitch will be off)
-```
+Clip-mode WAVs are mono or stereo PCM16 (uncompressed). The SDK parses the WAV header with
+`parseWav()` to extract the PCM16 byte stream. `parseWav()` only parses the header and does not
+warn about the sample rate. Material that is not 16 kHz is resampled to 16 kHz stereo by linear
+interpolation when the SDK mixes it into the stream (no warning is emitted). Keeping the source
+at 16 kHz avoids any interpolation degradation.
 
 Hapbeat Studio writes clips out as `stream-clips/*.wav`, so they are normally already in
 this format. For specifying the `clipBase` + `clipLoader` location, see
@@ -39,7 +37,7 @@ On the wire, the flow has three stages:
 
 | Message | Role |
 |---|---|
-| `STREAM_BEGIN` | Once. Declares metadata such as sampleRate / channels / gain / target |
+| `STREAM_BEGIN` | Starts the session. Declares metadata such as sampleRate / channels / gain / target. For Stream Gen 2 devices, the same BEGIN is resent before the first 3 DATA messages and then every 500 ms, in case one is dropped |
 | `STREAM_DATA` | Per chunk. Sent `streamSendAheadSec` ahead of its playback time |
 | `STREAM_END` | Delayed until the clip has **fully played out**, then sent |
 
@@ -76,28 +74,41 @@ same way as a clip. It is meant for a one-shot synthesized cue.
 hb.streamPcm(pcm, { channels: 2, sampleRate: 16000, gain: 0.6 });
 ```
 
-Setting `channels: 2` lets you carry L/R separately. Since the `play()` wire has **no
-pan**, writing the L/R into the PCM directly is the only way to produce a **directional
-cue** such as "came from the right" or "came from the left." The `sampleRate` default is
+Setting `channels: 2` lets you carry L/R separately. A **directional cue** such as "came from
+the right" or "came from the left" can also be added with `play(id, { pan })`; for synthesized
+PCM it can also be expressed with the L/R of `channels: 2`. The `sampleRate` default is
 `16000` and the `channels` default is `1`.
 
-## One session = one stream
+## Mixing multiple sources
 
-There is **only one stream at a time** per session. Starting any of a new clip `play()`,
-`streamPcm()`, or `openStream()` cancels the in-progress stream, stopping the previous one.
-Note that if you want to layer multiple sources, the SDK does not mix them (that is the
-app's responsibility).
+You can play multiple clip `play()` / `streamPcm()` / `openStream()` calls at the same time.
+Sources going to the same device are mixed into 16 kHz stereo and sent as a single session;
+sources going to different devices are sent in separate sessions. `stop()` stops only that one.
 
 ## gain is applied only once
 
 The `gain` (app gain) for a clip / `streamPcm()` is multiplied with the material strength
 (the clip's `clip_gain`, 1 for `streamPcm()`) into `clamp(clip_gain × gain, 0, 1)`, and the SDK
-applies it **once to the source PCM** before sending (`STREAM_BEGIN`'s `gain` is 1.0). You cannot change gain dynamically
-during playback (mid-clip gain/pan tween is not implemented).
+applies it **once to the source PCM** before sending (`STREAM_BEGIN`'s `gain` is 1.0). The `gain` / `pan` / `loop` of a `StreamPlayback`
+can be rewritten during playback.
 
 If you want to **continuously modulate** intensity or direction during playback, use a
 persistent stream (`openStream()`), where you write chunks yourself without pacing. For
 details, see [](/en/docs/sdk-integration/js-sdk/streaming-live/).
+
+## Playback handle (StreamPlayback)
+
+Clip playback and `streamPcm()` return a `StreamPlayback` for each source.
+
+| Item | Meaning |
+|---|---|
+| `status` | `Deferred` (waiting) / `Active` (sending) / `Stopped` (stopped) |
+| `deferredReason` | Why it is waiting: `NoResolvedEndpoint` / `UnknownClass` / `LeaseUnavailable` / `Superseded` |
+| `lostReason` | Why it was stopped, e.g. the device sent `STOP_ALL` or another app took over |
+| `gain` / `pan` / `loop` | Can be changed during playback |
+| `stop()` | Stops only that one |
+
+With `connect({ onStreamLost })` you get notified when the device sent `STOP_ALL`, another app took over, and so on. After another app takes over, you can take it back with `hb.reacquireStreamOwnership()` (Node / React Native). You can check the destinations with `hb.devices()` / `hb.streamEndpoints()`, and receive changes through `onStreamEndpointChanged`.
 
 ## Next reads
 

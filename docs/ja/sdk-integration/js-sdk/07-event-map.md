@@ -109,7 +109,7 @@ manifest 形と event id の規約は [](/docs/concepts/event-id-and-kit/)、mod
 2. その id の `EventDef.streaming` を見て **command / clip を分岐**する。
    - `streaming: false` → PLAY 指示を送る（デバイスが clip を再生）。
    - `streaming: true` → `clip` の WAV を `clipBase` + `clipLoader` で読み込み、
-     16 kHz mono PCM16 として UDP ストリーミングする（送る値は source の PCM に掛ける）。
+     16 kHz ステレオの PCM16 にそろえて UDP ストリーミングする（送る値は source の PCM に掛ける）。
 - `eventMap` を渡さない場合は全イベントが command モード扱いで、`clip_gain` は `1.0`
   として扱います（送る値 = `clamp(gain, 0, 1)`）。
 
@@ -124,11 +124,11 @@ JS の `EventMap` は **manifest-only** です。Python SDK が持つ次の機�
 - **`target` / `mode` フィールドはない** — `EventDef` は targeting を持ちません。
   command / clip の判定は `streaming` フラグだけで行います。
 - **`kit_dir` 解決はない** — clip の WAV は `kit_dir` ではなく接続オプションの
-  `clipBase`（Node: ディレクトリパス / Browser: URL プレフィックス）と `clipLoader`
+  `clipBase`（Node: ディレクトリパス / Browser・React Native: URL プレフィックス）と `clipLoader`
   で解決します。
-- **loop 駆動の自動停止はない** — `loop: true` は manifest 由来のメタデータとして
-  保持されるだけで、JS の `EventMap` 自体は停止制御をしません。停止は `stop(id)` /
-  `stopAll()` を明示的に呼びます。
+- **loop の自動停止はない** — clip モードの `loop: true` のイベントは、SDK が WAV を
+  繰り返して流し続け、`stop(id)` / `stopAll()` を呼ぶまで止まりません（`EventMap` 自体は
+  停止を制御しません）。command モードの loop は、デバイス側の再生に任されます。
 
 ## 次に読む
 

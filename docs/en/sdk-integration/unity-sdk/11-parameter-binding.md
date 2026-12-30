@@ -99,7 +99,7 @@ Zone_Root (← ★ attach Trigger here)
 └─ SourceObject (← reachable via binding source path "SourceObject")
 ```
 
-If the Trigger is on the zone root, all child GameObjects become reachable as binding sources via the preset (no hierarchy constraint). This is the **pattern that maximizes EventMap management**.
+If the Trigger is on the zone root, all child GameObjects become reachable as binding sources via the preset (without running into the hierarchy constraint). This is the **pattern that maximizes EventMap management**.
 
 → Showcase Z3 uses this pattern: SequenceTrigger on the `Z3_Fishing` root, with `FishingObject` as the child source.
 
@@ -136,7 +136,7 @@ private void Update() {
 | Share the same binding across multiple Triggers | **Linked preset** (auto-attach) |
 | Compute the modulator from combined game state (thresholds, multi-value composition) | **Script-driven** |
 
-Showcase Z3 is the canonical example of Linked preset; Z5 is the canonical example of script-driven. Reading both side by side helps develop intuition for which to use.
+In the Showcase, **Z3 is the canonical example of Linked preset, and Z5 is the canonical example of script-driven**. Reading both side by side helps develop intuition for which to use.
 
 ## Driving from Script (Imperative Pattern)
 
@@ -152,7 +152,7 @@ Decision guide:
 
 ### How Gain Changes Are Kept Smooth
 
-Regardless of which approach is used, the SDK's mixer thread **linearly interpolates gain per sample**, so even abrupt slider movements arrive at the device as a continuous change rather than a staircase every 16ms (one chunk). Without this, sudden gain jumps at chunk boundaries would disturb the ADPCM predictor and cause warbling/distortion.
+Regardless of which approach is used, the SDK's mixer thread **linearly interpolates gain per sample**, so even abrupt slider movements arrive at the device as a continuous change rather than a staircase every 10 ms (one chunk). Without this, sudden gain jumps at chunk boundaries would show up as steps (noise) in the vibration.
 
 In other words: whether you use ParameterBinding or write to `GainMultiplier` from script, **the perceived smoothness on the device is essentially the same**. Choose based on whether you prefer Inspector wiring or code.
 

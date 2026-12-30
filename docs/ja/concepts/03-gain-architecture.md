@@ -81,11 +81,11 @@ Kit 側を触らずに、ランタイムの状況に応じた強弱だけ動的�
 | 「このクリップは全体的に強すぎる」 | Studio で素材の強さ（`clip_gain`）を下げる |
 | 「この Event だけ少し弱く」 | EventMap の gain を下げる |
 | 「ゲーム中の状況で強弱を変える」 | コード or ParameterBinding でアプリの倍率 |
-| 「全 Event を一時的にミュート」 | `HapbeatManager.SetGlobalGain(0)` 相当（実装は SDK 次第） |
+| 「全 Event を一時的にミュート」 | アプリ側で自分の倍率を 0 にする、または再生を止める（Unity SDK では `HapbeatManager.StopAll()`。全体の倍率を変える API は無い） |
 
 ## 関連
 
 - [](/docs/tools/studio/kit-design/) — Studio での素材の強さ（`clip_gain`）の決め方
 - [](/docs/sdk-integration/unity-sdk/event-map/) — EventMap gain の編集
 - [](/docs/sdk-integration/unity-sdk/parameter-binding/) — 動的 gain マッピング
-- [Fire と Clip の違い](./fire-vs-clip/) — mode による gain の扱いの違い
+- [Fire と Clip の違い](/docs/concepts/fire-vs-clip/) — mode による gain の扱いの違い

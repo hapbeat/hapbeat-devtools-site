@@ -36,6 +36,10 @@ GitHub アカウントがあれば追加登録不要で投稿できます。
 |---|---|---|
 | Web デザインツール (Studio) | hapbeat-studio | <https://github.com/hapbeat/hapbeat-studio/issues> |
 | Unity SDK | hapbeat-unity-sdk | <https://github.com/hapbeat/hapbeat-unity-sdk/issues> |
+| Unreal SDK | hapbeat-unreal-sdk | <https://github.com/hapbeat/hapbeat-unreal-sdk/issues> |
+| Python SDK | hapbeat-python-sdk | <https://github.com/hapbeat/hapbeat-python-sdk/issues> |
+| JavaScript SDK | hapbeat-js-sdk | <https://github.com/hapbeat/hapbeat-js-sdk/issues> |
+| Arduino | hapbeat-arduino | <https://github.com/hapbeat/hapbeat-arduino/issues> |
 | Helper (daemon) | hapbeat-helper | <https://github.com/hapbeat/hapbeat-helper/issues> |
 | 仕様 (Contracts) | hapbeat-contracts | <https://github.com/hapbeat/hapbeat-contracts/issues> |
 | このサイト | hapbeat-devtools-site | <https://github.com/hapbeat/hapbeat-devtools-site/issues> |

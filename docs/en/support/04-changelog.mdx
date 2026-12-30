@@ -16,19 +16,32 @@ Versions that are **actually published** on each distribution channel (PyPI / np
 
 Device firmware is not listed here. Studio's **Manage → Firmware** tab always shows the latest release plus the archived ones.
 
+## Before updating to 1.0
+
+The name of a clip's strength changed from `intensity` to `clip_gain` (in the Kit manifest, the cue table and Unity's Event Map). If you open a Kit saved with Studio 0.8 or earlier in Studio 1.0, **a clip strength you lowered in Studio is read as 1, and the next save overwrites it with 1**. If you have Kits with changed strengths, do one of the following.
+
+- **Before opening, rewrite the name.** Close Studio and Unity, back up the folder, then run the [conversion script](https://github.com/hapbeat/hapbeat-studio/blob/master/scripts/rename-intensity-to-clip-gain.py). The values do not change. Without `--write`, it only lists the files it would rewrite. In Unreal, press **Refresh Clip Gains** on the Event Map after converting.
+
+  ```bash
+  python rename-intensity-to-clip-gain.py <work folder> --write
+  ```
+
+- **After opening, set the strengths again.** Set them in Studio's Kit tab and press **Save Folder**.
+
 ## How you find out about updates
 
 You don't have to come here — each tool tells you while you use it. How often depends on the kind of notice:
 
-- **Notices you have to dismiss** (banners, chips) appear **once per version**. Dismiss one and it stays gone until an even newer release appears — pinning a version while you work never means closing the same thing every session.
+- **Required warnings** (such as the banner shown when Helper is too old to work) reappear every time you reopen Studio, even if you dismiss them, so that a state where things don't work is not overlooked. A dismissal lasts only while Studio stays open.
+- **"A newer version is available" notices** are toasts with no dismiss control, shown **once per version**. They do not reappear until an even newer release appears, so pinning a version while you work never means being notified every session. The Studio desktop app does not show this notice, because Helper is updated together with the app.
 - **Notices that just scroll past** (a Console or log line) cost nothing to ignore, so they appear once per run. Never seeing them again after one missed glance would be worse.
 
 | Tool | How it tells you | How often |
 |---|---|---|
-| **Studio** | A header chip when the connected Helper has a newer release; a chip in the device detail when a device has newer firmware | Chip: once per version (device detail is always shown) |
+| **Studio** | A notification (toast) shown once when the connected Helper has a newer release; "v◯ available" in the device detail when a device has newer firmware | Helper notification: once per version (device detail is always shown) |
 | **hapbeat-helper** | One line at startup. `hapbeat-helper version` checks on demand (`--no-update-check` disables it) | Every start |
 | **Unity SDK** | One Console line at Editor startup. `Hapbeat → Diagnostics → Check for SDK Updates` checks on demand | Once per Editor session |
-| **Python SDK** | One line when you run the `hapbeat` command (`HAPBEAT_NO_UPDATE_CHECK=1` disables it) | Once a day (immediately for a new version) |
+| **Python SDK** | One line when you run the `hapbeat` command (`HAPBEAT_NO_UPDATE_CHECK=1` disables it) | Once every 24 hours (immediately for a new version) |
 | **JavaScript SDK** | `npm outdated @hapbeat/sdk` | Manual |
 | **Arduino** | The library update indicator in PlatformIO / Arduino IDE | Manual |
 
@@ -36,19 +49,20 @@ You don't have to come here — each tool tells you while you use it. How often 
 
 ### Tools
 
-- [Hapbeat Studio](/docs/tools/studio/changelog/)
-- [hapbeat-helper](/docs/tools/helper/changelog/)
+- [Hapbeat Studio](/en/docs/tools/studio/changelog/)
+- [hapbeat-helper](/en/docs/tools/helper/changelog/)
 
 ### SDKs
 
-- [Unity SDK](/docs/sdk-integration/unity-sdk/changelog/)
-- [Python SDK](/docs/sdk-integration/python-sdk/changelog/)
-- [JavaScript SDK](/docs/sdk-integration/js-sdk/changelog/)
-- [Arduino](/docs/sdk-integration/arduino-sdk/changelog/)
+- [Unity SDK](/en/docs/sdk-integration/unity-sdk/changelog/)
+- [Unreal SDK](/en/docs/sdk-integration/unreal-sdk/changelog/)
+- [Python SDK](/en/docs/sdk-integration/python-sdk/changelog/)
+- [JavaScript SDK](/en/docs/sdk-integration/js-sdk/changelog/)
+- [Arduino](/en/docs/sdk-integration/arduino-sdk/changelog/)
 
 ### Firmware
 
-- [Device firmware](/docs/hardware/device-firmware/changelog/)
+- [Device firmware](/en/docs/hardware/device-firmware/changelog/)
 
 ### Specification
 

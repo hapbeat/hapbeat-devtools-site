@@ -56,7 +56,7 @@ Defaults: empty `App Name`; `Ping Interval` 5 seconds (1–60); `Stream Send Ahe
 
 ## Content Browser
 
-Right-click in the Content Browser and choose `Create → Hapbeat` to create these assets.
+In the Content Browser, choose **Add** (or right-click an empty area) → **Hapbeat** to create these assets.
 
 | Asset | Class | Purpose |
 | --- | --- | --- |
@@ -71,10 +71,11 @@ Search for `Hapbeat` in an Actor's `Add Component` menu to add SDK components.
 
 | Component | Purpose |
 | --- | --- |
-| `Hapbeat Trigger Component` | Basic component that fires or stops an Event Map entry at any time. |
-| `Hapbeat Collision Trigger Component` | Fires from Hit or Begin Overlap. |
-| `Hapbeat Sequence Component` | Handles three-stage haptics: start / loop / stop. |
+| `Hapbeat Collision Trigger` | Fires from Hit or Begin Overlap. |
+| `Hapbeat Sequence` | Handles three-stage haptics: start / loop / stop. |
 | `Hapbeat Tick Emitter` | Fires a tick for each continuous-value threshold crossing. |
 | `Hapbeat Parameter Binding` | Applies an Actor, UI, or external value to Stream Gain or Pan. |
+
+`Hapbeat Trigger Component` (`UHapbeatTriggerComponent`) is a C++ base class that does not appear in Add Component. To play an entry once from a Blueprint, use the `Play Event (Hapbeat)` node.
 
 See [Blueprint nodes](./blueprint-nodes.md) and [C++ API](./cpp-api.md) for component properties, Blueprint nodes, and C++ functions.

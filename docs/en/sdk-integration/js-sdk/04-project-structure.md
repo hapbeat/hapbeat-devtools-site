@@ -31,7 +31,7 @@ clip_gain / clip. There are two ways to decide the target:
 - **Specify at the call site**: `hb.play("sample-kit.sine_100hz", { target: "player_1/chest" })`
 - **Default value**: `connect({ defaultTarget: "*/chest" })` (the call-site `target` takes precedence)
 
-If you omit the target, it becomes `""` (broadcast to all).
+If you omit the target, it becomes `""` (all devices).
 
 ## web layout (static serving + fetch)
 
@@ -132,8 +132,8 @@ const hb = await connect({
 });
 ```
 
-clip-mode WAVs must be **16 kHz PCM16**. The SDK does not resample (non-16 kHz produces a
-warning). For details on clip mode, see [](/en/docs/sdk-integration/js-sdk/command-vs-clip/).
+Prepare clip-mode WAVs as mono / stereo PCM16 (the SDK resamples anything other than 16 kHz to
+16 kHz stereo, but keeping the source at 16 kHz avoids any degradation). For details on clip mode, see [](/en/docs/sdk-integration/js-sdk/command-vs-clip/).
 
 ## Authoring flow
 

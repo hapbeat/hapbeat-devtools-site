@@ -3,21 +3,21 @@ title: Fire vs. Clip
 kind: explanation
 description: The fundamental differences between the two haptic event delivery modes — Fire (command) and Clip (stream) — and guidance on which to choose for each use case.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 For each haptic Event in Hapbeat, you choose to send it as either **Fire** or **Clip**. Because multiple approaches can achieve the same haptic experience, the choice involves **tradeoffs between latency, bandwidth, and flexibility**. This page consolidates the decision criteria in one place.
 
 ## Two Delivery Methods
 
-In the manifest, the delivery method is determined by **which bucket the Event is in** ([DEC-031](https://github.com/Hapbeat/hapbeat-sdk-workspace/blob/master/docs/decision-log.md#DEC-031)).
+In the manifest, the delivery method is determined by **which bucket the Event is in** (DEC-031).
 
 | Common name | Manifest bucket | On the wire | Payload | Primary use |
 |---|---|---|---|---|
 | **Fire** | `events` (command) | PLAY/STOP packet with Event ID | Command (a few bytes) | Short one-shot effects |
 | **Clip** | `stream_events` (stream) | STREAM_BEGIN / STREAM_DATA / STREAM_END | AudioClip-derived PCM streaming | Long-form, dynamic modulation, prototyping |
 
-Placing the same Event ID in **both buckets** expresses "playable as either Fire or Clip (= BOTH mode)." In Studio's EventMap UI, toggle between FIRE / CLIP / BOTH using the radio buttons.
+Placing the same Event ID in **both buckets** expresses "playable as either Fire or Clip (= BOTH mode)." In Studio's Kit tab, switch with each event's Playback mode (FIRE / CLIP / BOTH); you can also change all events at once with "Change all…".
 
 > Up through schema 1.x, entries had a `mode: "command" | "stream_clip" | "stream_source"` field. In schema 2.0.0 this was replaced by bucket separation, and the `mode` field and `stream_source` mode were removed.
 
@@ -29,7 +29,7 @@ Placing the same Event ID in **both buckets** expresses "playable as either Fire
 | What travels over the wire | Event ID + parameters — **a few bytes** | PCM chunks (`STREAM_BEGIN` / `STREAM_DATA` / `STREAM_END`) |
 | Latency | A few ms / stable | Tens of ms / environment-dependent |
 | Duration | A few ms to several seconds (within Kit partition capacity) | Arbitrary (tens of seconds, loopable) |
-| Dynamic control | `gain` only (fixed per fire) | `gain` / pan modulatable during playback |
+| Dynamic control | `gain` and `pan` (fixed per fire) | `gain` / `pan` modulatable during playback |
 | Stop immediacy | Immediate | Already-sent buffer plays out before stopping |
 | Wireless bandwidth usage | Minimal | Continuous consumption |
 
@@ -82,7 +82,7 @@ Does the haptic fit within a few seconds?
    └─ Clip
 ```
 
-**Typical workflow**: Prototype with Clip → once finalized, switch to Fire and commit to the Kit. Just toggle the FIRE / CLIP / BOTH radio in Studio's EventMap — no other migration steps are needed. Leaving it on BOTH means the Kit can be played in either mode after distribution.
+**Typical workflow**: Prototype with Clip → once finalized, switch to Fire and commit to the Kit. Just switch the Playback mode (FIRE / CLIP / BOTH) in Studio's Kit tab — no other migration steps are needed. Leaving it on BOTH means the Kit can be played in either mode after distribution.
 
 ## How Gain Is Applied Differently
 
@@ -90,7 +90,7 @@ The [gain multiplication chain](/en/docs/concepts/gain-architecture/) is common 
 
 | Mode | When gain is applied |
 |---|---|
-| Fire | Once on the device when the command is received |
+| Fire | The sender computes `clip_gain × app_gain` (clamped to 0–1) once per fire and puts it in the PLAY `gain`; the device plays back with that value |
 | Clip | Multiplied per PCM chunk on the SDK / Helper side → streamed |
 
 This means that in Clip mode **a gain change takes effect from the next chunk** (suitable for continuous modulation). In Fire mode, you cannot dynamically change intensity mid-playback — a new fire (new command) is required.
@@ -99,13 +99,13 @@ This means that in Clip mode **a gain change takes effect from the next chunk** 
 
 | | Studio display | Manifest storage | Unity SDK API |
 |---|---|---|---|
-| Fire | `▶ FIRE` | `events.<id>` | `HapbeatManager.Play(eventId, gain)` |
+| Fire | `> FIRE` | `events.<id>` | `HapbeatManager.Play(eventId, gain)` |
 | Clip | `♪ CLIP` | `stream_events.<id>` | `HapbeatManager.StreamAudioClip(clip, gain)` |
-| BOTH | `▶♪ BOTH` | Same ID in both buckets | Both of the above (choose as appropriate) |
+| BOTH | `>♪ BOTH` | Same ID in both buckets | Both of the above (choose as appropriate) |
 
 ## Helper's Role (Note)
 
-Clip streaming works as long as the **SDK sends UDP directly to the device**. Helper is not required — it is an **optional tool** used for Studio playback testing and as a host-side relay during SDK development. The minimum runtime configuration is just the SDK + Hapbeat device.
+Clip streaming works as long as the **SDK sends UDP directly to the device**. Helper is an **optional tool** used for Studio playback testing and as a host-side relay during SDK development (only the browser-based JS SDK goes through Helper, because browsers cannot send UDP directly). The minimum runtime configuration is just the SDK + Hapbeat device.
 
 ## See Also
 

@@ -15,12 +15,12 @@ The wiring of each zone (which GameObject holds which component), its scripts, a
 
 1. In the Unity Editor: **Window → Package Manager → Hapbeat SDK → Samples → Showcase → Import**
 2. Open `Assets/Samples/Hapbeat SDK/<version>/Showcase/Showcase.unity`
-3. Bring your Hapbeat device online via Studio or Helper, then hit **Play**
+3. Power on your Hapbeat device, connect it to the same Wi-Fi as your PC, then hit **Play**
 
 The EventMap, Kit, and AudioClips are bundled with the sample, so no extra preparation is needed. If you modify the sample, copy the Showcase folder to another location inside `Assets/` before editing, so that a re-import does not overwrite it.
 
 :::note[Timing of sound and haptics]
-Audio output latency differs per environment, so the haptics may be felt before the sound. This is expected. Under **Latency Compensation** in `Hapbeat → Open Settings`, raise **Haptic Delay (ms)** gradually to add delay to the haptics and line them up. For details, see <a href="/en/docs/sdk-integration/unity-sdk/getting-started/#align-the-timing-of-sound-and-haptics" target="_blank" rel="noopener noreferrer">Align the timing of sound and haptics</a>.
+Audio output latency differs per environment, so the haptics may be felt before the sound. This is expected. While in Play mode, under **Sound / Haptics Offset** in `Hapbeat → Open Settings`, raise **Offset (ms)** gradually to add delay to the haptics and line them up. For details, see <a href="/en/docs/sdk-integration/unity-sdk/getting-started/#align-the-timing-of-sound-and-haptics" target="_blank" rel="noopener noreferrer">Align the timing of sound and haptics</a>.
 :::
 
 ## Zones

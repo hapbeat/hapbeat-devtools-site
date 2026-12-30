@@ -9,6 +9,8 @@
  *
  * 素材 (public/showcase/<id>/ に置き、サイトルートからのパスで指定する):
  *   - thumbnail: '/showcase/<id>/thumb.webp' — 一覧カードの画像。16:9 (1280x720)。
+ *   - planThumbnail: '/showcase/<id>/plan-thumb.webp' — プリセット作成・受け取りページのタイルの画像。
+ *     16:9 (480x270)。XR Kaigi 2026 のブース資料 (チラシ) に使ったスクショから作る。無ければ thumbnail を使う。
  *   - video: '/showcase/<id>/pv.mp4' — 詳細ページ上部でループ再生する 15 秒前後の PV
  *     (H.264 + AAC。音を消した状態で自動再生し、操作バーで音を出せる)。thumbnail をポスターに使う。
  *   - flow[].shot: '/showcase/<id>/shot-N.webp' — 体験の流れの各ステップのスクショ (1 ステップ 1 枚、
@@ -50,7 +52,7 @@ export interface ShowcaseDemo {
   /**
    * Hub で選べる設定 (各デモの hapbeat-demo-session.json の options の写し)。
    * リモコン用プランの作成ページで使う。descriptor を変えたらここも合わせる。
-   * when: 他の設定がこの値のときだけ有効 (例: volley の points は scene が block / match のとき)。
+   * when: 他の設定がこの値のときだけ有効 (例: volley の tutorial は scene が block / receive のとき)。
    */
   hubOptions?: HubOption[];
   title: string;
@@ -77,7 +79,15 @@ export interface ShowcaseDemo {
   /** カード下部の短い要点 (2〜3 個) */
   meta: string[];
   thumbnail?: string;
+  /** プリセット作成・受け取りページのタイルの画像 (無ければ thumbnail) */
+  planThumbnail?: string;
   video?: string;
+  /**
+   * 第三者の作品に Hapbeat の触覚を足したデモの原作の表記。text はカードと詳細ページに、
+   * note と links (原作の公式ページ等。新しいタブで開く) は詳細ページに出す。
+   * 原作は再配布しないので、ダウンロード・ソースのリンクは入れない。
+   */
+  credit?: { text: string; note?: string; links: { label: string; href: string }[] };
   /** false にすると一覧・詳細ページとも生成しない (展示会ごとに一時的に外す等) */
   published?: boolean;
 }
@@ -94,7 +104,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     description:
       'ジャングルの空き地で、大きな T-Rex と出会う体験です。咆哮の地響き、頭をなでる感触を Hapbeat の振動で体に返します。コントローラは使わず、ハンドトラッキングの素手で操作します。',
     flow: [
-      { text: '人差し指を立てて合図すると、T-Rex がジャングルの空き地に現れて近づいてくる', shot: '/showcase/trex-encounter/shot-1.webp', alt: 'ジャングルの空き地を近づくT-Rex' },
+      { text: 'T-Rex がジャングルの空き地に現れて近づいてくる', shot: '/showcase/trex-encounter/shot-1.webp', alt: 'ジャングルの空き地を近づくT-Rex' },
       { text: '目の前で大きく口を開けて咆哮する', shot: '/showcase/trex-encounter/shot-2.webp', alt: '目の前で大きく口を開けて咆哮' },
       { text: 'ハッチから肉のトレイがせり上がる。骨をつかんで差し出す', shot: '/showcase/trex-encounter/shot-3.webp', alt: 'ハッチから肉のトレイがせり上がる' },
       { text: 'T-Rex が近づき、差し出した肉にかぶりつく', shot: '/showcase/trex-encounter/shot-4.webp', alt: '手に持った肉にかぶりつく' },
@@ -111,6 +121,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/trex-encounter/thumb.webp',
+    planThumbnail: '/showcase/trex-encounter/plan-thumb.webp',
     video: '/showcase/trex-encounter/pv.mp4',
   },
   {
@@ -152,20 +163,21 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
       { id: 'round_seconds', label: '試合の長さ', default: '30', values: [{ value: '30', label: '30秒' }, { value: '60', label: '60秒' }] },
       { id: 'difficulty', label: '相手の強さ', default: 'normal', values: [{ value: 'normal', label: 'ふつう' }, { value: 'strong', label: '強い' }] },
       { id: 'mode', label: 'モード', default: 'match', values: [{ value: 'match', label: '試合' }, { value: 'free', label: 'フリープレイ' }] },
+      { id: 'aim_assist', label: '照準補正', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }] },
     ],
     title: 'Energy Duel',
     categories: ['vr-hands', 'game'],
     icon: '⚡',
     hue: 290,
-    tagline: '手を握って溜め、突き出して開けばエネルギー弾。腕を横に構えればシールド。動き回る AI と撃ち合う 1 人用対戦。',
+    tagline: '手を握って溜め、突き出して開けばエネルギー弾。腕を横に構えて手を握ればシールド。動き回る AI と撃ち合う 1 人用対戦。',
     description:
       'ハンドトラッキングで遊ぶ 1 対 1 の撃ち合いです。何も持たない手からエネルギー弾を放ち、相手の弾は腕のシールドで受けるか、体をかわして避けます。溜め・発射・ガード・ガード割れ・被弾を、それぞれ違う触覚で返すのが主役です。',
     flow: [
       { text: '撃つ: 手を握ってから突き出して開くと、エネルギー弾が飛ぶ', shot: '/showcase/energy-duel/shot-2.webp', alt: 'パーに開いてLv3弾を発射' },
       { text: '溜める: 長く握るほど弾が大きく強くなる（3 段階）', shot: '/showcase/energy-duel/shot-1.webp', alt: '拳にLv2のエネルギー球とリング' },
-      { text: 'ガード: 腕を横に構えるとシールド。3 発受けると割れるので、反対の腕に持ち替える', shot: '/showcase/energy-duel/shot-3.webp', alt: '前腕の八角形シールドが割れる瞬間' },
-      { text: '打ち消し: 飛んでくる相手の弾に撃ち当てて消す', shot: '/showcase/energy-duel/shot-4.webp', alt: '自分の弾と相手の弾がぶつかる' },
-      { text: '試合: 30 秒間、動き回る AI の相手と撃ち合う', shot: '/showcase/energy-duel/shot-5.webp', alt: '相手に迫るLv3弾（相手アップ）' },
+      { text: 'ガード: 腕を横に構えてから手を握るとシールド。3 発受けると割れるので、反対の腕に持ち替える', shot: '/showcase/energy-duel/shot-3.webp', alt: '前腕の八角形シールドが割れる瞬間' },
+      { text: '打ち消し: 飛んでくる相手の弾に撃ち当てて消す', shot: '/showcase/energy-duel/shot-4.webp', alt: '自分の弾と、飛んでくる相手の弾' },
+      { text: '試合: 30 秒間、動き回る AI の相手と撃ち合う', shot: '/showcase/energy-duel/shot-5.webp', alt: '最大まで溜めた自分の弾と、奥で弾を溜める相手' },
     ],
     haptics: [
       '溜めの段階が上がるたびに合図、最大まで溜まると完了の触覚',
@@ -179,25 +191,29 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/energy-duel/thumb.webp',
+    planThumbnail: '/showcase/energy-duel/plan-thumb.webp',
     video: '/showcase/energy-duel/pv.mp4',
   },
   {
     id: 'boxing',
     hubDemoId: 'boxing',
-    hubOptions: [{ id: 'round', label: 'ラウンド', default: '90', values: [{ value: '60', label: '60秒' }, { value: '90', label: '90秒' }] }],
+    hubOptions: [
+      { id: 'tutorial', label: 'チュートリアル', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }] },
+      { id: 'round', label: 'ラウンド', default: '55', values: [{ value: '30', label: '30秒' }, { value: '55', label: '55秒' }] },
+    ],
     title: 'Boxing',
     categories: ['vr-hands', 'game'],
     icon: '🥊',
     hue: 25,
-    tagline: '90 秒の VR スパーリング。左右のグローブで打ち込み、ガードし、頭を動かして相手のパンチをかわす。',
+    tagline: '55 秒の VR スパーリング。左右のグローブで打ち込み、ガードし、頭を動かして相手のパンチをかわす。',
     description:
-      'リングで相手と向き合う 90 秒のスパーリングです。手の動きがそのままグローブになり、打ち込んだ手応えも、腕で受けたパンチも Hapbeat で返します。HP が 0 になるとノックアウトで終了します。',
+      'リングで相手と向き合う 55 秒のスパーリングです。手の動きがそのままグローブになり、打ち込んだ手応えも、腕で受けたパンチも Hapbeat で返します。HP が 0 になるとノックアウトで終了します。',
     flow: [
       { text: 'リングで相手と向き合い、3 カウントでラウンド開始', shot: '/showcase/boxing/shot-5.webp', alt: '開始カウントダウンで相手と対峙' },
       { text: '左右のグローブで打ち込む', shot: '/showcase/boxing/shot-1.webp', alt: '左フックが相手の頭にヒット' },
       { text: '相手のパンチが迫る。頭を動かしてかわす', shot: '/showcase/boxing/shot-2.webp', alt: '相手のフックが顔面へ迫る' },
       { text: 'グローブや腕でパンチを受け止める', shot: '/showcase/boxing/shot-3.webp', alt: '相手のフックを左グローブでブロック' },
-      { text: '相手の HP を 0 にしてノックアウト（または 90 秒で終了）', shot: '/showcase/boxing/shot-4.webp', alt: '決め手のフックでKO勝利' },
+      { text: '相手の HP を 0 にしてノックアウト（または 55 秒で終了）', shot: '/showcase/boxing/shot-4.webp', alt: 'KNOCKOUT - YOU WIN と表示された勝利の画面' },
     ],
     haptics: [
       'パンチが当たった手応えを、打った側の手首に',
@@ -208,8 +224,9 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
       { label: '人数', value: '1 人ずつ' },
       { label: '注意', value: '周囲に人や物がない場所で、弱いパンチから始める' },
     ],
-    meta: ['VR', '90 秒', '1 人'],
+    meta: ['VR', '55 秒', '1 人'],
     thumbnail: '/showcase/boxing/thumb.webp',
+    planThumbnail: '/showcase/boxing/plan-thumb.webp',
     video: '/showcase/boxing/pv.mp4',
   },
   {
@@ -222,14 +239,14 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
         default: 'block',
         values: [{ value: 'block', label: 'スパイク＋ブロック' }, { value: 'match', label: '6人制の試合' }, { value: 'receive', label: 'レシーブ' }],
       },
+      { id: 'tutorial', label: 'チュートリアル', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }], when: { scene: ['block', 'receive'] } },
       {
         id: 'points',
         label: '点数',
-        default: '7',
-        values: [{ value: '3', label: '3点先取' }, { value: '5', label: '5点先取' }, { value: '7', label: '7点先取' }],
-        when: { scene: ['block', 'match'] },
+        default: '4',
+        values: [{ value: '3', label: '3点先取' }, { value: '4', label: '4点先取' }, { value: '5', label: '5点先取' }, { value: '7', label: '7点先取' }],
+        when: { scene: ['block', 'receive', 'match'] },
       },
-      { id: 'balls', label: '球数', default: '10', values: [{ value: '10', label: '10球' }, { value: '20', label: '20球' }], when: { scene: ['receive'] } },
     ],
     title: 'Volley',
     subtitle: 'バレーボール',
@@ -240,10 +257,10 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     description:
       'アリーナでバレーボールを体験する 1 人プレイのデモです。ボールを受ける手の向きと振りの速さでボールの行き先が決まり、当たった場所に応じた衝撃を Hapbeat で返します。',
     flow: [
-      { text: 'モードを選ぶ（スパイク＋ブロック / レシーブ / 6 人制の試合）。試合はサーブから始まる', shot: '/showcase/volley/shot-1.webp', alt: 'サーブのトス、6対6の試合コート全景' },
+      { text: 'モードを選ぶ（スパイク＋ブロック / レシーブ / 6 人制の試合）。試合はサーブから始まる', shot: '/showcase/volley/shot-1.webp', alt: '味方と相手が並ぶ試合コートの全景' },
       { text: '相手のサーブやスパイクを、手のひらや腕でレシーブする', shot: '/showcase/volley/shot-3.webp', alt: '相手スパイクを正面でレシーブ' },
       { text: '味方のセッターがトスを上げる', shot: '/showcase/volley/shot-5.webp', alt: 'ネット際で味方セッターがトス' },
-      { text: 'トスに合わせて、ボールを打ち下ろすスパイク', shot: '/showcase/volley/shot-2.webp', alt: '右手でボールを捉えるスパイク' },
+      { text: 'トスに合わせて、ボールを打ち下ろすスパイク', shot: '/showcase/volley/shot-2.webp', alt: '頭上のボールを右手で打ち下ろすスパイク' },
       { text: 'ネット際で両手を上げて、相手のスパイクをブロック', shot: '/showcase/volley/shot-4.webp', alt: 'ネット越しに両手でブロック' },
     ],
     haptics: ['左右どちらの手・腕で受けたかに合わせた打球の衝撃', '体にボールが当たったときの衝撃'],
@@ -254,6 +271,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/volley/thumb.webp',
+    planThumbnail: '/showcase/volley/plan-thumb.webp',
     video: '/showcase/volley/pv.mp4',
   },
   {
@@ -282,11 +300,13 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '初めての方向け', '1 人'],
     thumbnail: '/showcase/hand-demo/thumb.webp',
+    planThumbnail: '/showcase/hand-demo/plan-thumb.webp',
     video: '/showcase/hand-demo/pv.mp4',
   },
   {
     id: 'fps',
     hubDemoId: 'fps',
+    hubOptions: [{ id: 'tutorial', label: 'チュートリアル', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }] }],
     title: 'FPS',
     subtitle: 'VR シューター',
     categories: ['vr-hands', 'game'],
@@ -314,6 +334,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR', '素手で操作', '1 人'],
     thumbnail: '/showcase/fps/thumb.webp',
+    planThumbnail: '/showcase/fps/plan-thumb.webp',
     video: '/showcase/fps/pv.mp4',
   },
   {
@@ -346,7 +367,61 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     ],
     meta: ['VR 研修', '素手で操作', '1 人'],
     thumbnail: '/showcase/safety-mill/thumb.webp',
+    planThumbnail: '/showcase/safety-mill/plan-thumb.webp',
     video: '/showcase/safety-mill/pv.mp4',
+  },
+  {
+    id: 'morph-mixed',
+    hubDemoId: 'morph',
+    hubOptions: [
+      { id: 'experience', label: '体験の内容', default: 'tutorial', values: [{ value: 'tutorial', label: 'チュートリアル' }, { value: 'free', label: '自由に遊ぶ' }] },
+      {
+        id: 'song',
+        label: '曲',
+        default: 'menu',
+        values: [{ value: 'menu', label: 'メニューで選ぶ' }, { value: 'dispak', label: 'DISPAK' }, { value: 'kodomo', label: 'KODOMO' }],
+        when: { experience: ['free'] },
+      },
+      {
+        id: 'duration',
+        label: '体験の長さ',
+        default: '5',
+        values: [{ value: '3', label: '3分' }, { value: '5', label: '5分' }, { value: '10', label: '10分' }, { value: 'none', label: '区切らない' }],
+        when: { experience: ['free'] },
+      },
+    ],
+    title: '(m)ORPH Mixed',
+    categories: ['vr-hands', 'game'],
+    icon: '🔮',
+    hue: 265,
+    tagline: 'インタラクティブな触覚音楽体験',
+    description:
+      '曲のパートが 1 つずつ光る球（Orph）になって部屋に浮かぶ MR の音楽アプリです。Orph をつまんで動かすと、音と一緒に Hapbeat の振動が変わります。展示では短いチュートリアルの後、自由に触れます。',
+    flow: [
+      { text: '曲のパートが 1 つずつ光る球（Orph）になって、部屋に浮かぶ', shot: '/showcase/morph-mixed/shot-1.webp', alt: '部屋に浮かぶいくつもの Orph と、1 つをつまむ手' },
+      { text: 'Orph をつまんで動かすと、音と一緒に振動が変わる', shot: '/showcase/morph-mixed/shot-2.webp', alt: 'Orph を手でつまんで動かす' },
+      { text: '両手で Orph を広げると、振動が強くなる', shot: '/showcase/morph-mixed/shot-3.webp', alt: '両手で Orph を広げる' },
+    ],
+    haptics: [
+      'Orph が近いほど強く、左右に動かすと振動も左右へ',
+      '両手で広げると強く、手首をひねると音がこもって振動が低くなる',
+    ],
+    specs: [
+      { label: '機材', value: 'Meta Quest 3 / 3S（ハンドトラッキング）＋ Hapbeat' },
+      { label: '人数', value: '1 人ずつ' },
+      { label: '操作', value: '素手' },
+    ],
+    meta: ['MR', '素手で操作', '1 人'],
+    thumbnail: '/showcase/morph-mixed/thumb.webp',
+    planThumbnail: '/showcase/morph-mixed/plan-thumb.webp',
+    credit: {
+      text: '(m)ORPH Mixed © Speed of Dark Studios (Kasson Crooker)',
+      note: '原作に Hapbeat の触覚とデモ用のチュートリアルを足したものです。原作のアプリは Meta ストアで公開されています。',
+      links: [
+        { label: '公式サイト', href: 'https://www.speedofdarkmusic.com/morph' },
+        { label: 'Meta ストア', href: 'https://www.meta.com/experiences/morph-mixed/25267120662968770/' },
+      ],
+    },
   },
 ];
 
@@ -376,7 +451,7 @@ export function remoteCatalog(): RemoteCatalogEntry[] {
     subtitle: d.subtitle,
     icon: d.icon,
     hue: d.hue,
-    thumbnail: d.thumbnail,
+    thumbnail: d.planThumbnail ?? d.thumbnail,
     options: d.hubOptions ?? [],
   }));
 }

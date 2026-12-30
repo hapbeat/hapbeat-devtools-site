@@ -17,7 +17,7 @@ Hapbeat 各モデルの仕様と、内蔵無線モジュールの認証情報を
 | 通信 | Wi-Fi UDP (主経路・既定 unicast) / ESP-NOW (オプション) | Wi-Fi UDP (主経路・既定 unicast) / ESP-NOW (オプション) |
 | 触覚出力 | 2 ch (左右独立) / 振動素子 | 1 ch / 振動素子 |
 | 表示 | OLED (128×32, SSD1306) + LED | OLED (128×32, SSD1306) + LED |
-| 操作 | 物理ボタン × 5 + アナログボリュームノブ | 物理ボタン × 3 |
+| 操作 | 物理ボタン × 5 + ボリュームホイール | 物理ボタン × 3 |
 | バッテリー | リチウムイオン電池（内蔵・固定式） | リチウムイオン電池（内蔵・固定式） |
 | バッテリー容量 | TBD mAh | TBD mAh |
 | 連続使用時間 | TBD 時間 | TBD 時間 |
@@ -37,7 +37,7 @@ Hapbeat 各モデルの仕様と、内蔵無線モジュールの認証情報を
 | Wi-Fi 規格 | IEEE 802.11 b/g/n (2.4 GHz 帯のみ、5 GHz 非対応) |
 | 受信ポート | UDP 7700 / TCP 7701 (制御 / OTA) |
 | アドバタイズ | mDNS `_hapbeat._udp` |
-| ESP-NOW | チャネル設定: Bridge と同期 |
+| ESP-NOW | チャンネル: 送信機と同じチャンネル（1 / 6 / 11）に合わせる |
 | 暗号化 | WPA2 (STA) / WPA2 または open (SoftAP) |
 
 ## 認証情報
@@ -67,7 +67,7 @@ Hapbeat は固定内蔵のリチウムイオン電池を採用しています。
 
 ## 関連リンク
 
-- [Hapbeat 概要](./overview/) — 製品ラインナップとボタン操作
-- [運用ガイド](./care/) — 充電・取扱注意・廃棄
-- [トラブルを解決する](./troubleshooting/) — 既知問題と改善方針
+- [Hapbeat 概要](/docs/hardware/overview/) — 製品ラインナップとボタン操作
+- [運用ガイド](/docs/hardware/care/) — 充電・取扱注意・廃棄
+- [トラブルを解決する](/docs/hardware/troubleshooting/) — 既知問題と改善方針
 - [](/docs/concepts/communication-model/) — Wi-Fi UDP / ESP-NOW の設計判断

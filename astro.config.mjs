@@ -462,6 +462,11 @@ export default defineConfig({
     // 入れない。動画のエンドカード・QR がこの URL を指すので、今後変えない。
     '/docs/tools/studio/editor-scene-beta': '/docs/tools/studio/haptic-polish-workflow/',
     '/en/docs/tools/studio/editor-scene-beta': '/en/docs/tools/studio/haptic-polish-workflow/',
+    '/en/docs/sdk-integration/unity-sdk/showcase/walkthrough': '/en/docs/sdk-integration/unity-sdk/showcase/zones/',
+    '/en/docs/sdk-integration/unity-sdk/showcase/wiring': '/en/docs/sdk-integration/unity-sdk/showcase/zones/',
+    '/en/docs/sdk-integration/unity-sdk/showcase/method-choice': '/en/docs/sdk-integration/unity-sdk/integration/',
+    // EN だけに残っていた作品紹介の仮ページ（JA はデモ一覧へ置き換え済み）。
+    '/en/showcase': '/en/demos/',
   },
   integrations: [
     // dev server 専用の /demos/ フォルダ URL フォールバック (定義は本ファイル

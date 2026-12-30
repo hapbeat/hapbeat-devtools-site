@@ -17,7 +17,7 @@ player_<N> / <position> / group_<M>
     └ Player number (1–99)
 ```
 
-Target uses prefix matching; `*` matches any value for one segment. For example, `player_2` reaches every device for player 2, and `*/pos_neck` reaches neck devices for every player. See [Address format](/en/docs/concepts/group-player-addressing/) for the complete form.
+Target uses prefix matching; `*` matches any value for one segment. For example, `player_2` reaches every device for player 2, and `*/pos_neck` reaches neck devices for every player. See <a href="/en/docs/concepts/group-player-addressing/" target="_blank" rel="noopener noreferrer">Address format</a> for the complete form.
 
 ## Choose an axis for your setup
 
@@ -31,7 +31,7 @@ Target uses prefix matching; `*` matches any value for one segment. For example,
 
 ### One person wearing several devices
 
-Use `position` to identify body placement. Configure each device position and use Targets such as `*/pos_neck` or `*/pos_r_arm`. Do not reuse player for this purpose if you expect to add players later.
+Use `position` to identify body placement. Configure each device position and use Targets such as `*/pos_neck` or `*/pos_r_arm`. If you plan to add players later, it is easier not to use the player axis for this purpose.
 
 ### Send separately to multiple players
 
@@ -43,7 +43,7 @@ For LBE-style parallel pairs, use `group` as the pair identifier. Set the same g
 
 ### Multiple senders on one network
 
-Devices do not distinguish the sending application. When separate applications or PCs share a network, allocate different group ranges to each sender—for example, sender A uses groups 1–10 and sender B uses 11–20.
+Devices do not distinguish senders. When separate applications or PCs share a network, allocate different group ranges to each sender—for example, sender A uses groups 1–10 and sender B uses 11–20.
 
 ## Address Override
 
@@ -62,9 +62,9 @@ See each SDK's targeting page for its configuration location and API.
 
 - When sharing an Event Map among terminals, leave the Target player axis as `*`: it reaches all players while override is off and the selected player when it is set.
 - When using Group Override, set the same Group number on Hapbeat.
-- Default Address is `player_1` / `group_1`. In an exhibit, start operational numbers at 2 or higher to make missed configuration easier to spot.
+- Default Address is `player_1` / `group_1`. In an exhibit where you want to avoid collisions with devices whose configuration was missed, starting operational numbers at 2 or higher makes them easier to check.
 
 ## Related
 
-- [Address format](/en/docs/concepts/group-player-addressing/)
-- [Transport and scale](/en/docs/concepts/communication-model/)
+- <a href="/en/docs/concepts/group-player-addressing/" target="_blank" rel="noopener noreferrer">Address format</a>
+- <a href="/en/docs/concepts/communication-model/" target="_blank" rel="noopener noreferrer">Transport and scale</a>

@@ -16,16 +16,29 @@ import ReleaseTable from '../../../../components/ReleaseTable.astro';
 
 デバイスファームウェアはここには載りません。Studio の「Manage → ファームウェア」タブが最新版とアーカイブ版を常に表示します。
 
+## 1.0 に更新する前に
+
+素材の強さの名前が `intensity` から `clip_gain` に変わりました（Kit の manifest、cue 表、Unity の Event Map）。0.8 以前の Studio で保存した Kit を 1.0 の Studio で開くと、**Studio で下げた素材の強さは 1 と読まれ、次の保存で 1 に上書きされます**。強さを変えた Kit をお持ちの場合は、次のどちらかを行ってください。
+
+- **開く前に、名前を書き換える。** Studio と Unity を閉じ、フォルダのバックアップを取ってから [変換スクリプト](https://github.com/hapbeat/hapbeat-studio/blob/master/scripts/rename-intensity-to-clip-gain.py) を実行します。値は変わりません。`--write` を付けないと、書き換えるファイルの一覧だけを出します。Unreal では、変換の後に Event Map の **Refresh Clip Gains** を押してください。
+
+  ```bash
+  python rename-intensity-to-clip-gain.py <作業フォルダ> --write
+  ```
+
+- **開いた後に、強さを設定し直す。** Studio の Kit タブで設定し、**Save Folder** を押します。
+
 ## 更新にどう気付くか
 
 見に来なくても、それぞれのツールが使用時に知らせます。頻度は表示の種類で分けています。
 
-- **閉じる操作があるもの**（バナー・チップ）は **1 版につき 1 回**。閉じたら、さらに新しい版が出るまで再表示しません（版を固定して作業している間、毎回閉じる手間を出さないため）。
+- **必須の警告**（Helper が古くて動かないときのバナーなど）は、閉じても、Studio を開き直すたびに再表示します（そのまま動かない状態を見逃さないため。閉じた状態は開いている間だけ続きます）。
+- **「新しい版があります」という知らせ**は、閉じる操作の無いトーストで、**1 版につき 1 回**だけ出します。さらに新しい版が出るまで再表示しません（版を固定して作業している間、毎回知らせないため）。Studio デスクトップアプリでは、Helper がアプリと一緒に更新されるため出しません。
 - **閉じる操作が無いもの**（Console やログの 1 行）は流れて消えるだけなので、実行単位で 1 回出します。一度見逃したら二度と出ない方が不便なためです。
 
 | ツール | 気付き方 | 頻度 |
 |---|---|---|
-| **Studio** | 接続中の Helper に新版があるとヘッダにチップ。デバイスに新しいファームがあるとデバイス詳細にチップ | チップは 1 版 1 回（デバイス詳細は常時表示） |
+| **Studio** | 接続中の Helper に新版があると、通知（トースト）を 1 回表示。デバイスに新しいファームがあるとデバイス詳細に「v〇 あり」を表示 | Helper の通知は 1 版 1 回（デバイス詳細は常時表示） |
 | **hapbeat-helper** | 起動時に 1 行。`hapbeat-helper version` でいつでも確認（`--no-update-check` で無効化） | 起動ごと |
 | **Unity SDK** | Editor 起動時に Console へ 1 行。`Hapbeat → Diagnostics → Check for SDK Updates` でいつでも確認 | Editor セッションごと |
 | **Python SDK** | `hapbeat` コマンド実行時に 1 行（`HAPBEAT_NO_UPDATE_CHECK=1` で無効化） | 24 時間に 1 回（新版が出たら即） |
@@ -42,6 +55,7 @@ import ReleaseTable from '../../../../components/ReleaseTable.astro';
 ### SDK
 
 - [Unity SDK](/docs/sdk-integration/unity-sdk/changelog/)
+- [Unreal SDK](/docs/sdk-integration/unreal-sdk/changelog/)
 - [Python SDK](/docs/sdk-integration/python-sdk/changelog/)
 - [JavaScript SDK](/docs/sdk-integration/js-sdk/changelog/)
 - [Arduino](/docs/sdk-integration/arduino-sdk/changelog/)

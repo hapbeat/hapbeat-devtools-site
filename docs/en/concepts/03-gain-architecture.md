@@ -81,7 +81,7 @@ When in doubt, use this guidance:
 | "This clip is too strong overall" | Lower the clip gain (`clip_gain`) in Studio |
 | "Just this Event a bit quieter" | Lower the EventMap gain |
 | "Vary strength based on in-game state" | Code or ParameterBinding for the app gain |
-| "Temporarily mute all Events" | `HapbeatManager.SetGlobalGain(0)` equivalent (SDK-dependent) |
+| "Temporarily mute all Events" | Set your own multiplier to 0 in the app, or stop playback (in the Unity SDK, `HapbeatManager.StopAll()`; there is no API that changes a global multiplier) |
 
 ## See Also
 

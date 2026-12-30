@@ -8,19 +8,6 @@ sidebar:
 
 This page lists **currently unimplemented** SDKs and tools that are planned for future releases. Items that reach completion will be moved to their own dedicated sections.
 
-## Unreal SDK
-
-A thin adapter SDK for controlling Hapbeat from Unreal Engine. It will use the same UDP protocol as the Unity SDK ([](/en/docs/concepts/contracts/overview/)), so the feature set is expected to closely mirror the Unity SDK.
-
-**Planned features**
-
-- Direct communication via Wi-Fi UDP
-- Blueprint-compatible Trigger component
-- C++ API (equivalent to `HapbeatBridge` / `HapbeatEventTrigger`)
-- EventMap-style Editor tooling
-
-**Alternative**: If you want to prototype now, you can implement the protocol directly using an OSC/UDP library by referencing [](/en/docs/concepts/contracts/overview/).
-
 ## Creative Kit (TouchDesigner / Max / Pure Data)
 
 A collection of templates and samples for controlling Hapbeat from creative development environments.

@@ -34,6 +34,7 @@ const { demo } = Astro.props;
       {demo.subtitle && <span class="hb-sc-card__sub">{demo.subtitle}</span>}
     </h2>
     <p class="hb-sc-card__tagline">{demo.tagline}</p>
+    {demo.credit && <p class="hb-sc-card__credit">{demo.credit.text}</p>}
     <ul class="hb-sc-card__meta">
       {demo.meta.map((m) => <li>{m}</li>)}
     </ul>
@@ -122,6 +123,13 @@ const { demo } = Astro.props;
     font-size: 14px;
     line-height: 1.65;
     color: var(--hb-ink-soft);
+  }
+  /* 原作のクレジット (第三者の作品に触覚を足したデモ)。カード全体がリンクなので、ここはリンクにしない */
+  .hb-sc-card__credit {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--hb-ink-mute);
   }
   .hb-sc-card__meta {
     margin-top: auto;

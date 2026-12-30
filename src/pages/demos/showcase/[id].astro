@@ -73,7 +73,26 @@ const { demo, others } = Astro.props;
     </div>
 
     <div class="hb-scd__about">
-      <p class="hb-scd__desc">{demo.description}</p>
+      <div>
+        <p class="hb-scd__desc">{demo.description}</p>
+        {
+          demo.credit && (
+            <div class="hb-scd__credit">
+              {demo.credit.note && <p>{demo.credit.note}</p>}
+              <p class="hb-scd__credit-text">{demo.credit.text}</p>
+              <ul>
+                {demo.credit.links.map((l) => (
+                  <li>
+                    <a href={l.href} target="_blank" rel="noopener noreferrer">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
       <table class="hb-scd__specs">
         <tbody>
           {
@@ -275,6 +294,39 @@ const { demo, others } = Astro.props;
     line-height: 1.85;
     color: var(--hb-ink-soft);
   }
+  /* 原作のクレジット (第三者の作品に触覚を足したデモ) */
+  .hb-scd__credit {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--hb-radius);
+    background: var(--hb-bg-elev);
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--hb-ink-soft);
+  }
+  .hb-scd__credit p {
+    margin: 0;
+  }
+  .hb-scd__credit .hb-scd__credit-text {
+    margin-top: 4px;
+    font-weight: 600;
+    color: var(--hb-ink-mute);
+  }
+  .hb-scd__credit ul {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .hb-scd__credit li {
+    margin: 0;
+  }
+  .hb-scd__credit a {
+    font-weight: 600;
+  }
+
   /* サイト共通の表スタイル (.sl-markdown-content table の枠・背景・横スクロール) を打ち消す */
   .hb-scd .hb-scd__about .hb-scd__specs {
     display: table;

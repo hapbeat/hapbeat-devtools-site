@@ -20,7 +20,7 @@ When VR Preview starts, a roughly 1 m wide configuration panel appears about 1.9
 
 :::note[Running on a standalone Quest]
 
-Along with Android build settings, include `VRConfigExample` and the selected `Return Level` under Packaging's **Maps to Include**. Keep the generated `Content/HapbeatVRConfig/Input` and `Config/DefaultInput.ini` in the project. Connect the HMD and Hapbeat to the same network. A successful VR Preview does not verify an Android package.
+Along with Android build settings, include `VRConfigExample` and the `Return Level` you use under Packaging's **Maps to Include**. Keep `Content/HapbeatVRConfig/Input` and `Config/DefaultInput.ini`, created by the script above, in the project. Connect the HMD and Hapbeat to the same network. A successful VR Preview does not verify an Android package.
 
 :::
 
@@ -34,7 +34,7 @@ The panel starts with a yellow selection cursor. It does not use the controller'
 | Either controller's trigger | Confirm the current selection. |
 | `Player` / `Group` | Select destination player / group. |
 | `Apply` | Apply the selected values as Address Override. |
-| `Play` | Play a 100 Hz StreamClip to the applied Target. No Kit installation is required. |
+| `Play` | Play a 100 Hz StreamClip to the applied Target. No Kit installation on the device is required. |
 | `Exit` | If the Actor specifies `Return Level`, open that level. Otherwise, close the panel; press `P` to show it again. |
 | Either controller's stick press | Return the panel to the front of the viewer. |
 

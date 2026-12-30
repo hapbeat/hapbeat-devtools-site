@@ -11,7 +11,7 @@ sidebar:
 **フルの別 SDK を作らずに** Hapbeat を駆動できます。
 
 - **`HapbeatProtocol.{h,cpp}`** — フレームワーク非依存の純 C++（include は `stdint.h` /
-  `stddef.h` / `string.h` のみ・動的確保なし）。ワイヤのバイト列を生成するだけのコア。
+  `stddef.h` / `string.h` / `math.h` のみ・動的確保なし）。ワイヤのバイト列を生成するだけのコア。
 - **`Hapbeat.{h,cpp}`** — Arduino の `WiFiUDP` を使うトランスポート層。
 
 :::note
@@ -31,7 +31,7 @@ ESP-IDF は **arduino-esp32 を component** として取り込めます。Platfo
 platform = espressif32
 framework = arduino, espidf
 board = esp32dev
-lib_deps = hapbeat/arduino@^0.1.0
+lib_deps = hapbeat/arduino@^1.0.0
 ```
 
 これで Arduino API（`WiFiUDP` 等）が IDF プロジェクト内で使え、ライブラリは**そのまま**動きます。
@@ -85,6 +85,7 @@ hapbeat_play("sample-kit.sine_100hz", 0.6f);   // ボタン等の契機で
 合成 sine も同じ要領です。`buildStreamBegin` → `buildStreamData`（連続・running offset）→
 `buildStreamEnd` を作って同じソケットで送り、約 160ms 先読みのペーシングを入れます
 （[](/docs/sdk-integration/arduino-sdk/streaming/) と Arduino 実装 `Hapbeat.cpp` が参考）。
+ただし、ファーム 0.5.0 以降の機器へは Stream Gen 2（`buildStreamBeginGen2` ほか）で送る必要があり、拡張 PING（`buildPingExtended`）への PONG の tail で lease を得ます。詳細は contracts の `stream-session.md` と `Hapbeat.cpp` を参照してください。command モード（`buildPlay`）の移植はこれまでどおり簡単です。
 
 ### Mbed / Zephyr / ベアメタル
 
@@ -102,7 +103,6 @@ hapbeat_play("sample-kit.sine_100hz", 0.6f);   // ボタン等の契機で
 
 - **移植が要るのはトランスポート（送信）だけ**。プロトコル／ワイヤ仕様は `HapbeatProtocol`
   で共有され、デバイス側は不変。
-- 送信先は **ブロードキャスト `255.255.255.255:7700`**（全機）か、`PING`→`PONG`（`buildPing`）
-  で得たデバイス IP への **unicast**（1 台・低ロス）。
+- command（`buildPlay` など）の送信先は、**ブロードキャスト `255.255.255.255:7700`**（全機）か、`PING`→`PONG`（`buildPing`）で得たデバイス IP への **unicast**（1 台・低ロス）。stream は、PONG で得た機器（IP・ポート・アドレス）への unicast だけで送り、ブロードキャストでは送れません。
 - これらは「Arduino ライブラリの代替 SDK」ではなく、**同じプロトコルコアを共有する
   トランスポート移植**です（将来 `hapbeat/espidf` 等として配布する場合も同じ核を使います）。

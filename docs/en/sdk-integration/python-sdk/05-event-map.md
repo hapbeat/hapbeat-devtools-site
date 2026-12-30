@@ -61,7 +61,7 @@ The destination for `play(id)` is resolved in this order: **the caller's
 
 ```python
 em.get("sample-kit.sine_100hz")          # EventDef | None
-em.gain_for("sample-kit.sine_100hz")     # value sent when called with gain=1: clamp(clip_gain × gain, 0, 1) (1.0 if absent)
+em.gain_for("sample-kit.sine_100hz")     # value sent when called with gain=1: clamp(clip_gain × haptic-file gain, 0, 1) (1.0 if absent)
 em.ids()                      # all event ids
 "sample-kit.sine_100hz" in em            # membership test
 len(em)                       # count

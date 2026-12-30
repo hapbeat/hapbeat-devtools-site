@@ -59,7 +59,7 @@ clip_gain/clip に **target / gain（倍率）**を重ねます（[](/docs/sdk-i
 
 ```python
 em.get("sample-kit.sine_100hz")          # EventDef | None
-em.gain_for("sample-kit.sine_100hz")     # gain=1 で呼んだ時に送る値 clamp(clip_gain × gain, 0, 1)（無ければ 1.0）
+em.gain_for("sample-kit.sine_100hz")     # gain=1 で呼んだ時に送る値 clamp(clip_gain × 触覚ファイルの gain, 0, 1)（無ければ 1.0）
 em.ids()                      # 全 event id
 "sample-kit.sine_100hz" in em            # 存在判定
 len(em)                       # 件数

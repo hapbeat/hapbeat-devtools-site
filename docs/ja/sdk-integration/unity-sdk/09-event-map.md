@@ -179,7 +179,7 @@ window UI ではさらに **Prefix** (例: `team_red`) と **Group** (`group_<N>
 
 | フィールド | 型 | 範囲 | 説明 |
 |---|---|---|---|
-| `delayOffsetSeconds` | `float` | `[-0.2, 0.2]` (Range) | per-entry オフセット。global (`HapbeatConfig.hapticDelaySeconds`) と加算され、`max(0, global + offset)` が実 delay |
+| `delayOffsetSeconds` | `float` | `[-0.2, 0.2]` (Range) | per-entry オフセット。この端末の補正（`HapbeatAvSync.HapticDelaySeconds` = `max(0, OffsetMs) / 1000`）と加算され、`max(0, 補正 + offset)` が実 delay |
 
 UI に effective delay を ms 単位で readout 表示。
 
@@ -252,7 +252,7 @@ UI に effective delay を ms 単位で readout 表示。
 | 値 | 範囲 | 効果 |
 |---|---|---|
 | `StreamGain` | `0..2` (clamped) | `playback.ApplyGainModulation(output)`。`entry.gain × manifest.clip_gain × bindingOutput` の最終段 |
-| `StreamPan` | `-1..+1` | `playback.Pan = output`。equal-power pan law。mono clip では無視 |
+| `StreamPan` | `-1..+1` | `playback.Pan = output`。線形バランス（0 で左右とも素通し、−1 で右が 0、+1 で左が 0）。mono の clip はステレオに up-mix してから適用する。モーターが 1 個の機体（`haptic_channels` = 1）へは適用しない |
 
 ---
 

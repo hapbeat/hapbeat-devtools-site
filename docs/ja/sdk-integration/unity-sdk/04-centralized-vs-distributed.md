@@ -78,7 +78,7 @@ GameHapticRouter.Instance.OnEnemyHit();
 ### Cons
 - Inspector では何が呼ばれているか見えない（script 読まないと分からない）
 - EventMap との連動が手動（runtime に存在チェックは出るが、Inspector で未使用 entry の検知ができない）
-- **Latency 補正の対象外**: `HapbeatConfig.hapticDelaySeconds` (audio 遅延補正) は Trigger / StateBehaviour 経由でのみ自動適用される。`Manager.Instance.Play()` を直叩きする経路は EventMap entry を経由しないので、必要なら呼び出し側で `Invoke` / `StartCoroutine` で同等の delay を入れる必要がある — 集約パターンを採用する場合は注意。
+- **Latency 補正の対象外**: 音と触覚の補正（`HapbeatAvSync.OffsetMs`）は Trigger / StateBehaviour 経由でのみ自動で適用される。`Manager.Instance.Play()` を直接呼ぶ経路は EventMap entry を経由せず適用されないので、必要なら `HapbeatAvSync.HapticDelaySeconds` だけ待ってから呼ぶ（StreamClip は `StreamAudioClip(..., startDelaySeconds)` で、ストリームの時間軸上で正確に遅らせられる）— 集約パターンを採用する場合は注意。
 
 ## 使い分けの目安
 

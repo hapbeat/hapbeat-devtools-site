@@ -42,8 +42,8 @@ When in doubt, the basic rule is **prototype with clip, ship with command**.
 
 ## How gain is handled (multiplies the material strength)
 
-`gain` is a multiplier on the kit manifest's `clip_gain` (the material strength); it does
-not replace it. The value sent is `clamp(clip_gain × gain, 0, 1)`: in command it is sent as
+`gain` is a multiplier on the kit manifest's `clip_gain` (the material strength) and on the haptic file's per-event `gain`; it does
+not replace them. The value sent is `clamp(clip_gain × haptic-file gain × gain, 0, 1)` (without a haptic file, `clamp(clip_gain × gain, 0, 1)`): in command it is sent as
 PLAY's `gain`, and in clip mode the SDK applies it to the source PCM before sending
 (STREAM_BEGIN's `gain` is 1.0). If `gain` is omitted it is 1 (the kit's `clip_gain` as
 authored).
@@ -55,9 +55,13 @@ hb.play("rain.loop", gain=0.3)  # clip_gain × 0.3
 
 ## Notes
 
-- Author clip WAVs as **16 kHz mono PCM16** (the device plays at 16 kHz; the SDK
-  does not resample. Non-16 kHz only warns).
-- Only one clip can stream at a time (per session). Starting a new clip
-  automatically ends the previous one.
+- Author clip WAVs as uncompressed PCM16, mono or stereo. The SDK converts them to
+  16 kHz stereo before sending (anything other than 16 kHz is resampled by linear
+  interpolation). Preparing the source material at 16 kHz avoids the degradation
+  from interpolation.
+- Multiple clips can play at the same time. Clips going to the same device are
+  mixed by the SDK into 16 kHz stereo PCM16 and sent as one session; clips going
+  to different devices are sent in separate sessions. `stop(id)` and
+  `StreamPlayback.stop()` stop only that one clip.
 - If the same id appears in both `events` and `stream_events` (Studio's BOTH),
   clip takes priority.

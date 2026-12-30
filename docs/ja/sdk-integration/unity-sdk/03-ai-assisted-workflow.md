@@ -101,10 +101,10 @@ Step 1 の結果をレビューしたら、EventMap (Event ID 一覧) を設計�
   - category にはシーン/ゾーン名や kit 名 (例: "bowling")
   - eventName には触覚イベント名 (例: "ball_landing")
 - mode: Command / StreamClip のどちらか
-  - 短い ON/OFF だけで良い → Command
-  - 振動の起動/停止/長さを Unity 側で制御したい・WAV を流したい → StreamClip
-- gain: 0.0〜1.0 (touch design 段階では 0.5 を起点に)
-- target: 触覚デバイスのターゲット (空文字 = 全 group / "neck" / "arm" 等)
+  - デバイスに deploy 済みの Kit の clip を Event ID で再生したい（低遅延・本番向き。Kit が要る） → Command
+  - Unity の AudioClip を送って鳴らしたい（Kit 不要）・再生中に強さや左右を変えたい・ループさせたい → StreamClip
+- gain: 0.0〜2.0 (touch design 段階では 0.5 を起点に。送る値は Kit の clip_gain と掛け合わせて 1 で頭打ち)
+- target: 触覚デバイスの送信先 (空文字 = 全デバイス / "player_1" / "*/pos_neck" / "player_1/pos_chest" など)
 
 参考: https://devtools.hapbeat.com/docs/sdk-integration/unity-sdk/event-map/ の仕様を読んでから決めて
 ください。
@@ -228,7 +228,7 @@ AI は「**衝突したら振動**」のようなパターンマッチが得意�
 特に:
 - **強度 (gain)**: AI は high/mid/low を機械的に振るので、実機で都度調整
 - **頻度・cooldown**: 連続発火しすぎる候補は cooldown を強めに
-- **target (デバイス指定)**: シーンの文脈で `arm` / `neck` / 全体を選び分け
+- **target (デバイス指定)**: シーンの文脈で `*/pos_neck`（首）/ `*/pos_r_arm`（右腕）/ 空（全デバイス）などを選び分け
 
 ### 「まっさら」と言いつつ完全に空ではない
 

@@ -16,7 +16,7 @@ Hapbeat haptic events reach the device over **Wi-Fi UDP unicast**. The SDK sends
 |---|---|
 | Up to ~20 devices (most projects) | **Wi-Fi unicast** (default, no configuration) |
 | Strict simultaneous firing required | Wi-Fi unicast + `target_time` |
-| Dozens of devices or more, or no Wi-Fi available | ESP-NOW ([below](#upper-tier-option-esp-now)) |
+| Delivering venue audio to dozens of devices or more at once, or no Wi-Fi available | ESP-NOW ([below](#upper-tier-option-esp-now)) |
 
 ## Device count and simultaneity
 
@@ -39,7 +39,7 @@ The table above consists of **calculated values derived from how 802.11 works �
 
 ### When strict simultaneity is required
 
-Use **`target_time` (scheduled playback)**. Send a slightly future timestamp to every device and they all fire together regardless of arrival order. The SDK sends "fire in 100 ms" rather than "fire now," and the device plays back at that moment using its own time-synchronized clock, so fire timing stays stable even with network jitter.
+Use **`target_time` (scheduled playback)**. The caller specifies a slightly future time (for example, 100 ms from now) as `target_time` (in microseconds) and sends it to every device, and they all fire at the same time regardless of arrival order. The device plays back at that time using its own time-synchronized clock, so fire timing stays stable even with network jitter. The SDK APIs are `PlayScheduled` in Unity, `play(..., target_time_us=)` in Python, and `targetTimeUs` in JS (Node); only Fire (command) can be scheduled. The browser-based JS SDK (via Helper) ignores it and plays immediately.
 
 It does require clock alignment between the sender and the devices, so **large-scale simultaneous playback needs case-by-case design work**.
 
@@ -67,14 +67,14 @@ Details: [](/en/docs/tools/studio/initial-setup/) / [](/en/docs/hardware/overvie
 For dozens of simultaneous devices, or environments without Wi-Fi, use the **ESP-NOW** path.
 
 ```
-SDK / app
-  ↓ UDP / OSC
-hapbeat-bridge (PC / host)
-  ↓ serial
-hapbeat-transmitter-firmware (ESP32 transmitter)
+Audio source (PA / mixer line output)
+  ↓ line input
+Transmitter (ESP32 flashed with the transmitter firmware)
   ↓ ESP-NOW (2.4 GHz radio, no AP required)
-Hapbeat devices (multiple, simultaneously)
+Hapbeat devices (ESP-NOW receiver firmware, multiple, simultaneously)
 ```
+
+The ESP-NOW path broadcasts the venue audio as-is; it does not carry the SDK's Event ID firing (Fire / Clip). Haptics from the SDK are sent over Wi-Fi UDP. On the receiving side, use Hapbeat devices flashed with the ESP-NOW receiver firmware and match the transmitter's channel (1 / 6 / 11).
 
 **Because it never goes through an AP, a single transmission reaches every device at once, independent of device count.** In exchange there is no ACK or retransmission, so the design compensates for loss with redundant sends spread over time. No router and no AP are needed.
 
@@ -111,7 +111,7 @@ flowchart LR
     SU["SDK<br/>Wi-Fi unicast (default)"] -->|"ACK / retransmit"| APU["AP<br/>immediate, link rate"]
     APU -->|"one at a time<br/>3–8 ms spread at 20 devices"| DU["each device"]
 
-    SE["SDK / transmitter<br/>ESP-NOW"] -->|"no ACK, covered by redundant sends"| DE["all devices at once<br/>no AP involved"]
+    SE["Transmitter<br/>ESP-NOW"] -->|"no ACK, covered by redundant sends"| DE["all devices at once<br/>no AP involved"]
 ```
 
 ### Why there is no application-layer ACK
@@ -122,7 +122,7 @@ A sound effect in a game breaks the experience far less by dropping for one occu
 
 ### Why Bluetooth is not the primary path
 
-v1 used Bluetooth, but we moved to Wi-Fi UDP because of cumbersome pairing management, poor broadcasting, fragmented APIs across PC / Quest / smartphone, and limits on concurrent connections. The current BT firmware remains for v1 compatibility, but new users are expected to use the Wi-Fi models (Duo WL / Band WL).
+v1 used Bluetooth, but we moved to Wi-Fi UDP because of cumbersome pairing management, poor broadcasting, fragmented APIs across PC / Quest / smartphone, and limits on concurrent connections. The current BT models remain for v1 compatibility, but new users are expected to use the Wi-Fi models (Duo WL / Band WL).
 
 ## See also
 

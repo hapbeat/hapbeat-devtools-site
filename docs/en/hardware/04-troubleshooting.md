@@ -10,8 +10,9 @@ This page covers remedies for common Hapbeat problems and documents known issues
 
 ## Device Won't Start (no OLED display)
 
-### Dead Battery
+### Device Won't Power On
 
+- Check that the power switch on the side of the device is ON.
 - Charge via USB Type-C (red LED while charging → green LED when complete)
 - Due to the LDO dropout voltage, an extremely depleted battery may prevent startup. Charge for 15–30 minutes and try again.
 
@@ -35,11 +36,11 @@ Hapbeat supports **2.4 GHz only**. It cannot connect to a 5 GHz-only SSID.
 
 ### Incorrect SSID / Password
 
-Reconfigure from Studio → Manage tab → Wi-Fi, or via serial connection:
+Reconfigure from Studio → Manage tab → Wi-Fi, or send the following JSON lines one at a time over USB Serial:
 
 ```
-wifi set <SSID> <PASSWORD>
-reboot
+{"cmd":"set_wifi","ssid":"<SSID>","pass":"<PASSWORD>"}
+{"cmd":"reboot"}
 ```
 
 Details: [](/en/docs/tools/studio/initial-setup/)
@@ -47,7 +48,7 @@ Details: [](/en/docs/tools/studio/initial-setup/)
 ### Weak Signal
 
 - Instability often occurs when more than 10 m from the router
-- Check RSSI on the OLED (below -70 dBm is weak)
+- Check RSSI under "current connection status" in Studio's Manage tab → Wi-Fi (to show it on the OLED, place the Wi-Fi strength element in the UI tab)
 - Retry closer to the router
 
 ## Device Not Appearing in Studio Manage Tab
@@ -58,17 +59,13 @@ If Wi-Fi is connected but the device doesn't appear in Studio:
 - Press the Refresh button in the Manage tab (triggers a Helper rescan)
 - Verify that the PC and Hapbeat are on the same subnet
 - Check that your firewall is not blocking UDP 7700 / TCP 7701
-- In environments where mDNS is unavailable (e.g., corporate LAN), specify the device IP directly in Studio
+- In environments where mDNS is unavailable (e.g., corporate LAN), connect via USB and configure / check from Studio
 
 ## No Vibration
 
 ### Volume Is Set to 0
 
-Check and raise the volume in Studio → Manage tab → Kit tab, or via serial:
-
-```
-vol set 64
-```
+Check the current volume in the `Vol n/128` indicator at the top of Studio's Kit tab. If it is close to 0, raise it with the volume wheel on the side of the Duo WL, or with a Hold of the right button on the Band WL (Volume + in the factory assignment).
 
 ### Kit Not Transferred
 
@@ -80,39 +77,31 @@ Verify that the Event ID fired from the SDK / Studio matches the Event ID in the
 
 ### Physical Actuator Failure
 
-Run a direct vibration test via serial:
-
-```
-test vibe 100   # vibrate at intensity 100/128 for 1 second
-```
+In Studio → Manage tab → Playback test, press "▶ 100 Hz · 1 s" under Quick test (sends a 100 Hz sine wave for 1 second without using a Kit).
 
 If there is no output, suspect a wiring issue or failure in the vibration actuator (VCM / motor).
 
 ## Battery Drains Quickly / Inaccurate Battery Level
 
-### BQ27220 Gauge Calibration
+### Battery Gauge Calibration
 
-On a new board or after a battery replacement, DesignCapacity may not be set. Run via serial:
-
-```
-battery recover
-```
+If the displayed battery level deviates from the actual charge, fully charge the device once and then restart it. If it does not improve, contact support.
 
 ## Error During OTA Update
 
 - Connection dropped mid-update → reboot the device and retry from Studio
 - Insufficient partition space → delete Kit files to free space, then retry
-- Check the LogDrawer in Studio's Manage tab for detailed error messages
+- Check the Log panel in Studio for detailed error messages
 
 ## Stuck in SoftAP Mode
 
 After switching to AP mode with the button combo, to return to STA:
 
-- Hold the same button combo (Duo: `btn_2` + `btn_5` / Band: `btn_c` + `btn_r`) for **3 seconds**
+- Hold the same button combo (Duo: `btn_1` + `btn_5` / Band: the same two buttons as in the "Switching SoftAP Mode" table) for **3 seconds**
 - Alternatively, **STA mode is automatically restored after 10 minutes** with no client connected
-- If you can no longer connect via Studio + Helper, use USB Serial: `wifi mode sta` → `reboot`
+- If you can no longer connect via Studio + Helper, connect via USB and press "Return to normal mode (STA)" in Studio's Manage tab → Wi-Fi, or send `{"cmd":"enter_sta_mode"}` over USB Serial (the device restarts and returns to STA)
 
-For details, see [Hapbeat Overview - Switching SoftAP Mode](./overview/#switching-softap-mode).
+For details, see [Hapbeat Overview - Switching SoftAP Mode](/en/docs/hardware/overview/#switching-softap-mode).
 
 ---
 
@@ -156,13 +145,13 @@ The following are recognized defects and limitations in current hardware, along 
 |---|---|
 | Affected Model | Newly shipped units / immediately after battery replacement |
 | Symptom | Displayed battery level deviates from actual charge |
-| Cause | BQ27220 gauge DesignCapacity not configured |
-| Workaround | Run `battery recover` command via serial |
-| Improvement Plan | Rolling out pre-flashing of DesignCapacity during the shipping process |
+| Cause | Battery gauge learning not yet complete (newly shipped units / immediately after battery replacement) |
+| Workaround | Fully charge once, then restart |
+| Improvement Plan | On units with the BQ27220 gauge, the firmware writes the design capacity automatically at startup |
 
 ## Related Links
 
-- [Hapbeat Overview](./overview/) — button operations, OLED display, SoftAP switching
-- [Care Guide](./care/) — charging, cleaning, handling precautions
-- [Specifications & Certifications](./specifications/) — hardware specifications
+- [Hapbeat Overview](/en/docs/hardware/overview/) — button operations, OLED display, SoftAP switching
+- [Care Guide](/en/docs/hardware/care/) — charging, cleaning, handling precautions
+- [Specifications & Certifications](/en/docs/hardware/specifications/) — hardware specifications
 - [](/en/docs/tools/studio/initial-setup/) — initial setup

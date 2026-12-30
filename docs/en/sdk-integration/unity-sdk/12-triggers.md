@@ -16,7 +16,7 @@ The Hapbeat SDK provides a variety of Trigger components that let you add haptic
 | **HapbeatStateBehaviour** | Animator state Enter / Exit | Character actions, UI animations, door opening/closing, etc. | Z2 Door |
 | **HapbeatCollisionTrigger** | OnCollision / OnTrigger | Collisions, hit detection, projectile impacts | Z1 Bowling |
 | **HapbeatSequenceTrigger** | Three phases: grab / hold / release | XR Interaction (grab, hold, release) | Z3 Fishing |
-| **HapbeatTickEmitter** | Snap-fires based on rate of change in a continuous value | Scroll haptics for Slider / ScrollRect, etc. | Z4 Stream Console |
+| **HapbeatTickEmitter** | Snap-fires based on how much a continuous value changes | Scroll haptics for Slider / ScrollRect, etc. | Z4 Stream Console |
 
 ## HapbeatUnityEventTrigger
 
@@ -51,7 +51,7 @@ Setup:
 - **Gain → Gain Multiplier**: Additional multiplier on top of entry gain × manifest clip_gain
 
 Implementation notes:
-- If a looping StreamClip is fired on Enter, it is **automatically stopped** on Exit — looped sounds tied to a state end cleanly
+- If a looping StreamClip is fired on Enter, it is **automatically stopped** on Exit, so a scraping sound tied to a state cuts off cleanly
 - Reference fields (EventMap, etc.) are saved on the AnimatorController asset (ScriptableObject-to-ScriptableObject reference — no scene dependency)
 - Showcase **Z2 Door**: One instance attached to each of the `Open` and `Closed` states, firing `Z2_door_open` / `Z2_door_close`
 
@@ -91,7 +91,7 @@ Import the XR Helpers sample (`Samples~/XriHelpers/`) to automatically set up in
 
 ## HapbeatTickEmitter
 
-Fires using a snap algorithm based on the rate of change in a continuous value such as a Slider or ScrollRect.
+Fires using a snap algorithm based on how much a continuous value, such as a Slider or ScrollRect, changes.
 
 - No cooldown needed (the algorithm self-limits rapid firing)
 - **Tick Mode**: `AbsolutePosition` (default; fires each time the value crosses a fixed grid of 0, threshold, 2×threshold…) / `AccumulatedMotion` (fires each time the value moves by threshold from the last firing position)

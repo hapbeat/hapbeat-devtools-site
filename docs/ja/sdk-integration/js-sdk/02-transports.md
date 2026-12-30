@@ -101,17 +101,20 @@ const hb = await connect({
 
 ### 送信は unicast が標準
 
-`PLAY` / `STOP` / `STOP_ALL` とストリームは、**PING に応答した既知デバイスへ
+`PLAY` / `STOP` / `STOP_ALL` は、**PING に応答した既知デバイスへ
 unicast** されます。まだ 1 台も応答していない間だけブロードキャストにフォール
-バックします（二重送信はしません）。
+バックします（二重送信はしません）。ストリーム（clip / `streamPcm` / `openStream`）は
+ブロードキャストせず、PONG で分かった機器ごとに unicast で送ります。一致する機器が
+まだ無い間、その source は `Deferred`（`deferredReason`）になります。
 
 Wi-Fi の AP は、同じ AP に省電力状態の端末が 1 台でもいると group-addressed
 フレームを次の DTIM ビーコン（100〜300 ms 周期）まで保留します。これが単発
 コマンドの発火遅れ、連続ストリームの周期的な途切れとして出ます。デバイス側の
 設定では回避できない（原因は無関係な他端末）ため、送信側を unicast にします。
 
-- 多数台を**厳密に同時発火**させたい場合は `unicast: false` でブロードキャストに
-  固定できます（1 回の送信で全台に届く。unicast は台数分を順に送る）。
+- 多数台を**厳密に同時発火**させたい場合は `unicast: false` でコマンドの送り方を
+  ブロードキャストに固定できます（1 回の送信で全台に届く。unicast は台数分を順に送る。
+  ストリームには効きません）。
 - `target` に一致しないデバイスは宛先から外れます。全台不一致だった場合、
   コマンドはブロードキャストにフォールバックします（デバイス側でも同じ判定を
   するため誤発火はせず、キャッシュが古いときに STOP が消える方が危険なため）。
@@ -119,14 +122,15 @@ Wi-Fi の AP は、同じ AP に省電力状態の端末が 1 台でもいると
 
 ### マルチ NIC（multi-homed）の注意
 
-PC が複数のネットワークインターフェイスを持つ場合（有線 + Wi-Fi、VPN、Docker の
-仮想 NIC など）、`255.255.255.255` 宛のブロードキャストが **Hapbeat とは別の NIC から
-出ていく**ことがあります。探索の PING はブロードキャストなので、これが起きると
-デバイスが 1 台も見つからず、送信も unicast になりません。デバイスが見つからない・
-鳴らないときは、Hapbeat と同じ LAN に繋がっている NIC が経路（route）を持っているか
-確認してください。
-特定セグメントに送りたい場合は `broadcastAddr` をそのサブネットの
-ブロードキャストアドレス（例 `192.168.1.255`）に指定します。
+PC が複数のネットワークインターフェイスを持つ場合（有線 + Wi-Fi、VPN、Docker・WSL2・
+Hyper-V の仮想 NIC など）、`255.255.255.255` 宛のブロードキャストは、メトリックが最小の
+1 本の NIC からしか出ません。Node は、探索の PING と `CONNECT_STATUS` をローカルの各
+サブネットのブロードキャストアドレス（例 `192.168.1.255`）にも送り、PONG が返った
+サブネットに以後のブロードキャストを固定します。このため、仮想 NIC があっても通常は
+自動でデバイスが見つかります。`broadcastAddr` を明示するとこの自動処理は働かず、
+指定した宛先だけに送ります。React Native は NIC を列挙できないため、従来どおり
+`255.255.255.255` だけに送ります。それでもデバイスが見つからないときは、Hapbeat と
+同じ LAN に NIC があるか、AP / クライアント分離が有効になっていないかを確認してください。
 
 ## React Native — UDP 直接送信（helper 不要）
 
@@ -185,13 +189,14 @@ hb.play("sample-kit.sine_100hz", { gain: 0.5 });
 ## ブラウザ — hapbeat-helper 経由
 
 ブラウザビルドは UDP を送れないため、ローカルの **hapbeat-helper** に WebSocket で
-指示（`play_event` / `stream_begin` など）を渡し、helper が UDP ブロードキャストします。
+指示（`play_event` / `stream_begin` など）を渡し、helper が UDP で代わりに送信します
+（command を unicast にするかブロードキャストにするかは helper が決めます。stream は機器の IP 宛てです）。
 
 ### helper のインストールと起動
 
 ```bash
 pip install hapbeat-helper
-hapbeat-helper            # ws://localhost:7703 で待ち受け
+hapbeat-helper start      # ws://localhost:7703 で待ち受け
 ```
 
 ### 接続
@@ -213,11 +218,13 @@ const hb = await connect({
 - `onConnectionLost` は、いったん確立した接続が後から切れた（helper が終了・再起動した）
   ときのみ呼ばれます。初回接続失敗は `connect()` の reject 側で扱います。
 
+> **注意**: ブラウザ経路は、同じ PC で動く hapbeat-helper（`ws://localhost:7703`）に繋ぎます。helper を動かせない端末のブラウザ（iPhone・iPad の Safari、Quest のブラウザなど）からは使えません。HTTPS で配信したページから繋ぐ場合、Firefox は既定で `ws://` への接続を拒否します（`about:config` の `network.websocket.allowInsecureFromHTTPS` を `true` にする。Chrome・Edge は不要）。
+
 ## トランスポート間の能力差
 
 `play` / `stop` / `stopAll`（command モード）は **全トランスポートで同じ**に動きます。
-UDP を直接送る Node と React Native は能力が一致し、ブラウザ（helper 経由）の
-ストリーミング（clip / live）まわりだけ一部制約があります。
+UDP を直接送る Node と React Native は能力が一致し、ブラウザ（helper 経由）は
+`targetTimeUs` だけに制約があります。
 
 | 機能 | Node（UDP 直接） | React Native（UDP 直接） | Browser（helper WS） |
 |---|---|---|---|
@@ -225,8 +232,8 @@ UDP を直接送る Node と React Native は能力が一致し、ブラウザ�
 | `target` 指定（command） | ✅ デバイス側で自己フィルタ | ✅ デバイス側で自己フィルタ | ✅ |
 | `targetTimeUs`（同期再生） | ✅ パケットに乗せて送る | ✅ パケットに乗せて送る | ⚠️ **無視**（即時再生のみ） |
 | clip / live ストリーミング | ✅ | ✅ | ✅ |
-| clip / stream の per-device ターゲティング | ✅ パケット内 address で絞る | ✅ パケット内 address で絞る | ⚠️ helper が知る**全デバイス**へ届く |
-| 送信経路 | ✅ 既定 unicast（未検出時のみブロードキャスト） | ✅ 既定 unicast（未検出時のみブロードキャスト） | helper が決定 |
+| clip / stream の per-device ターゲティング | ✅ パケット内 address で絞る | ✅ パケット内 address で絞る | ✅ endpoint ごとの session に機器の IP を載せて絞る |
+| 送信経路 | ✅ コマンドは既定 unicast（未検出時のみブロードキャスト）／ストリームは機器ごとの unicast のみ | ✅ コマンドは既定 unicast（未検出時のみブロードキャスト）／ストリームは機器ごとの unicast のみ | helper が決定 |
 | keep-alive | ✅ PING 5 秒間隔（+ `CONNECT_STATUS`） | ✅ PING 5 秒間隔（+ `CONNECT_STATUS`） | — |
 | デバイス探索 `discover()` | ✅ ブロードキャスト PING/PONG | ✅ ブロードキャスト PING/PONG | ✅ helper の `rescan` 経由 |
 
@@ -234,10 +241,6 @@ UDP を直接送る Node と React Native は能力が一致し、ブラウザ�
 
 - **`targetTimeUs` 無視**: helper WS の level-1 プロトコルは予約再生時刻を公開して
   おらず、即時再生のみを中継します。
-- **clip が全デバイスに届く**: helper はストリームのターゲットを既知デバイスの IP へ
-  解決する設計で、アドレス文字列（`player_1/chest` 等）による per-device の clip
-  ターゲティングは現状未対応です。Node の clip ストリーミングはパケット内 address を
-  尊重します。
 
 これらは [](/docs/sdk-integration/js-sdk/command-vs-clip/) /
 [](/docs/sdk-integration/js-sdk/streaming-clips/) /
@@ -258,8 +261,8 @@ UDP を直接送る Node と React Native は能力が一致し、ブラウザ�
   受信は既定 ephemeral／`bindPort` で opt-in・keep-alive あり・マルチ NIC に注意）。
 - React Native = UDP 直接（要 `react-native-udp` + `fast-text-encoding` polyfill・
   `metro.config.js` resolver・polyfill は最初の import・helper 不要）。
-- Browser = hapbeat-helper 経由（要 `pip install hapbeat-helper`・`targetTimeUs` と
-  clip の per-device ターゲティングに制約あり）。
+- Browser = hapbeat-helper 経由（要 `pip install hapbeat-helper`・`targetTimeUs` に
+  制約あり）。
 - command モードの挙動は全経路で一致するので、まずは command から始めると差を意識せず済む。
 
 ## 次に読む
