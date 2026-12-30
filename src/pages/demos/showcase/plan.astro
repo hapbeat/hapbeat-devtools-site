@@ -188,6 +188,10 @@ const catalog = remoteCatalog();
     // 直前に選んだデモ。番号を出すときに軽く弾ませる。
     let justPicked: string | null = null;
 
+    // 今の一覧にある設定と値だけを残す (デモの設定が変わる前に保存・書き出したプランの古い値を、リモコンは受け取らない)。
+    const knownOptions = (demoId: string, options: Record<string, string> = {}) =>
+      Object.fromEntries(Object.entries(options).filter(([k, v]) => byId.get(demoId)!.options.some((o) => o.id === k && o.values.some((x) => x.value === v))));
+
     const newPreset = (n: number): Preset => ({ name: `プリセット ${n}`, steps: [] });
 
     function load(): State {
@@ -199,7 +203,7 @@ const catalog = remoteCatalog();
             .slice(0, MAX_PRESETS)
             .map((p) => ({
               name: typeof p.name === 'string' ? p.name : '',
-              steps: uniqueSteps((p.steps || []).filter((st) => byId.has(st.demoId))).slice(0, MAX_STEPS).map((st) => ({ demoId: st.demoId, options: { ...(st.options || {}) }, retry: st.retry === true })),
+              steps: uniqueSteps((p.steps || []).filter((st) => byId.has(st.demoId))).slice(0, MAX_STEPS).map((st) => ({ demoId: st.demoId, options: knownOptions(st.demoId, st.options), retry: st.retry === true })),
             }));
           if (presets.length) return { active: Math.min(Math.max(0, s.active | 0), presets.length - 1), presets };
         }
@@ -585,14 +589,7 @@ const catalog = remoteCatalog();
         const dup = payload.presets.some((p) => new Set(p.steps.map((s) => s.demo_id)).size !== p.steps.length);
         state.presets = payload.presets.map((p) => ({
           name: p.name,
-          steps: p.steps.filter((s, i) => p.steps.findIndex((x) => x.demo_id === s.demo_id) === i).map((s) => {
-            const entry = byId.get(s.demo_id)!;
-            const options: Record<string, string> = {};
-            for (const [k, v] of Object.entries(s.options ?? {})) {
-              if (entry.options.some((o) => o.id === k && o.values.some((x) => x.value === v))) options[k] = v;
-            }
-            return { demoId: s.demo_id, options, retry: s.retry === true };
-          }),
+          steps: p.steps.filter((s, i) => p.steps.findIndex((x) => x.demo_id === s.demo_id) === i).map((s) => ({ demoId: s.demo_id, options: knownOptions(s.demo_id, s.options), retry: s.retry === true })),
         }));
         state.active = 0;
         renderAll();

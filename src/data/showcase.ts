@@ -52,7 +52,7 @@ export interface ShowcaseDemo {
   /**
    * Hub で選べる設定 (各デモの hapbeat-demo-session.json の options の写し)。
    * リモコン用プランの作成ページで使う。descriptor を変えたらここも合わせる。
-   * when: 他の設定がこの値のときだけ有効 (例: volley の points は scene が block / match のとき)。
+   * when: 他の設定がこの値のときだけ有効 (例: volley の tutorial は scene が block / receive のとき)。
    */
   hubOptions?: HubOption[];
   title: string;
@@ -104,7 +104,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     description:
       'ジャングルの空き地で、大きな T-Rex と出会う体験です。咆哮の地響き、頭をなでる感触を Hapbeat の振動で体に返します。コントローラは使わず、ハンドトラッキングの素手で操作します。',
     flow: [
-      { text: '人差し指を立てて合図すると、T-Rex がジャングルの空き地に現れて近づいてくる', shot: '/showcase/trex-encounter/shot-1.webp', alt: 'ジャングルの空き地を近づくT-Rex' },
+      { text: 'T-Rex がジャングルの空き地に現れて近づいてくる', shot: '/showcase/trex-encounter/shot-1.webp', alt: 'ジャングルの空き地を近づくT-Rex' },
       { text: '目の前で大きく口を開けて咆哮する', shot: '/showcase/trex-encounter/shot-2.webp', alt: '目の前で大きく口を開けて咆哮' },
       { text: 'ハッチから肉のトレイがせり上がる。骨をつかんで差し出す', shot: '/showcase/trex-encounter/shot-3.webp', alt: 'ハッチから肉のトレイがせり上がる' },
       { text: 'T-Rex が近づき、差し出した肉にかぶりつく', shot: '/showcase/trex-encounter/shot-4.webp', alt: '手に持った肉にかぶりつく' },
@@ -163,20 +163,21 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
       { id: 'round_seconds', label: '試合の長さ', default: '30', values: [{ value: '30', label: '30秒' }, { value: '60', label: '60秒' }] },
       { id: 'difficulty', label: '相手の強さ', default: 'normal', values: [{ value: 'normal', label: 'ふつう' }, { value: 'strong', label: '強い' }] },
       { id: 'mode', label: 'モード', default: 'match', values: [{ value: 'match', label: '試合' }, { value: 'free', label: 'フリープレイ' }] },
+      { id: 'aim_assist', label: '照準補正', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }] },
     ],
     title: 'Energy Duel',
     categories: ['vr-hands', 'game'],
     icon: '⚡',
     hue: 290,
-    tagline: '手を握って溜め、突き出して開けばエネルギー弾。腕を横に構えればシールド。動き回る AI と撃ち合う 1 人用対戦。',
+    tagline: '手を握って溜め、突き出して開けばエネルギー弾。腕を横に構えて手を握ればシールド。動き回る AI と撃ち合う 1 人用対戦。',
     description:
       'ハンドトラッキングで遊ぶ 1 対 1 の撃ち合いです。何も持たない手からエネルギー弾を放ち、相手の弾は腕のシールドで受けるか、体をかわして避けます。溜め・発射・ガード・ガード割れ・被弾を、それぞれ違う触覚で返すのが主役です。',
     flow: [
       { text: '撃つ: 手を握ってから突き出して開くと、エネルギー弾が飛ぶ', shot: '/showcase/energy-duel/shot-2.webp', alt: 'パーに開いてLv3弾を発射' },
       { text: '溜める: 長く握るほど弾が大きく強くなる（3 段階）', shot: '/showcase/energy-duel/shot-1.webp', alt: '拳にLv2のエネルギー球とリング' },
-      { text: 'ガード: 腕を横に構えるとシールド。3 発受けると割れるので、反対の腕に持ち替える', shot: '/showcase/energy-duel/shot-3.webp', alt: '前腕の八角形シールドが割れる瞬間' },
-      { text: '打ち消し: 飛んでくる相手の弾に撃ち当てて消す', shot: '/showcase/energy-duel/shot-4.webp', alt: '自分の弾と相手の弾がぶつかる' },
-      { text: '試合: 30 秒間、動き回る AI の相手と撃ち合う', shot: '/showcase/energy-duel/shot-5.webp', alt: '相手に迫るLv3弾（相手アップ）' },
+      { text: 'ガード: 腕を横に構えてから手を握るとシールド。3 発受けると割れるので、反対の腕に持ち替える', shot: '/showcase/energy-duel/shot-3.webp', alt: '前腕の八角形シールドが割れる瞬間' },
+      { text: '打ち消し: 飛んでくる相手の弾に撃ち当てて消す', shot: '/showcase/energy-duel/shot-4.webp', alt: '自分の弾と、飛んでくる相手の弾' },
+      { text: '試合: 30 秒間、動き回る AI の相手と撃ち合う', shot: '/showcase/energy-duel/shot-5.webp', alt: '最大まで溜めた自分の弾と、奥で弾を溜める相手' },
     ],
     haptics: [
       '溜めの段階が上がるたびに合図、最大まで溜まると完了の触覚',
@@ -196,20 +197,23 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
   {
     id: 'boxing',
     hubDemoId: 'boxing',
-    hubOptions: [{ id: 'round', label: 'ラウンド', default: '90', values: [{ value: '60', label: '60秒' }, { value: '90', label: '90秒' }] }],
+    hubOptions: [
+      { id: 'tutorial', label: 'チュートリアル', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }] },
+      { id: 'round', label: 'ラウンド', default: '55', values: [{ value: '30', label: '30秒' }, { value: '55', label: '55秒' }] },
+    ],
     title: 'Boxing',
     categories: ['vr-hands', 'game'],
     icon: '🥊',
     hue: 25,
-    tagline: '90 秒の VR スパーリング。左右のグローブで打ち込み、ガードし、頭を動かして相手のパンチをかわす。',
+    tagline: '55 秒の VR スパーリング。左右のグローブで打ち込み、ガードし、頭を動かして相手のパンチをかわす。',
     description:
-      'リングで相手と向き合う 90 秒のスパーリングです。手の動きがそのままグローブになり、打ち込んだ手応えも、腕で受けたパンチも Hapbeat で返します。HP が 0 になるとノックアウトで終了します。',
+      'リングで相手と向き合う 55 秒のスパーリングです。手の動きがそのままグローブになり、打ち込んだ手応えも、腕で受けたパンチも Hapbeat で返します。HP が 0 になるとノックアウトで終了します。',
     flow: [
       { text: 'リングで相手と向き合い、3 カウントでラウンド開始', shot: '/showcase/boxing/shot-5.webp', alt: '開始カウントダウンで相手と対峙' },
       { text: '左右のグローブで打ち込む', shot: '/showcase/boxing/shot-1.webp', alt: '左フックが相手の頭にヒット' },
       { text: '相手のパンチが迫る。頭を動かしてかわす', shot: '/showcase/boxing/shot-2.webp', alt: '相手のフックが顔面へ迫る' },
       { text: 'グローブや腕でパンチを受け止める', shot: '/showcase/boxing/shot-3.webp', alt: '相手のフックを左グローブでブロック' },
-      { text: '相手の HP を 0 にしてノックアウト（または 90 秒で終了）', shot: '/showcase/boxing/shot-4.webp', alt: '決め手のフックでKO勝利' },
+      { text: '相手の HP を 0 にしてノックアウト（または 55 秒で終了）', shot: '/showcase/boxing/shot-4.webp', alt: 'KNOCKOUT - YOU WIN と表示された勝利の画面' },
     ],
     haptics: [
       'パンチが当たった手応えを、打った側の手首に',
@@ -220,7 +224,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
       { label: '人数', value: '1 人ずつ' },
       { label: '注意', value: '周囲に人や物がない場所で、弱いパンチから始める' },
     ],
-    meta: ['VR', '90 秒', '1 人'],
+    meta: ['VR', '55 秒', '1 人'],
     thumbnail: '/showcase/boxing/thumb.webp',
     planThumbnail: '/showcase/boxing/plan-thumb.webp',
     video: '/showcase/boxing/pv.mp4',
@@ -235,14 +239,14 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
         default: 'block',
         values: [{ value: 'block', label: 'スパイク＋ブロック' }, { value: 'match', label: '6人制の試合' }, { value: 'receive', label: 'レシーブ' }],
       },
+      { id: 'tutorial', label: 'チュートリアル', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }], when: { scene: ['block', 'receive'] } },
       {
         id: 'points',
         label: '点数',
-        default: '7',
-        values: [{ value: '3', label: '3点先取' }, { value: '5', label: '5点先取' }, { value: '7', label: '7点先取' }],
-        when: { scene: ['block', 'match'] },
+        default: '4',
+        values: [{ value: '3', label: '3点先取' }, { value: '4', label: '4点先取' }, { value: '5', label: '5点先取' }, { value: '7', label: '7点先取' }],
+        when: { scene: ['block', 'receive', 'match'] },
       },
-      { id: 'balls', label: '球数', default: '10', values: [{ value: '10', label: '10球' }, { value: '20', label: '20球' }], when: { scene: ['receive'] } },
     ],
     title: 'Volley',
     subtitle: 'バレーボール',
@@ -253,10 +257,10 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
     description:
       'アリーナでバレーボールを体験する 1 人プレイのデモです。ボールを受ける手の向きと振りの速さでボールの行き先が決まり、当たった場所に応じた衝撃を Hapbeat で返します。',
     flow: [
-      { text: 'モードを選ぶ（スパイク＋ブロック / レシーブ / 6 人制の試合）。試合はサーブから始まる', shot: '/showcase/volley/shot-1.webp', alt: 'サーブのトス、6対6の試合コート全景' },
+      { text: 'モードを選ぶ（スパイク＋ブロック / レシーブ / 6 人制の試合）。試合はサーブから始まる', shot: '/showcase/volley/shot-1.webp', alt: '味方と相手が並ぶ試合コートの全景' },
       { text: '相手のサーブやスパイクを、手のひらや腕でレシーブする', shot: '/showcase/volley/shot-3.webp', alt: '相手スパイクを正面でレシーブ' },
       { text: '味方のセッターがトスを上げる', shot: '/showcase/volley/shot-5.webp', alt: 'ネット際で味方セッターがトス' },
-      { text: 'トスに合わせて、ボールを打ち下ろすスパイク', shot: '/showcase/volley/shot-2.webp', alt: '右手でボールを捉えるスパイク' },
+      { text: 'トスに合わせて、ボールを打ち下ろすスパイク', shot: '/showcase/volley/shot-2.webp', alt: '頭上のボールを右手で打ち下ろすスパイク' },
       { text: 'ネット際で両手を上げて、相手のスパイクをブロック', shot: '/showcase/volley/shot-4.webp', alt: 'ネット越しに両手でブロック' },
     ],
     haptics: ['左右どちらの手・腕で受けたかに合わせた打球の衝撃', '体にボールが当たったときの衝撃'],
@@ -302,6 +306,7 @@ export const SHOWCASE_DEMOS: ShowcaseDemo[] = [
   {
     id: 'fps',
     hubDemoId: 'fps',
+    hubOptions: [{ id: 'tutorial', label: 'チュートリアル', default: 'on', values: [{ value: 'on', label: 'あり' }, { value: 'off', label: 'なし' }] }],
     title: 'FPS',
     subtitle: 'VR シューター',
     categories: ['vr-hands', 'game'],
